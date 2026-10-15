@@ -402,5 +402,18 @@ void main() {
     final replied = customerSide.items.firstWhere((n) => n.type == NotificationType.reviewReplied);
     expect(replied.body, contains('Cảm ơn bạn đã ủng hộ!'));
     expect(AppLink.parse(replied.link), ProductLink(productId));
+
+    // Có hàng trở lại: khách thả tim, chủ kiểm kê về 0 rồi nhập lại -> khách nhận BACK_IN_STOCK.
+    await getIt<WishlistRepository>().add(productId);
+    await loginAs('ct$suffix');
+    await getIt<InventoryRepository>().adjust(variantId, quantity: 0);
+    await getIt<InventoryRepository>().adjust(variantId, quantity: 4);
+    await loginAs('ck$suffix');
+    final back = (await notifications.page(page: 0, size: 50))
+        .items
+        .where((n) => n.type == NotificationType.backInStock)
+        .toList();
+    expect(back, hasLength(1));
+    expect(AppLink.parse(back.single.link), ProductLink(productId));
   }, skip: !_enabled);
 }

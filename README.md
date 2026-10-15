@@ -298,6 +298,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Khách gửi yêu cầu trả hàng / yêu cầu được xử lý | Cửa hàng / khách | Trong app + push, chạm mở **Yêu cầu trả hàng** (`elsastore://returns`) |
 | Khách viết đánh giá mới | Chủ, quản lý, nhân viên | Trong app + push, chạm mở **Đánh giá của khách** (`elsastore://reviews`) |
 | Cửa hàng trả lời đánh giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`; tên, ảnh, cửa hàng lấy từ dữ liệu chi tiết) |
+| Sản phẩm đã thả tim có hàng trở lại | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

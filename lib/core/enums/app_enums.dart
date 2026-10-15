@@ -110,6 +110,9 @@ enum NotificationType {
 
   /// Cho khách: cửa hàng trả lời đánh giá.
   reviewReplied('REVIEW_REPLIED'),
+
+  /// Cho khách đã thả tim: sản phẩm hết hàng vừa có lại.
+  backInStock('BACK_IN_STOCK'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 
