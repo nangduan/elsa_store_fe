@@ -20,6 +20,10 @@ abstract final class StoreModel {
         ownerUsername: json.strOrNull('ownerUsername'),
         shippingFee: json.decimal('shippingFee'),
         freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
+        ratingAverage: json.doubleOrNull('ratingAverage'),
+        ratingCount: json.integer('ratingCount'),
+        productCount: json.integer('productCount'),
+        soldCount: json.integer('soldCount'),
       );
 
   /// Lưu cục bộ để khôi phục phiên (không có mật khẩu hay token).

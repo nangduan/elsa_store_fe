@@ -63,6 +63,7 @@ import '../../features/store/domain/entities/store.dart';
 import '../../features/store/presentation/store_approval_detail_screen.dart';
 import '../../features/store/presentation/store_approvals_screen.dart';
 import '../../features/store/presentation/store_info_screen.dart';
+import '../../features/store/presentation/store_page_screen.dart';
 import '../../features/store/presentation/store_register_screen.dart';
 import '../../features/store/presentation/store_resubmit_screen.dart';
 import '../../features/store/presentation/store_status_screen.dart';
@@ -161,6 +162,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: WishlistRoute.page, path: '/wishlist'),
     AutoRoute(page: ProductReviewsRoute.page, path: '/products/reviews'),
     AutoRoute(page: StoreReviewsRoute.page, path: '/store-reviews'),
+    AutoRoute(page: StorePageRoute.page, path: '/shops/:storeId'),
     // Kho hàng và nhập hàng
     AutoRoute(page: InventoryRoute.page, path: '/inventory'),
     AutoRoute(page: StockHistoryRoute.page, path: '/inventory/history'),

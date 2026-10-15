@@ -1829,6 +1829,57 @@ class StoreInfoRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [StorePageScreen]
+class StorePageRoute extends PageRouteInfo<StorePageRouteArgs> {
+  StorePageRoute({
+    Key? key,
+    required int storeId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         StorePageRoute.name,
+         args: StorePageRouteArgs(key: key, storeId: storeId),
+         rawPathParams: {'storeId': storeId},
+         initialChildren: children,
+       );
+
+  static const String name = 'StorePageRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<StorePageRouteArgs>(
+        orElse: () => StorePageRouteArgs(storeId: pathParams.getInt('storeId')),
+      );
+      return StorePageScreen(key: args.key, storeId: args.storeId);
+    },
+  );
+}
+
+class StorePageRouteArgs {
+  const StorePageRouteArgs({this.key, required this.storeId});
+
+  final Key? key;
+
+  final int storeId;
+
+  @override
+  String toString() {
+    return 'StorePageRouteArgs{key: $key, storeId: $storeId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! StorePageRouteArgs) return false;
+    return key == other.key && storeId == other.storeId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ storeId.hashCode;
+}
+
+/// generated route for
 /// [StoreRegisterScreen]
 class StoreRegisterRoute extends PageRouteInfo<void> {
   const StoreRegisterRoute({List<PageRouteInfo>? children})

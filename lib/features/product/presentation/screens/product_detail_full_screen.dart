@@ -356,12 +356,24 @@ class _Info extends StatelessWidget {
           ],
           if (product.storeName != null) ...[
             const Gap(AppSpacing.sm),
-            Row(
-              children: [
-                const Icon(Icons.storefront_outlined, size: 18, color: AppColors.inkSecondary),
-                const Gap(AppSpacing.xxs),
-                Text(product.storeName!, style: AppTextStyles.bodyMedium),
-              ],
+            InkWell(
+              borderRadius: AppRadius.smAll,
+              // Mở trang cửa hàng: thông tin, đánh giá chung và mọi sản phẩm đang bán.
+              onTap: product.storeId == null ? null : () => context.router.push(StorePageRoute(storeId: product.storeId!)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    const Icon(Icons.storefront_outlined, size: 18, color: AppColors.inkSecondary),
+                    const Gap(AppSpacing.xxs),
+                    Expanded(child: Text(product.storeName!, style: AppTextStyles.bodyMedium)),
+                    if (product.storeId != null) ...[
+                      Text('Xem cửa hàng', style: AppTextStyles.bodySmall.colored(AppColors.primary)),
+                      const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ],
           if (product.shippingFee != null) ...[

@@ -305,6 +305,8 @@ import 'package:flutter_skeleton/features/store/presentation/store_approval_deta
     as _i927;
 import 'package:flutter_skeleton/features/store/presentation/store_approvals_screen.dart'
     as _i713;
+import 'package:flutter_skeleton/features/store/presentation/store_page_screen.dart'
+    as _i345;
 import 'package:flutter_skeleton/features/wishlist/wishlist.dart' as _i1034;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -785,6 +787,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i367.UpdateShippingSettings>(
       () => _i367.UpdateShippingSettings(gh<_i815.StoreRepository>()),
     );
+    gh.factory<_i345.StorePageCubit>(
+      () => _i345.StorePageCubit(gh<_i815.StoreRepository>()),
+    );
     gh.factory<_i1034.WishlistProductsCubit>(
       () => _i1034.WishlistProductsCubit(gh<_i1034.WishlistRepository>()),
     );
@@ -936,6 +941,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i858.SearchResultsCubit>(
       () => _i858.SearchResultsCubit(gh<_i896.SearchRepository>()),
+    );
+    gh.factory<_i345.StoreProductsCubit>(
+      () => _i345.StoreProductsCubit(gh<_i896.SearchRepository>()),
     );
     gh.lazySingleton<_i760.AiAvailability>(
       () => _i760.AiAvailability(gh<_i906.AiRepository>()),

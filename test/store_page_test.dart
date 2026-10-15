@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_skeleton/core/di/injector.dart';
+import 'package:flutter_skeleton/core/network/paged.dart';
+import 'package:flutter_skeleton/features/auth/domain/entities/session.dart';
+import 'package:flutter_skeleton/features/auth/presentation/session/session_cubit.dart';
+import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
+import 'package:flutter_skeleton/features/search/domain/search.dart';
+import 'package:flutter_skeleton/features/store/data/models/store_model.dart';
+import 'package:flutter_skeleton/features/store/domain/entities/store.dart';
+import 'package:flutter_skeleton/features/store/domain/repositories/store_repository.dart';
+import 'package:flutter_skeleton/features/store/presentation/store_page_screen.dart';
+import 'package:flutter_skeleton/features/wishlist/wishlist.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeStores implements StoreRepository {
+  @override
+  Future<Store> publicStore(int id) async => StoreModel.fromJson({
+        'id': id,
+        'name': 'Elsa Quận 1',
+        'address': '1 Nguyễn Huệ',
+        'description': 'Giày chính hãng',
+        'shippingFee': 30000,
+        'freeShippingThreshold': 500000,
+        'ratingAverage': 4.6,
+        'ratingCount': 12,
+        'productCount': 3,
+        'soldCount': 1250,
+      });
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _FakeSearch implements SearchRepository {
+  final queries = <SearchQuery>[];
+
+  @override
+  Future<Paged<ProductResponse>> search(SearchQuery query, {required int page, required int size}) async {
+    queries.add(query);
+    return Paged(
+      items: [
+        for (var i = 1; i <= 3; i++) ProductResponse(id: i, name: 'Giày $i', basePrice: 100000.0 * i, storeId: 7),
+      ],
+      page: 0,
+      size: size,
+      totalElements: 3,
+      totalPages: 1,
+    );
+  }
+}
+
+/// Khách chưa đăng nhập: nút trái tim trên thẻ sản phẩm chỉ cần biết chưa có phiên.
+class _Guest implements SessionCubit {
+  @override
+  Session? get session => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _NoWishlist implements WishlistRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+void main() {
+  test('tìm sản phẩm theo cửa hàng gửi storeId lên BE', () {
+    final json = const SearchQuery(showAll: true, storeId: 7).toJson(page: 0, size: 20);
+    expect(json['storeId'], 7);
+    expect(const SearchQuery(showAll: true).toJson(page: 0, size: 20).containsKey('storeId'), isFalse);
+  });
+
+  testWidgets('trang cửa hàng: thông tin, đánh giá chung, sản phẩm của cửa hàng', (tester) async {
+    final search = _FakeSearch();
+    getIt.registerFactory<StorePageCubit>(() => StorePageCubit(_FakeStores()));
+    getIt.registerFactory<StoreProductsCubit>(() => StoreProductsCubit(search));
+    getIt.registerSingleton<SessionCubit>(_Guest());
+    getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
+    addTearDown(() {
+      getIt.unregister<StorePageCubit>();
+      getIt.unregister<StoreProductsCubit>();
+      getIt.unregister<SessionCubit>();
+      getIt.unregister<WishlistCubit>();
+    });
+
+    await tester.binding.setSurfaceSize(const Size(400, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const MaterialApp(home: StorePageScreen(storeId: 7)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Elsa Quận 1'), findsWidgets);
+    expect(find.textContaining('★ 4.6 (12 đánh giá)'), findsOneWidget);
+    expect(find.textContaining('Đã bán 1.250'), findsOneWidget);
+    expect(find.textContaining('miễn phí cho đơn từ 500.000'), findsOneWidget);
+    expect(find.text('Sản phẩm (3)'), findsOneWidget);
+    expect(find.text('Giày 1'), findsOneWidget);
+    expect(search.queries.single.storeId, 7);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text(SearchSort.priceAsc.label));
+    await tester.pumpAndSettle();
+    expect(search.queries.last.sort, SearchSort.priceAsc);
+  });
+}

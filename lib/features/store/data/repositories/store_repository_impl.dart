@@ -60,6 +60,9 @@ class StoreRepositoryImpl implements StoreRepository {
       (await _api.myStore()).parse(StoreModel.fromJson);
 
   @override
+  Future<Store> publicStore(int id) async => (await _api.publicStore(id)).parse(StoreModel.fromJson);
+
+  @override
   Future<Store> updateMyStore({
     required String name,
     String? description,

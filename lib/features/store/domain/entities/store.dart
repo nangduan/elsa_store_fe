@@ -20,6 +20,10 @@ class Store extends Equatable {
     this.ownerUsername,
     this.shippingFee = 0,
     this.freeShippingThreshold,
+    this.ratingAverage,
+    this.ratingCount = 0,
+    this.productCount = 0,
+    this.soldCount = 0,
   });
 
   final int id;
@@ -44,6 +48,14 @@ class Store extends Equatable {
   /// Đơn có tiền hàng từ mức này được miễn phí giao; `null` = không có mức miễn phí.
   final double? freeShippingThreshold;
 
+  /// Trang cửa hàng công khai: điểm trung bình trên mọi sản phẩm (`null` khi chưa có đánh giá) và số đánh giá.
+  final double? ratingAverage;
+  final int ratingCount;
+
+  /// Số sản phẩm đang bán, tổng số món đã giao xong.
+  final int productCount;
+  final int soldCount;
+
   bool get chargesShipping => shippingFee > 0;
 
   bool get isApproved => approvalStatus == ApprovalStatus.approved;
@@ -67,6 +79,10 @@ class Store extends Equatable {
         ownerUsername,
         shippingFee,
         freeShippingThreshold,
+        ratingAverage,
+        ratingCount,
+        productCount,
+        soldCount,
       ];
 }
 

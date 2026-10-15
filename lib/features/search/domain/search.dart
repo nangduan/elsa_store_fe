@@ -25,6 +25,7 @@ class SearchQuery {
     this.maxPrice,
     this.sort = SearchSort.newest,
     this.showAll = false,
+    this.storeId,
   });
 
   final String keyword;
@@ -36,6 +37,9 @@ class SearchQuery {
 
   /// Xem toàn bộ sản phẩm (không từ khoá, không lọc) — "Xem tất cả" ở trang chủ.
   final bool showAll;
+
+  /// Chỉ sản phẩm của một cửa hàng (trang cửa hàng).
+  final int? storeId;
 
   bool get isEmpty => !showAll && keyword.trim().isEmpty && categoryId == null && minPrice == null && maxPrice == null;
 
@@ -50,6 +54,7 @@ class SearchQuery {
     double? Function()? maxPrice,
     SearchSort? sort,
     bool? showAll,
+    int? Function()? storeId,
   }) =>
       SearchQuery(
         keyword: keyword ?? this.keyword,
@@ -59,6 +64,7 @@ class SearchQuery {
         maxPrice: maxPrice == null ? this.maxPrice : maxPrice(),
         sort: sort ?? this.sort,
         showAll: showAll ?? this.showAll,
+        storeId: storeId == null ? this.storeId : storeId(),
       );
 
   Map<String, dynamic> toJson({required int page, required int size}) {
@@ -66,6 +72,7 @@ class SearchQuery {
     return {
       if (term.isNotEmpty) 'keyword': term,
       if (categoryId != null) 'categoryId': categoryId,
+      if (storeId != null) 'storeId': storeId,
       if (minPrice != null) 'minPrice': minPrice,
       if (maxPrice != null) 'maxPrice': maxPrice,
       if (sort.sortBy != null) 'sortBy': sort.sortBy,

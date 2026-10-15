@@ -39,6 +39,10 @@ abstract class StoreApi {
   @GET('/stores/me')
   Future<ApiResponse> myStore();
 
+  /// Trang cửa hàng công khai (kèm điểm đánh giá, số sản phẩm, đã bán) — không cần đăng nhập.
+  @GET('/stores/{id}')
+  Future<ApiResponse> publicStore(@Path('id') int id);
+
   @PUT('/stores/me')
   Future<ApiResponse> updateMyStore(@Body() Map<String, dynamic> body);
 

@@ -30,6 +30,9 @@ abstract interface class StoreRepository {
   /// Cửa hàng của chủ / quản lý / nhân viên đang đăng nhập.
   Future<Store> myStore();
 
+  /// Trang cửa hàng công khai cho khách.
+  Future<Store> publicStore(int id);
+
   Future<Store> updateMyStore({
     required String name,
     String? description,
