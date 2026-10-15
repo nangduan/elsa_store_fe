@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/network/dio_client.dart';
+import '../../../home/data/models/product_response.dart';
 import '../datasources/product_api.dart';
 import '../models/product_detail_response.dart';
 import '../models/product_variant_response.dart';
@@ -44,6 +45,15 @@ class ProductRepositoryImpl implements ProductRepository {
       }
 
       return [];
+    } on DioException catch (e) {
+      throw dioClient.handleDioError(e);
+    }
+  }
+
+  @override
+  Future<List<ProductResponse>> related(int productId, {int size = 8}) async {
+    try {
+      return (await apiService.related(productId, size)).parseList(ProductResponse.fromJson);
     } on DioException catch (e) {
       throw dioClient.handleDioError(e);
     }

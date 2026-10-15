@@ -217,6 +217,9 @@ khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năn
   nhất kèm phản hồi của cửa hàng) và **Xem tất cả** mở `ProductReviewsScreen` (lọc theo số sao, cuộn tải thêm). Khách đã
   nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
   thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
+- **Sản phẩm tương tự**: cuối trang sản phẩm có dải cuộn ngang (`RelatedProducts`, lấy từ `GET /products/{id}/related`);
+  ẩn khi không có hoặc lỗi. Thẻ nhỏ `ProductMiniCard` dùng chung với dải "Đã xem gần đây". Chạm ảnh sản phẩm để xem
+  toàn màn hình.
 - **Chi tiết đơn đã hoàn thành** (khách): mỗi món có nút **Đánh giá** mở thẳng form.
 - **Ảnh trong đánh giá**: form đánh giá cho đính kèm tối đa 5 ảnh (bỏ ảnh quá 5MB, gỡ ảnh cũ bằng nút ×); gửi đánh giá
   xong app gỡ ảnh bị bỏ và tải từng ảnh mới. Ảnh hiện dưới mỗi đánh giá, chạm mở `ImageViewer` (vuốt chuyển ảnh, chụm để

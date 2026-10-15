@@ -11,6 +11,7 @@ import 'package:flutter_skeleton/features/product/domain/repositories/product_re
 import 'package:flutter_skeleton/features/product/domain/usecases/get_product_detail_use_case.dart';
 import 'package:flutter_skeleton/features/product/presentation/cubit/product_detail_cubit.dart';
 import 'package:flutter_skeleton/features/product/presentation/screens/product_detail_full_screen.dart';
+import 'package:flutter_skeleton/features/product/presentation/widgets/related_products.dart';
 import 'package:flutter_skeleton/features/recent/recently_viewed.dart';
 import 'package:flutter_skeleton/features/review/domain/review.dart';
 import 'package:flutter_skeleton/features/review/presentation/review_cubits.dart';
@@ -38,6 +39,12 @@ class _Products implements ProductRepository {
 
   @override
   Future<ProductDetailResponse?> getProductDetail(int productId) async => ProductDetailResponse.fromJson(detail);
+
+  @override
+  Future<List<ProductResponse>> related(int productId, {int size = 8}) async => [
+        ProductResponse(id: 2, name: 'Giày đi bộ', basePrice: 400000),
+        ProductResponse(id: 3, name: 'Tất thể thao', basePrice: 50000, salePrice: 40000),
+      ];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -68,6 +75,7 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = AppPreferences(await SharedPreferences.getInstance());
   getIt.registerFactory<ProductDetailCubit>(() => ProductDetailCubit(GetProductDetailUseCase(_Products(detail))));
+  getIt.registerFactory<RelatedProductsCubit>(() => RelatedProductsCubit(_Products(detail)));
   getIt.registerFactory<ProductReviewsCubit>(() => ProductReviewsCubit(_Reviews()));
   getIt.registerSingleton<SessionCubit>(_Guest());
   getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
@@ -98,6 +106,9 @@ void main() {
     expect(find.text('Xem cửa hàng'), findsOneWidget);
     expect(find.text('Mua ngay'), findsOneWidget);
     expect(getIt<RecentlyViewedCubit>().state.single.id, 1);
+    expect(find.text('Sản phẩm tương tự'), findsOneWidget);
+    expect(find.text('Giày đi bộ'), findsOneWidget);
+    expect(find.text('Tất thể thao'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

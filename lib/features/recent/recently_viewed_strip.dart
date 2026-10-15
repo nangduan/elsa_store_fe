@@ -1,12 +1,11 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/component/component.dart';
 import '../../core/di/injector.dart';
-import '../../core/navigation/app_router.dart';
 import '../../core/style/style.dart';
 import '../home/data/models/product_response.dart';
+import '../home/presentation/widgets/product_mini_card.dart';
 import 'recently_viewed.dart';
 
 /// Dải "Đã xem gần đây" ở trang chủ; ẩn khi chưa xem sản phẩm nào.
@@ -49,43 +48,13 @@ class RecentlyViewedStrip extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   itemCount: products.length,
                   separatorBuilder: (_, __) => const Gap(AppSpacing.sm),
-                  itemBuilder: (context, index) => _RecentCard(product: products[index]),
+                  itemBuilder: (context, index) => ProductMiniCard(product: products[index]),
                 ),
               ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _RecentCard extends StatelessWidget {
-  const _RecentCard({required this.product});
-
-  final ProductResponse product;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.router.push(ProductDetailFullRoute(product: product)),
-      child: SizedBox(
-        width: 112,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            NetworkThumb(path: product.imageUrl, size: 112),
-            const Gap(AppSpacing.xxs),
-            Text(product.name ?? '-', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
-            PriceText(
-              price: product.effectivePrice,
-              originalPrice: product.hasDiscount ? product.basePrice : null,
-              size: PriceSize.small,
-              axis: Axis.vertical,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

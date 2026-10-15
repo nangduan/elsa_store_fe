@@ -35,6 +35,7 @@ import 'package:flutter_skeleton/features/member/domain/entities/member.dart';
 import 'package:flutter_skeleton/features/member/domain/repositories/member_repository.dart';
 import 'package:flutter_skeleton/features/orders/data/models/create_order_item_request.dart';
 import 'package:flutter_skeleton/features/orders/domain/repositories/order_repository.dart';
+import 'package:flutter_skeleton/features/product/domain/repositories/product_repository.dart';
 import 'package:flutter_skeleton/features/product_images/domain/product_image.dart';
 import 'package:flutter_skeleton/features/promotion/domain/entities/promotion.dart';
 import 'package:flutter_skeleton/features/promotion/domain/repositories/promotion_repository.dart';
@@ -200,6 +201,13 @@ void main() {
     expect(gallery.last.cover, isTrue);
     gallery = await images.delete(productId, gallery.last.id);
     expect(gallery.single.cover, isTrue);
+    // Khách xem trang sản phẩm: sản phẩm cùng danh mục / cửa hàng, không gồm chính nó.
+    final second = await getIt<admin.ProductRepository>().createProduct(
+      ProductRequest(name: 'Dép contract $suffix', description: 'x', basePrice: 90000, categoryId: categoryId),
+    );
+    final related = await getIt<ProductRepository>().related(productId);
+    expect(related.map((p) => p.id), contains(second!.id));
+    expect(related.map((p) => p.id), isNot(contains(productId)));
     final variantImage = await images.uploadVariantImage(variantId, PickedImage(name: 'v.png', bytes: _png));
     expect((await getIt<ProductVariantRepository>().getProductVariants(productId)).single.imageUrl, variantImage);
 

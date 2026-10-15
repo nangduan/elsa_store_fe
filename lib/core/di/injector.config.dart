@@ -261,6 +261,8 @@ import 'package:flutter_skeleton/features/product/presentation/cubit/product_det
     as _i701;
 import 'package:flutter_skeleton/features/product/presentation/cubit/product_variant_cubit.dart'
     as _i363;
+import 'package:flutter_skeleton/features/product/presentation/widgets/related_products.dart'
+    as _i4;
 import 'package:flutter_skeleton/features/product_images/data/product_image_data.dart'
     as _i193;
 import 'package:flutter_skeleton/features/product_images/domain/product_image.dart'
@@ -641,6 +643,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i722.ReviewRepository>(
       () => _i685.ReviewRepositoryImpl(gh<_i685.ReviewApi>()),
+    );
+    gh.factory<_i4.RelatedProductsCubit>(
+      () => _i4.RelatedProductsCubit(gh<_i564.ProductRepository>()),
     );
     gh.lazySingleton<_i88.CategoryRepository>(
       () => _i474.CategoryRepositoryImpl(

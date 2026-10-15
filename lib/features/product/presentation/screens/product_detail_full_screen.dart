@@ -23,6 +23,7 @@ import '../../../notification/services/notification_events.dart';
 import '../../data/models/product_detail_response.dart';
 import '../../data/models/product_variant_response.dart';
 import '../cubit/product_detail_cubit.dart';
+import '../widgets/related_products.dart';
 import '../../../review/presentation/product_reviews_section.dart';
 import '../../../review/presentation/widgets/stars.dart';
 import '../../../wishlist/favorite_button.dart';
@@ -214,6 +215,8 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
                       productName: detail.name ?? widget.product.name,
                     ),
                   ),
+                if (!loading && widget.product.id != null)
+                  SliverToBoxAdapter(child: RelatedProducts(productId: widget.product.id!)),
               ],
             ),
           );

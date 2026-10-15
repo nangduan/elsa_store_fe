@@ -15,6 +15,10 @@ abstract class ProductApi {
 
   @GET('/product-variants')
   Future<ApiResponse> getProductVariants(@Query('productId') int productId);
+
+  /// Sản phẩm tương tự (cùng danh mục, thiếu thì cùng cửa hàng) — công khai.
+  @GET('/products/{id}/related')
+  Future<ApiResponse> related(@Path('id') int id, @Query('size') int size);
 }
 
 @module
