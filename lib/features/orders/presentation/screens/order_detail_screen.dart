@@ -369,8 +369,9 @@ class _DetailViewState extends State<_DetailView> {
                                 canReview: _role.isCustomer && order.isCompleted && item.productId != null,
                               ),
                             const Divider(height: 24),
-                            if (order.hasDiscount) ...[
+                            if (order.hasDiscount || order.shippingFee != null)
                               _MoneyRow(label: CheckoutStrings.subtotalOriginal, value: Fmt.money(order.totalAmount)),
+                            if (order.hasDiscount)
                               _MoneyRow(
                                 label: order.couponCode != null
                                     ? 'Giảm giá (mã ${order.couponCode})'
@@ -378,8 +379,15 @@ class _DetailViewState extends State<_DetailView> {
                                 value: '-${Fmt.money(order.discountAmount)}',
                                 color: AppColors.success,
                               ),
-                              const Gap(AppSpacing.xxs),
-                            ],
+                            if (order.shippingFee != null)
+                              _MoneyRow(
+                                label: CheckoutStrings.shippingFee,
+                                value: order.shippingFee! > 0
+                                    ? Fmt.money(order.shippingFee)
+                                    : CheckoutStrings.freeShipping,
+                                color: order.shippingFee! > 0 ? null : AppColors.success,
+                              ),
+                            if (order.hasDiscount || order.shippingFee != null) const Gap(AppSpacing.xxs),
                             Row(
                               children: [
                                 Text(CheckoutStrings.total, style: AppTextStyles.bodyMedium),

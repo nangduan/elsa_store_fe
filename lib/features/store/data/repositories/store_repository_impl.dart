@@ -75,4 +75,9 @@ class StoreRepositoryImpl implements StoreRepository {
         'address': address?.trim(),
       }))
           .parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> updateShipping({required double shippingFee, double? freeShippingThreshold}) async =>
+      (await _api.updateShipping({'shippingFee': shippingFee, 'freeShippingThreshold': freeShippingThreshold}))
+          .parse(StoreModel.fromJson);
 }

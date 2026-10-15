@@ -115,6 +115,10 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   giảm cả đơn, mã giảm giá đang áp và cảnh báo vượt tồn kho; đổi địa chỉ hay mã thì báo giá lại. Mã sai giữ nguyên báo giá
   cũ và hiện lý do. Không đặt được khi chưa có địa chỉ hoặc còn dòng vượt tồn kho.
 - **Sổ địa chỉ** (`AddressBookScreen`, `AddressFormScreen`): địa chỉ mặc định được chọn sẵn khi thanh toán.
+- **Phí giao hàng:** màn thanh toán có dòng "Phí giao hàng" (hoặc "Miễn phí") và gợi ý "Mua thêm … để được miễn phí giao
+  hàng" theo báo giá của BE; tổng thanh toán (và số tiền VNPay) đã gồm phí giao. Trang sản phẩm ghi chính sách giao của
+  cửa hàng, chi tiết đơn có dòng phí giao. Chủ / quản lý đặt phí và mức miễn phí ở **Thông tin cửa hàng**
+  (`ShippingSettingsCard`); nhân viên chỉ xem. Báo cáo ghi thêm phí giao khách trả dưới thẻ Giảm giá.
 - **VNPay** (`VnPayFlow`): trên điện thoại trang VNPay mở trong WebView, app chặn địa chỉ trả về
   `/payment/vn-pay-callback` và gửi nguyên tham số cho BE kiểm chữ ký — app không tự báo "đã trả". Trên web mở tab mới rồi
   đọc trạng thái đơn từ BE. Kết quả hiện ở `OrderResultScreen`; đơn VNPay chưa trả có nút trả lại ở chi tiết đơn.

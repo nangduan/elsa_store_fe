@@ -86,6 +86,9 @@ class Quote extends Equatable {
     required this.total,
     this.discountNote,
     this.stockProblem = false,
+    this.shippingFee = 0,
+    this.freeShippingThreshold,
+    this.amountToFreeShipping,
   });
 
   final int storeId;
@@ -102,14 +105,26 @@ class Quote extends Equatable {
   /// Khuyến mãi tự động áp cho cả đơn (khi không dùng mã).
   final String? orderPromotionName;
   final double totalDiscount;
+
+  /// Khách phải trả: tiền hàng sau giảm + phí giao.
   final double total;
   final String? discountNote;
   final bool stockProblem;
 
+  /// Phí giao hàng; 0 = miễn phí.
+  final double shippingFee;
+
+  /// Mức tiền hàng được miễn phí giao của cửa hàng; `null` = không có.
+  final double? freeShippingThreshold;
+
+  /// Còn thiếu bao nhiêu tiền hàng để được miễn phí giao; `null` khi đã miễn phí.
+  final double? amountToFreeShipping;
+
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
   @override
-  List<Object?> get props => [storeId, lines, subtotal, orderDiscount, couponCode, total, stockProblem];
+  List<Object?> get props =>
+      [storeId, lines, subtotal, orderDiscount, couponCode, total, stockProblem, shippingFee, amountToFreeShipping];
 }
 
 /// Địa chỉ trong sổ địa chỉ của khách.

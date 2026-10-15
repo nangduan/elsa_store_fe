@@ -18,6 +18,8 @@ class Store extends Equatable {
     this.submittedAt,
     this.reviewedAt,
     this.ownerUsername,
+    this.shippingFee = 0,
+    this.freeShippingThreshold,
   });
 
   final int id;
@@ -35,6 +37,14 @@ class Store extends Equatable {
   final DateTime? submittedAt;
   final DateTime? reviewedAt;
   final String? ownerUsername;
+
+  /// Phí giao mỗi đơn khách đặt; 0 = giao miễn phí.
+  final double shippingFee;
+
+  /// Đơn có tiền hàng từ mức này được miễn phí giao; `null` = không có mức miễn phí.
+  final double? freeShippingThreshold;
+
+  bool get chargesShipping => shippingFee > 0;
 
   bool get isApproved => approvalStatus == ApprovalStatus.approved;
   bool get isPending => approvalStatus == ApprovalStatus.pending;
@@ -55,6 +65,8 @@ class Store extends Equatable {
         submittedAt,
         reviewedAt,
         ownerUsername,
+        shippingFee,
+        freeShippingThreshold,
       ];
 }
 

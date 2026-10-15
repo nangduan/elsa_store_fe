@@ -756,6 +756,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i367.UpdateMyStore>(
       () => _i367.UpdateMyStore(gh<_i815.StoreRepository>()),
     );
+    gh.factory<_i367.UpdateShippingSettings>(
+      () => _i367.UpdateShippingSettings(gh<_i815.StoreRepository>()),
+    );
     gh.factory<_i1034.WishlistProductsCubit>(
       () => _i1034.WishlistProductsCubit(gh<_i1034.WishlistRepository>()),
     );

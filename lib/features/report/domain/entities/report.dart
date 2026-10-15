@@ -84,6 +84,7 @@ class RevenueSummary {
     required this.grossRevenue,
     required this.discountTotal,
     required this.netRevenue,
+    this.shippingTotal = 0,
     required this.averageOrderValue,
     this.from,
     this.to,
@@ -105,8 +106,11 @@ class RevenueSummary {
   final double grossRevenue;
   final double discountTotal;
 
-  /// Doanh thu thực thu sau giảm giá.
+  /// Doanh thu thực thu: tiền hàng − giảm giá + phí giao.
   final double netRevenue;
+
+  /// Phí giao hàng khách đã trả (nằm trong doanh thu thực thu).
+  final double shippingTotal;
   final double averageOrderValue;
 
   /// Giá vốn hàng đã bán (chỉ các món đã có giá vốn).

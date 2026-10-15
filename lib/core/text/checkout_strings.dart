@@ -1,3 +1,5 @@
+import '../utils/formatters.dart';
+
 /// Chuỗi cho giỏ hàng, đặt hàng, sổ địa chỉ và thanh toán.
 abstract final class CheckoutStrings {
   static const checkoutTitle = 'Đặt hàng';
@@ -24,6 +26,16 @@ abstract final class CheckoutStrings {
   static const productDiscount = 'Giảm giá sản phẩm';
   static const orderDiscount = 'Giảm giá đơn hàng';
   static const total = 'Tổng thanh toán';
+  static const shippingFee = 'Phí giao hàng';
+  static const freeShipping = 'Miễn phí';
+  static String moreForFreeShipping(String amount) => 'Mua thêm $amount để được miễn phí giao hàng';
+
+  /// Một dòng chính sách giao hàng ở trang sản phẩm.
+  static String shippingPolicy(double fee, double? freeFrom) {
+    if (fee <= 0) return 'Miễn phí giao hàng';
+    final base = 'Phí giao ${Fmt.money(fee)}';
+    return freeFrom == null ? base : '$base · miễn phí cho đơn từ ${Fmt.money(freeFrom)}';
+  }
   static const placeOrder = 'Đặt hàng';
   static const placingOrder = 'Đang đặt hàng…';
   static const stockProblem = 'Có sản phẩm vượt số lượng còn lại. Hãy giảm số lượng trước khi đặt.';

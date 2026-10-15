@@ -14,8 +14,11 @@ class OrderResponse {
   /// Tổng tiền được giảm (khuyến mãi sản phẩm + giảm cả đơn / mã giảm giá).
   final double? discountAmount;
 
-  /// Số tiền khách trả.
+  /// Số tiền khách trả (đã gồm phí giao).
   final double? finalAmount;
+
+  /// Phí giao hàng; 0 = miễn phí; `null` ở đơn tại quầy / đơn cũ.
+  final double? shippingFee;
 
   /// Số theo nhãn của màn Đơn hàng: 0 mới, 1 đã xác nhận, 2 đang giao, 3 hoàn tất, 4 đã huỷ.
   final int? status;
@@ -61,6 +64,7 @@ class OrderResponse {
     this.totalAmount,
     this.discountAmount,
     this.finalAmount,
+    this.shippingFee,
     this.status,
     this.statusName,
     this.paymentStatus,
@@ -123,6 +127,7 @@ class OrderResponse {
       totalAmount: json.doubleOrNull('totalAmount'),
       discountAmount: json.doubleOrNull('discountAmount'),
       finalAmount: json.doubleOrNull('finalAmount'),
+      shippingFee: json.doubleOrNull('shippingFee'),
       status: _parseStatus(rawStatus),
       statusName: rawStatus is String ? rawStatus : null,
       paymentStatus: json.strOrNull('paymentStatus'),

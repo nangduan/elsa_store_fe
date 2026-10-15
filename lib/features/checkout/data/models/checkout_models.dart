@@ -16,6 +16,9 @@ abstract final class QuoteModel {
         total: json.decimal('total'),
         discountNote: json.strOrNull('discountNote'),
         stockProblem: json.flag('stockProblem'),
+        shippingFee: json.decimal('shippingFee'),
+        freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
+        amountToFreeShipping: json.doubleOrNull('amountToFreeShipping'),
       );
 
   static QuoteLine _line(Json json) => QuoteLine(

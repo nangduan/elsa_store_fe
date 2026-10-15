@@ -37,4 +37,7 @@ abstract interface class StoreRepository {
     String? phone,
     String? address,
   });
+
+  /// Phí giao hàng; [shippingFee] 0 = giao miễn phí, [freeShippingThreshold] `null` = không có mức miễn phí.
+  Future<Store> updateShipping({required double shippingFee, double? freeShippingThreshold});
 }

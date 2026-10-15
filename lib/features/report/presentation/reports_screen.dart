@@ -403,7 +403,13 @@ class _Metrics extends StatelessWidget {
         value: Fmt.money(summary.discountTotal),
         icon: Icons.local_offer_outlined,
         color: AppColors.warning,
-        footer: Text('Tiền hàng gốc ${Fmt.money(summary.grossRevenue)}', style: AppTextStyles.caption),
+        footer: Text(
+          [
+            'Tiền hàng gốc ${Fmt.money(summary.grossRevenue)}',
+            if (summary.shippingTotal > 0) 'Phí giao khách trả ${Fmt.money(summary.shippingTotal)}',
+          ].join('\n'),
+          style: AppTextStyles.caption,
+        ),
       ),
     ];
     return Column(

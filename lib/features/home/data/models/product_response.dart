@@ -13,6 +13,10 @@ class ProductResponse {
   final int? storeId;
   final String? storeName;
 
+  /// Chính sách giao hàng của cửa hàng — chỉ có ở API chi tiết sản phẩm.
+  final double? shippingFee;
+  final double? freeShippingThreshold;
+
   /// Giá sau khuyến mãi tự động; trống nếu không được giảm.
   final double? salePrice;
   final int? discountPercent;
@@ -35,6 +39,8 @@ class ProductResponse {
     this.categoryId,
     this.storeId,
     this.storeName,
+    this.shippingFee,
+    this.freeShippingThreshold,
     this.salePrice,
     this.discountPercent,
     this.promotionName,
@@ -61,6 +67,8 @@ class ProductResponse {
       categoryId: json.intOrNull('categoryId'),
       storeId: json.intOrNull('storeId'),
       storeName: json.strOrNull('storeName'),
+      shippingFee: json.doubleOrNull('shippingFee'),
+      freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
       salePrice: json.doubleOrNull('salePrice'),
       discountPercent: json.intOrNull('discountPercent'),
       promotionName: json.strOrNull('promotionName'),

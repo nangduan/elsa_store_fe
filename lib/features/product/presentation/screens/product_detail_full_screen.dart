@@ -357,6 +357,21 @@ class _Info extends StatelessWidget {
               ],
             ),
           ],
+          if (product.shippingFee != null) ...[
+            const Gap(AppSpacing.xs),
+            Row(
+              children: [
+                const Icon(Icons.local_shipping_outlined, size: 18, color: AppColors.inkSecondary),
+                const Gap(AppSpacing.xxs),
+                Expanded(
+                  child: Text(
+                    CheckoutStrings.shippingPolicy(product.shippingFee!, product.freeShippingThreshold),
+                    style: AppTextStyles.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const Divider(height: AppSpacing.xl),
           Text('Phân loại', style: AppTextStyles.subtitle),
           const Gap(AppSpacing.xs),

@@ -513,6 +513,18 @@ class _Summary extends StatelessWidget {
               '-${Fmt.money(quote.orderDiscount)}',
               style: AppTextStyles.bodyMedium.colored(AppColors.success),
             ),
+          row(
+            CheckoutStrings.shippingFee,
+            quote.shippingFee > 0 ? Fmt.money(quote.shippingFee) : CheckoutStrings.freeShipping,
+            style: quote.shippingFee > 0 ? null : AppTextStyles.bodyMedium.colored(AppColors.success),
+          ),
+          if (quote.amountToFreeShipping != null) ...[
+            const Gap(AppSpacing.xxs),
+            NoticeBanner(
+              text: CheckoutStrings.moreForFreeShipping(Fmt.money(quote.amountToFreeShipping)),
+              icon: Icons.local_shipping_outlined,
+            ),
+          ],
           const Divider(height: 20),
           row(
             CheckoutStrings.total,

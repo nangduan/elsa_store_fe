@@ -30,6 +30,7 @@ abstract final class ReportModels {
       grossRevenue: json.decimal('grossRevenue'),
       discountTotal: json.decimal('discountTotal'),
       netRevenue: json.decimal('netRevenue'),
+      shippingTotal: json.decimal('shippingTotal'),
       averageOrderValue: json.decimal('averageOrderValue'),
       costOfGoods: json.decimal('costOfGoods'),
       grossProfit: json.doubleOrNull('grossProfit'),

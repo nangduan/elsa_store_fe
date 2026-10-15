@@ -108,3 +108,13 @@ class UpdateMyStore {
         address: address,
       );
 }
+
+@injectable
+class UpdateShippingSettings {
+  const UpdateShippingSettings(this._repository);
+
+  final StoreRepository _repository;
+
+  Future<Store> call({required double shippingFee, double? freeShippingThreshold}) =>
+      _repository.updateShipping(shippingFee: shippingFee, freeShippingThreshold: freeShippingThreshold);
+}

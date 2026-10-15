@@ -18,6 +18,8 @@ abstract final class StoreModel {
         submittedAt: json.dateTime('submittedAt'),
         reviewedAt: json.dateTime('reviewedAt'),
         ownerUsername: json.strOrNull('ownerUsername'),
+        shippingFee: json.decimal('shippingFee'),
+        freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
       );
 
   /// Lưu cục bộ để khôi phục phiên (không có mật khẩu hay token).
@@ -35,5 +37,7 @@ abstract final class StoreModel {
         'submittedAt': store.submittedAt?.toIso8601String(),
         'reviewedAt': store.reviewedAt?.toIso8601String(),
         'ownerUsername': store.ownerUsername,
+        'shippingFee': store.shippingFee,
+        'freeShippingThreshold': store.freeShippingThreshold,
       };
 }
