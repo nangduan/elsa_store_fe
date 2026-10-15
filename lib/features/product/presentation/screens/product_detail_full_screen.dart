@@ -25,6 +25,7 @@ import '../../data/models/product_variant_response.dart';
 import '../cubit/product_detail_cubit.dart';
 import '../widgets/promotion_countdown.dart';
 import '../widgets/related_products.dart';
+import '../widgets/store_coupons.dart';
 import '../../../review/presentation/product_reviews_section.dart';
 import '../../../review/presentation/widgets/stars.dart';
 import '../../../wishlist/favorite_button.dart';
@@ -401,6 +402,8 @@ class _Info extends StatelessWidget {
               PromotionCountdown(endsAt: promotionEndsAt),
             ],
           ],
+          if (product.storeId != null && product.id != null)
+            StoreCoupons(storeId: product.storeId!, productId: product.id!),
           if (product.storeName != null) ...[
             const Gap(AppSpacing.sm),
             InkWell(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_skeleton/core/component/component.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
@@ -6,6 +7,9 @@ import 'package:flutter_skeleton/core/text/chat_strings.dart';
 import 'package:flutter_skeleton/core/storage/app_preferences.dart';
 import 'package:flutter_skeleton/features/auth/domain/entities/session.dart';
 import 'package:flutter_skeleton/features/auth/presentation/session/session_cubit.dart';
+import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
+import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:flutter_skeleton/features/checkout/domain/usecases/checkout_usecases.dart';
 import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
 import 'package:flutter_skeleton/features/product/data/models/product_detail_response.dart';
 import 'package:flutter_skeleton/features/product/domain/repositories/product_repository.dart';
@@ -13,6 +17,7 @@ import 'package:flutter_skeleton/features/product/domain/usecases/get_product_de
 import 'package:flutter_skeleton/features/product/presentation/cubit/product_detail_cubit.dart';
 import 'package:flutter_skeleton/features/product/presentation/screens/product_detail_full_screen.dart';
 import 'package:flutter_skeleton/features/product/presentation/widgets/related_products.dart';
+import 'package:flutter_skeleton/features/product/presentation/widgets/store_coupons.dart';
 import 'package:flutter_skeleton/features/recent/recently_viewed.dart';
 import 'package:flutter_skeleton/features/review/domain/review.dart';
 import 'package:flutter_skeleton/features/review/presentation/review_cubits.dart';
@@ -51,6 +56,17 @@ class _Products implements ProductRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _Checkout implements CheckoutRepository {
+  @override
+  Future<List<Coupon>> coupons(int storeId) async => const [
+        Coupon(code: 'GIAM50K', name: 'Mã 50K', isPercent: false, value: 50000, minOrderValue: 500000),
+        Coupon(code: 'CHIDEP', name: 'Chỉ dép', isPercent: true, value: 10, productIds: [99]),
+      ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 class _Reviews implements ReviewRepository {
   @override
   Future<ReviewSummary> summary(int productId) async => const ReviewSummary();
@@ -77,6 +93,7 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail, {ProductRes
   final prefs = AppPreferences(await SharedPreferences.getInstance());
   getIt.registerFactory<ProductDetailCubit>(() => ProductDetailCubit(GetProductDetailUseCase(_Products(detail))));
   getIt.registerFactory<RelatedProductsCubit>(() => RelatedProductsCubit(_Products(detail)));
+  getIt.registerFactory<StoreCouponsCubit>(() => StoreCouponsCubit(GetCoupons(_Checkout())));
   getIt.registerFactory<ProductReviewsCubit>(() => ProductReviewsCubit(_Reviews()));
   getIt.registerSingleton<SessionCubit>(_Guest());
   getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
@@ -114,6 +131,18 @@ void main() {
     expect(find.text('Mua ngay'), findsOneWidget);
     expect(getIt<RecentlyViewedCubit>().state.single.id, 1);
     expect(find.text('Sản phẩm tương tự'), findsOneWidget);
+    expect(find.textContaining('GIAM50K'), findsOneWidget);
+    expect(find.textContaining('CHIDEP'), findsNothing, reason: 'mã chỉ cho sản phẩm khác thì không hiện');
+
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    await tester.tap(find.byTooltip('Sao chép mã GIAM50K'));
+    await tester.pumpAndSettle();
+    expect(copied, 'GIAM50K');
+    expect(find.textContaining('Đã sao chép mã GIAM50K'), findsOneWidget);
     expect(find.text('Giày đi bộ'), findsOneWidget);
     expect(find.text('Tất thể thao'), findsOneWidget);
     expect(tester.takeException(), isNull);

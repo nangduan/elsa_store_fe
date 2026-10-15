@@ -217,6 +217,9 @@ khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năn
   nhất kèm phản hồi của cửa hàng) và **Xem tất cả** mở `ProductReviewsScreen` (lọc theo số sao, cuộn tải thêm). Khách đã
   nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
   thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
+- **Mã giảm giá ở trang sản phẩm**: dưới giá có dải "Mã giảm giá của cửa hàng" (`StoreCoupons`) chỉ gồm mã dùng được
+  cho sản phẩm này (`productIds` rỗng hoặc chứa sản phẩm); chạm để sao chép mã rồi dán ở bước thanh toán. Khách chưa
+  đăng nhập cũng thấy.
 - **Đếm ngược khuyến mãi**: dưới giá ở trang sản phẩm, khuyến mãi có hạn (`promotionEndsAt` từ BE, theo phân loại đang
   chọn) hiện "Kết thúc sau 05:12:30" đếm từng giây khi còn ≤ 3 ngày, xa hơn thì "Áp dụng đến hết 30/10/2026"
   (`PromotionCountdown`).

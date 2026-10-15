@@ -180,6 +180,7 @@ class Coupon extends Equatable {
     required this.value,
     this.minOrderValue,
     this.endDate,
+    this.productIds = const [],
   });
 
   final String code;
@@ -190,8 +191,13 @@ class Coupon extends Equatable {
   final double? minOrderValue;
   final DateTime? endDate;
 
+  /// Sản phẩm được dùng mã; rỗng = mọi sản phẩm của cửa hàng.
+  final List<int> productIds;
+
+  bool appliesTo(int productId) => productIds.isEmpty || productIds.contains(productId);
+
   @override
-  List<Object?> get props => [code, value, isPercent, minOrderValue, endDate];
+  List<Object?> get props => [code, value, isPercent, minOrderValue, endDate, productIds];
 }
 
 /// Link thanh toán VNPay của một đơn.

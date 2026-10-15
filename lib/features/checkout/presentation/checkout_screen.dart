@@ -16,6 +16,7 @@ import '../domain/entities/checkout.dart';
 import '../domain/usecases/checkout_usecases.dart';
 import 'address/address_book_screen.dart';
 import 'checkout_cubit.dart';
+import 'coupon_text.dart';
 import 'payment/vnpay_flow.dart';
 
 /// Đặt hàng: địa chỉ giao, sản phẩm (giá do BE tính theo khuyến mãi), mã giảm giá, ghi chú, cách trả tiền. Đặt xong:
@@ -403,11 +404,8 @@ class _CouponTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = coupon.isPercent ? '-${Fmt.number(coupon.value)}%' : '-${Fmt.money(coupon.value)}';
-    final conditions = [
-      if ((coupon.minOrderValue ?? 0) > 0) 'Đơn từ ${Fmt.money(coupon.minOrderValue)}',
-      if (coupon.endDate != null) 'HSD ${Fmt.date(coupon.endDate)}',
-    ].join(' · ');
+    final value = coupon.valueLabel;
+    final conditions = coupon.conditionsLabel;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: AppCard(

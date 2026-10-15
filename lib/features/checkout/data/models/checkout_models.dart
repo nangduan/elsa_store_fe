@@ -71,6 +71,9 @@ abstract final class CouponModel {
         value: json.decimal('value'),
         minOrderValue: json.doubleOrNull('minOrderValue'),
         endDate: json.date('endDate'),
+        productIds: [
+          for (final id in (json['productIds'] as List?) ?? const []) if (id is num) id.toInt(),
+        ],
       );
 }
 

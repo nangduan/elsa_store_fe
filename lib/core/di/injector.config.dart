@@ -263,6 +263,8 @@ import 'package:flutter_skeleton/features/product/presentation/cubit/product_var
     as _i363;
 import 'package:flutter_skeleton/features/product/presentation/widgets/related_products.dart'
     as _i4;
+import 'package:flutter_skeleton/features/product/presentation/widgets/store_coupons.dart'
+    as _i813;
 import 'package:flutter_skeleton/features/product_images/data/product_image_data.dart'
     as _i193;
 import 'package:flutter_skeleton/features/product_images/domain/product_image.dart'
@@ -674,6 +676,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i275.HomeRepository>(
       () => _i276.HomeRepositoryImpl(gh<_i38.HomeApi>(), gh<_i128.DioClient>()),
+    );
+    gh.factory<_i813.StoreCouponsCubit>(
+      () => _i813.StoreCouponsCubit(gh<_i176.GetCoupons>()),
     );
     gh.factory<_i423.AddCartItemUseCase>(
       () => _i423.AddCartItemUseCase(gh<_i207.CartRepository>()),
