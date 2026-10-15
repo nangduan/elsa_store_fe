@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/coins/coins_screen.dart';
+import 'package:flutter_skeleton/features/report/data/models/report_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Coins implements CoinRepository {
@@ -24,6 +25,13 @@ class _Coins implements CoinRepository {
 }
 
 void main() {
+  test('báo cáo tách phần giảm do xu', () {
+    final summary = ReportModels.summary({'ordersCount': 2, 'grossRevenue': 100, 'discountTotal': 30, 'netRevenue': 70,
+      'averageOrderValue': 35, 'coinsTotal': 20});
+    expect(summary.coinsTotal, 20);
+    expect(ReportModels.summary({'ordersCount': 0, 'averageOrderValue': 0}).coinsTotal, 0);
+  });
+
   test('đọc ví xu và loại biến động', () {
     expect(CoinEntryType.parse('EARN'), CoinEntryType.earn);
     expect(CoinEntryType.parse('NEW_TYPE'), CoinEntryType.other);

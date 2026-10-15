@@ -33,6 +33,7 @@ abstract final class ReportModels {
       discountTotal: json.decimal('discountTotal'),
       netRevenue: json.decimal('netRevenue'),
       shippingTotal: json.decimal('shippingTotal'),
+      coinsTotal: json.decimal('coinsTotal'),
       refundTotal: json.decimal('refundTotal'),
       refundCount: json.integer('refundCount'),
       averageOrderValue: json.decimal('averageOrderValue'),

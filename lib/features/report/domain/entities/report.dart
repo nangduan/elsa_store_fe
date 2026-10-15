@@ -99,6 +99,7 @@ class RevenueSummary {
     required this.discountTotal,
     required this.netRevenue,
     this.shippingTotal = 0,
+    this.coinsTotal = 0,
     this.refundTotal = 0,
     this.refundCount = 0,
     required this.averageOrderValue,
@@ -127,6 +128,9 @@ class RevenueSummary {
 
   /// Phí giao hàng khách đã trả (nằm trong doanh thu thực thu).
   final double shippingTotal;
+
+  /// Phần giảm do khách dùng xu thưởng (đã nằm trong [discountTotal]).
+  final double coinsTotal;
 
   /// Tiền hoàn cho khách trả hàng trong kỳ (theo ngày hoàn) và số yêu cầu đã hoàn.
   final double refundTotal;

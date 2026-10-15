@@ -418,6 +418,7 @@ class _Metrics extends StatelessWidget {
           [
             'Tiền hàng gốc ${Fmt.money(summary.grossRevenue)}',
             if (summary.shippingTotal > 0) 'Phí giao khách trả ${Fmt.money(summary.shippingTotal)}',
+            if (summary.coinsTotal > 0) 'Trong đó khách dùng xu ${Fmt.money(summary.coinsTotal)}',
           ].join('\n'),
           style: AppTextStyles.caption,
         ),
