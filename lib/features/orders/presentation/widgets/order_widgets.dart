@@ -6,6 +6,16 @@ import '../../../../core/style/style.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../data/models/order_response.dart';
 
+/// Nhãn và màu của từng trạng thái đơn (tên enum của BE) — dùng chung cho huy hiệu và dòng thời gian.
+(String, StatusTone) orderStatusStyle(String? statusName) => switch (statusName) {
+      'CHUA_XAC_NHAN' => ('Chờ xác nhận', StatusTone.warning),
+      'DA_XAC_NHAN' => ('Đã xác nhận', StatusTone.info),
+      'DANG_GIAO' => ('Đang giao', StatusTone.transit),
+      'HOAN_THANH' => ('Hoàn thành', StatusTone.success),
+      'DA_HUY' => ('Đã huỷ', StatusTone.danger),
+      _ => ('Không rõ', StatusTone.neutral),
+    };
+
 /// Nhãn và màu trạng thái đơn — dùng chung cho khách và cửa hàng.
 class OrderStatusBadge extends StatelessWidget {
   const OrderStatusBadge(this.order, {super.key});
@@ -14,13 +24,15 @@ class OrderStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, tone) = switch (order) {
-      OrderResponse(isNew: true) => ('Chờ xác nhận', StatusTone.warning),
-      OrderResponse(isConfirmed: true) => ('Đã xác nhận', StatusTone.info),
-      OrderResponse(isCompleted: true) => ('Hoàn thành', StatusTone.success),
-      OrderResponse(isCancelled: true) => ('Đã huỷ', StatusTone.danger),
-      _ => ('Không rõ', StatusTone.neutral),
+    final name = switch (order) {
+      OrderResponse(isNew: true) => 'CHUA_XAC_NHAN',
+      OrderResponse(isConfirmed: true) => 'DA_XAC_NHAN',
+      OrderResponse(isShipping: true) => 'DANG_GIAO',
+      OrderResponse(isCompleted: true) => 'HOAN_THANH',
+      OrderResponse(isCancelled: true) => 'DA_HUY',
+      _ => null,
     };
+    final (label, tone) = orderStatusStyle(name);
     return StatusBadge(label: label, tone: tone);
   }
 }

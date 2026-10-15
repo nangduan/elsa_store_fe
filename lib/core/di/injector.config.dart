@@ -1056,12 +1056,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1003.ChatUnreadCubit>(
       () => _i1003.ChatUnreadCubit(gh<_i167.GetChatUnreadCount>()),
     );
-    gh.lazySingleton<_i1034.WishlistCubit>(
-      () => _i1034.WishlistCubit(
-        gh<_i1034.WishlistRepository>(),
-        gh<_i385.SessionCubit>(),
-      ),
-    );
     gh.factory<_i363.ProductVariantCubit>(
       () => _i363.ProductVariantCubit(gh<_i983.GetProductVariantsUseCase>()),
     );
@@ -1093,6 +1087,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i335.ReportsCubit(
         gh<_i76.GetReportBundle>(),
         gh<_i76.ExportReport>(),
+      ),
+    );
+    gh.lazySingleton<_i1034.WishlistCubit>(
+      () => _i1034.WishlistCubit(
+        gh<_i1034.WishlistRepository>(),
+        gh<_i385.SessionCubit>(),
       ),
     );
     gh.factory<_i617.ChatCubit>(

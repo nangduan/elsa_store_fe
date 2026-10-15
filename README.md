@@ -119,6 +119,14 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   `/payment/vn-pay-callback` và gửi nguyên tham số cho BE kiểm chữ ký — app không tự báo "đã trả". Trên web mở tab mới rồi
   đọc trạng thái đơn từ BE. Kết quả hiện ở `OrderResultScreen`; đơn VNPay chưa trả có nút trả lại ở chi tiết đơn.
 - Chi tiết đơn chỉ hiện các nút chuyển trạng thái BE cho phép (`allowedNextStatuses`).
+- **Trạng thái đơn:** Chờ xác nhận → Đã xác nhận → **Đang giao** (tím) → Hoàn thành, hoặc Đã huỷ. Cửa hàng bấm **Giao cho
+  đơn vị vận chuyển** (đơn tại quầy không có bước này), rồi **Đã giao xong**; giao không thành thì huỷ để hàng về kho.
+  Khách thấy nút **Đã nhận được hàng** khi đơn đang giao. Danh sách đơn có thêm bộ lọc "Đang giao", tổng quan có dòng
+  "Đơn đang giao" trong Việc cần làm.
+- **Huỷ đơn kèm lý do** (`CancelReasonSheet`): khách và cửa hàng chọn lý do gợi ý hoặc tự nhập (≤ 255 ký tự) — sheet này
+  cũng là bước xác nhận huỷ. Lý do hiện ở đầu chi tiết đơn và trong thông báo gửi bên kia.
+- **Hành trình đơn hàng** (`OrderTimelineView`): các mốc mới nhất ở trên, kèm giờ và ai làm ("Bạn" / "Cửa hàng" phía
+  khách, tên nhân viên phía cửa hàng), ghi chú như "Đã thanh toán qua VNPay" hay lý do huỷ.
 
 ## Doanh thu, kho và nhập hàng (phía cửa hàng)
 

@@ -180,6 +180,7 @@ class _NotificationTile extends StatelessWidget {
       NotificationType.orderConfirmed => (Icons.verified_outlined, StatusTone.brand),
       NotificationType.orderCancelled => (Icons.cancel_outlined, StatusTone.danger),
       NotificationType.orderCompleted => (Icons.check_circle_outline_rounded, StatusTone.success),
+      NotificationType.orderShipping => (Icons.local_shipping_outlined, StatusTone.transit),
       NotificationType.paymentSuccess => (Icons.payments_outlined, StatusTone.success),
       NotificationType.paymentFailed => (Icons.error_outline_rounded, StatusTone.danger),
       NotificationType.storeRegistered => (Icons.storefront_outlined, StatusTone.warning),

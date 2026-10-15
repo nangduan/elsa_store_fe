@@ -92,6 +92,9 @@ enum NotificationType {
   orderConfirmed('ORDER_CONFIRMED'),
   orderCancelled('ORDER_CANCELLED'),
   orderCompleted('ORDER_COMPLETED'),
+
+  /// Đơn đã giao cho đơn vị vận chuyển.
+  orderShipping('ORDER_SHIPPING'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

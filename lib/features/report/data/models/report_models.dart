@@ -13,6 +13,7 @@ abstract final class ReportModels {
         monthUncostedQuantity: json.integer('monthUncostedQuantity'),
         processingOrders: json.integer('processingOrders'),
         confirmedOrders: json.integer('confirmedOrders'),
+        shippingOrders: json.integer('shippingOrders'),
         completedOrders: json.integer('completedOrders'),
         todayOrders: json.integer('todayOrders'),
         lowStockVariants: json.intOrNull('lowStockVariants'),

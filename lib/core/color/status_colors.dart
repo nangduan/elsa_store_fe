@@ -4,7 +4,7 @@ import 'app_colors.dart';
 
 /// Sắc thái trạng thái — tách khỏi màu thương hiệu để một trạng thái luôn
 /// mang cùng một màu ở mọi màn.
-enum StatusTone { neutral, brand, info, success, warning, danger }
+enum StatusTone { neutral, brand, info, success, warning, danger, transit }
 
 class ToneColors {
   const ToneColors(this.foreground, this.background);
@@ -26,5 +26,7 @@ extension StatusToneColors on StatusTone {
           const ToneColors(AppColors.warning, AppColors.warningSoft),
         StatusTone.danger =>
           const ToneColors(AppColors.danger, AppColors.dangerSoft),
+        StatusTone.transit =>
+          const ToneColors(AppColors.transit, AppColors.transitSoft),
       };
 }

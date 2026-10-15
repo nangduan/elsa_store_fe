@@ -34,7 +34,8 @@ class UpdateOrderStatusUseCase {
 
   final OrderRepository _repository;
 
-  Future<OrderResponse> call(int id, String status) => _repository.updateStatus(id, status);
+  Future<OrderResponse> call(int id, String status, {String? reason}) =>
+      _repository.updateStatus(id, status, reason: reason);
 }
 
 @injectable

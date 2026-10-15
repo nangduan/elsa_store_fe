@@ -127,9 +127,17 @@ class _OrderApi implements OrderApi {
   }
 
   @override
-  Future<ApiResponse> updateStatus(int id, String status) async {
+  Future<ApiResponse> updateStatus(
+    int id,
+    String status, {
+    String? reason,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{r'status': status};
+    final queryParameters = <String, dynamic>{
+      r'status': status,
+      r'reason': reason,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse>(

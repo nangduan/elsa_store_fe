@@ -31,6 +31,7 @@ class DashboardStats {
     this.monthGrossProfit,
     this.monthUncostedQuantity = 0,
     this.confirmedOrders = 0,
+    this.shippingOrders = 0,
     this.todayOrders = 0,
     this.lowStockVariants,
     this.outOfStockVariants,
@@ -53,8 +54,11 @@ class DashboardStats {
   /// Đơn chờ xác nhận.
   final int processingOrders;
 
-  /// Đơn đã xác nhận, chờ giao xong.
+  /// Đơn đã xác nhận, cửa hàng đang chuẩn bị (chưa giao cho đơn vị vận chuyển).
   final int confirmedOrders;
+
+  /// Đơn đang giao, chờ khách nhận.
+  final int shippingOrders;
   final int completedOrders;
   final int todayOrders;
 
@@ -69,9 +73,9 @@ class DashboardStats {
 
   double? get monthGrowth => percentChange(monthRevenue, lastMonthSamePeriodRevenue);
 
-  /// Số việc cửa hàng cần làm ngay: đơn chờ xác nhận, chờ giao, hàng hết / sắp hết.
+  /// Số việc cửa hàng cần theo dõi: đơn chờ xác nhận, cần giao, đang giao, hàng hết / sắp hết.
   int get pendingWork =>
-      processingOrders + confirmedOrders + (lowStockVariants ?? 0) + (outOfStockVariants ?? 0);
+      processingOrders + confirmedOrders + shippingOrders + (lowStockVariants ?? 0) + (outOfStockVariants ?? 0);
 }
 
 class RevenueSummary {

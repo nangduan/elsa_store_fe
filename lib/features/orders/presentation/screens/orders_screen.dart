@@ -25,7 +25,7 @@ class OrdersScreen extends StatelessWidget {
 
   final bool embedded;
 
-  /// Bộ lọc mở sẵn: 0 tất cả, 1 chờ xác nhận, 2 đã xác nhận, 3 hoàn thành, 4 đã huỷ.
+  /// Bộ lọc mở sẵn: 0 tất cả, 1 chờ xác nhận, 2 đã xác nhận, 3 đang giao, 4 hoàn thành, 5 đã huỷ.
   final int initialFilter;
 
   @override
@@ -65,6 +65,7 @@ class _OrdersViewState extends State<_OrdersView> {
     ('Tất cả', _all),
     ('Chờ xác nhận', _isNew),
     ('Đã xác nhận', _isConfirmed),
+    ('Đang giao', _isShipping),
     ('Hoàn thành', _isCompleted),
     ('Đã huỷ', _isCancelled),
   ];
@@ -72,6 +73,7 @@ class _OrdersViewState extends State<_OrdersView> {
   static bool _all(OrderResponse o) => true;
   static bool _isNew(OrderResponse o) => o.isNew;
   static bool _isConfirmed(OrderResponse o) => o.isConfirmed;
+  static bool _isShipping(OrderResponse o) => o.isShipping;
   static bool _isCompleted(OrderResponse o) => o.isCompleted;
   static bool _isCancelled(OrderResponse o) => o.isCancelled;
 

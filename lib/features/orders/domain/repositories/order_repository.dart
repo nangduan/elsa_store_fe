@@ -13,7 +13,8 @@ abstract class OrderRepository {
     int? paymentMethod,
   });
 
-  Future<OrderResponse> updateStatus(int id, String status);
+  /// [reason]: lý do huỷ, gửi kèm thông báo cho khách / cửa hàng.
+  Future<OrderResponse> updateStatus(int id, String status, {String? reason});
 
   Future<OrderResponse> updatePaymentStatus(int id, String paymentStatus);
 

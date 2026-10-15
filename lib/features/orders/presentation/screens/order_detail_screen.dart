@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/bloc/load_state.dart';
 import '../../../../core/color/app_colors.dart';
+import '../../../../core/color/status_colors.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injector.dart';
@@ -17,6 +18,8 @@ import '../../../checkout/presentation/payment/vnpay_flow.dart';
 import '../../data/models/order_item_response.dart';
 import '../../data/models/order_response.dart';
 import '../../domain/usecases/order_usecases.dart';
+import '../widgets/cancel_reason_sheet.dart';
+import '../widgets/order_timeline_view.dart';
 import '../widgets/order_widgets.dart';
 import '../../../review/domain/review.dart';
 import '../../../review/presentation/widgets/review_form_sheet.dart';
@@ -40,7 +43,8 @@ class OrderDetailCubit extends LoadCubit<OrderResponse> {
   @override
   Future<void> load() => guard(() => _get(_id!));
 
-  Future<ActionResult<OrderResponse>> setStatus(String status) => _apply(() => _status(_id!, status));
+  Future<ActionResult<OrderResponse>> setStatus(String status, {String? reason}) =>
+      _apply(() => _status(_id!, status, reason: reason));
 
   Future<ActionResult<OrderResponse>> setPayment(String paymentStatus) =>
       _apply(() => _payment(_id!, paymentStatus));
@@ -54,8 +58,9 @@ class OrderDetailCubit extends LoadCubit<OrderResponse> {
   }
 }
 
-/// Chi tiết đơn hàng và thao tác theo vai trò: khách huỷ đơn chưa xác nhận; nhân viên / quản lý / chủ xác nhận,
-/// hoàn thành, huỷ, ghi nhận thanh toán (xoá đơn chỉ dành cho quản lý / chủ); ADMIN chỉ xem. Trả `true` khi đơn đã đổi.
+/// Chi tiết đơn hàng và thao tác theo vai trò: khách huỷ đơn chưa xác nhận và xác nhận đã nhận hàng khi đơn đang giao;
+/// nhân viên / quản lý / chủ xác nhận, giao cho đơn vị vận chuyển, hoàn thành, huỷ (kèm lý do), ghi nhận thanh toán (xoá
+/// đơn chỉ dành cho quản lý / chủ); ADMIN chỉ xem. Trả `true` khi đơn đã đổi.
 @RoutePage()
 class OrderDetailScreen extends StatelessWidget {
   const OrderDetailScreen({super.key, @PathParam('id') required this.orderId});
@@ -121,6 +126,12 @@ class _DetailViewState extends State<_DetailView> {
     if (result.isSuccess && mounted) await context.router.maybePop(true);
   }
 
+  Future<void> _cancel({required bool customer}) async {
+    final reason = await CancelReasonSheet.show(context, customer: customer);
+    if (reason == null || !mounted) return;
+    await _run(() => context.read<OrderDetailCubit>().setStatus('DA_HUY', reason: reason), success: 'Đã huỷ đơn hàng');
+  }
+
   Future<void> _payAgain(OrderResponse order) async {
     final result = await VnPayFlow.pay(context, order.id!);
     if (!mounted || result == null) return;
@@ -148,18 +159,26 @@ class _DetailViewState extends State<_DetailView> {
             expand: true,
             onPressed: () => _payAgain(order),
           ),
+        if (can('HOAN_THANH', order.isShipping))
+          AppButton(
+            label: 'Đã nhận được hàng',
+            icon: Icons.inventory_2_outlined,
+            expand: true,
+            onPressed: () => _run(
+              () => cubit.setStatus('HOAN_THANH'),
+              success: 'Cảm ơn bạn! Đơn hàng đã hoàn thành',
+              confirmTitle: 'Bạn đã nhận được hàng?',
+              confirmMessage: order.isOnlinePayment
+                  ? 'Đơn sẽ được hoàn thành. Hãy kiểm tra hàng trước khi xác nhận.'
+                  : 'Đơn sẽ được hoàn thành và ghi nhận bạn đã trả tiền cho người giao hàng.',
+            ),
+          ),
         if (can('DA_HUY', order.isNew))
           AppButton(
             label: 'Huỷ đơn',
             variant: AppButtonVariant.dangerOutline,
             expand: true,
-            onPressed: () => _run(
-              () => cubit.setStatus('DA_HUY'),
-              success: 'Đã huỷ đơn hàng',
-              confirmTitle: 'Huỷ đơn hàng?',
-              confirmMessage: 'Cửa hàng sẽ không xử lý đơn này nữa.',
-              destructive: true,
-            ),
+            onPressed: () => _cancel(customer: true),
           ),
       ];
     }
@@ -171,11 +190,24 @@ class _DetailViewState extends State<_DetailView> {
           expand: true,
           onPressed: () => _run(() => cubit.setStatus('DA_XAC_NHAN'), success: 'Đã xác nhận đơn hàng'),
         ),
-      if (can('HOAN_THANH', order.isConfirmed))
+      if (can('DANG_GIAO', order.isConfirmed && order.shippingAddress != null))
         AppButton(
-          label: 'Hoàn thành đơn',
+          label: 'Giao cho đơn vị vận chuyển',
+          icon: Icons.local_shipping_outlined,
+          expand: true,
+          onPressed: () => _run(
+            () => cubit.setStatus('DANG_GIAO'),
+            success: 'Đơn đang được giao',
+            confirmTitle: 'Bắt đầu giao đơn này?',
+            confirmMessage: 'Khách sẽ được báo đơn đang trên đường giao.',
+          ),
+        ),
+      if (can('HOAN_THANH', order.isConfirmed || order.isShipping))
+        AppButton(
+          label: order.isShipping ? 'Đã giao xong' : 'Hoàn thành đơn',
           icon: Icons.task_alt_rounded,
           expand: true,
+          variant: order.isShipping ? AppButtonVariant.primary : AppButtonVariant.secondary,
           onPressed: () => _run(() => cubit.setStatus('HOAN_THANH'), success: 'Đã hoàn thành đơn hàng'),
         ),
       if (!order.isPaid && !order.isCompleted)
@@ -192,16 +224,10 @@ class _DetailViewState extends State<_DetailView> {
         ),
       if (can('DA_HUY', !order.isCompleted && !order.isPaid))
         AppButton(
-          label: 'Huỷ đơn',
+          label: order.isShipping ? 'Giao không thành, huỷ đơn' : 'Huỷ đơn',
           variant: AppButtonVariant.dangerOutline,
           expand: true,
-          onPressed: () => _run(
-            () => cubit.setStatus('DA_HUY'),
-            success: 'Đã huỷ đơn hàng',
-            confirmTitle: 'Huỷ đơn hàng?',
-            confirmMessage: 'Khách sẽ nhận được thông báo đơn bị huỷ.',
-            destructive: true,
-          ),
+          onPressed: () => _cancel(customer: false),
         ),
     ];
   }
@@ -247,6 +273,21 @@ class _DetailViewState extends State<_DetailView> {
                           PaymentBadge(order),
                         ],
                       ),
+                      if (order.isCancelled && order.cancelReason != null) ...[
+                        const Gap(AppSpacing.sm),
+                        NoticeBanner(
+                          text: 'Lý do huỷ: ${order.cancelReason}',
+                          icon: Icons.cancel_outlined,
+                          tone: StatusTone.danger,
+                        ),
+                      ],
+                      if (_role.isCustomer && order.isShipping) ...[
+                        const Gap(AppSpacing.sm),
+                        const NoticeBanner(
+                          text: 'Đơn đang trên đường giao. Nhận được hàng rồi thì bấm "Đã nhận được hàng" ở cuối trang.',
+                          icon: Icons.local_shipping_outlined,
+                        ),
+                      ],
                       const Gap(AppSpacing.md),
                       AppCard(
                         child: Column(
@@ -276,6 +317,19 @@ class _DetailViewState extends State<_DetailView> {
                           ],
                         ),
                       ),
+                      if (order.timeline.isNotEmpty) ...[
+                        const Gap(AppSpacing.md),
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Hành trình đơn hàng', style: AppTextStyles.subtitle),
+                              const Gap(AppSpacing.sm),
+                              OrderTimelineView(entries: order.timeline, customerView: _role.isCustomer),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (order.receiverName != null || order.shippingAddress != null) ...[
                         const Gap(AppSpacing.md),
                         AppCard(

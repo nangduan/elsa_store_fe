@@ -39,6 +39,10 @@ abstract final class AppColors {
   static const info = Color(0xFF1565C0);
   static const infoSoft = Color(0xFFE3EDF9);
 
+  /// Đang vận chuyển (đơn đang giao) — tách hẳn khỏi cam thương hiệu và đỏ "đã huỷ".
+  static const transit = Color(0xFF6A1B9A);
+  static const transitSoft = Color(0xFFF1E4F7);
+
   /// Biến thể sáng để đặt trên nền tối (toast, tooltip).
   static const successOnDark = Color(0xFF81C995);
   static const dangerOnDark = Color(0xFFF2A29B);

@@ -289,7 +289,7 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-/// Việc cần xử lý ngay: đơn chờ xác nhận / chờ giao, hàng hết / sắp hết.
+/// Việc cần xử lý: đơn chờ xác nhận / cần giao / đang giao, hàng hết / sắp hết.
 class _TodoCard extends StatelessWidget {
   const _TodoCard({required this.stats, required this.canManageStock, required this.onOpen});
 
@@ -302,8 +302,10 @@ class _TodoCard extends StatelessWidget {
     final rows = <(IconData, Color, String, int, PageRouteInfo)>[
       (Icons.hourglass_top_rounded, AppColors.warning, 'Đơn chờ xác nhận', stats.processingOrders,
           OrdersRoute(initialFilter: 1)),
-      (Icons.local_shipping_outlined, AppColors.info, 'Đơn đã xác nhận, chờ giao', stats.confirmedOrders,
+      (Icons.inventory_2_outlined, AppColors.info, 'Đơn đã xác nhận, cần giao', stats.confirmedOrders,
           OrdersRoute(initialFilter: 2)),
+      (Icons.local_shipping_outlined, AppColors.transit, 'Đơn đang giao', stats.shippingOrders,
+          OrdersRoute(initialFilter: 3)),
       if (canManageStock) ...[
         (Icons.remove_shopping_cart_outlined, AppColors.danger, 'Sản phẩm hết hàng', stats.outOfStockVariants ?? 0,
             InventoryRoute(initialFilter: StockFilter.out)),

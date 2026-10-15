@@ -1,5 +1,6 @@
 import '../../../../core/network/json_reader.dart';
 import 'order_item_response.dart';
+import 'order_timeline_entry.dart';
 
 /// Đơn hàng. Khách thấy đơn của mình; cửa hàng thấy đơn của cửa hàng kèm khách và người lập đơn.
 class OrderResponse {
@@ -16,10 +17,10 @@ class OrderResponse {
   /// Số tiền khách trả.
   final double? finalAmount;
 
-  /// Số theo nhãn của màn Đơn hàng: 0 mới, 1 đang xử lý, 3 hoàn tất, 4 đã huỷ.
+  /// Số theo nhãn của màn Đơn hàng: 0 mới, 1 đã xác nhận, 2 đang giao, 3 hoàn tất, 4 đã huỷ.
   final int? status;
 
-  /// Tên enum của BE (`CHUA_XAC_NHAN`, `DA_XAC_NHAN`, `HOAN_THANH`, `DA_HUY`).
+  /// Tên enum của BE (`CHUA_XAC_NHAN`, `DA_XAC_NHAN`, `DANG_GIAO`, `HOAN_THANH`, `DA_HUY`).
   final String? statusName;
 
   /// `CHUA_THANH_TOAN`, `CHO_THANH_TOAN`, `DA_THANH_TOAN`, `THAT_BAI`.
@@ -47,6 +48,12 @@ class OrderResponse {
   /// BE cũ chưa gửi trường này.
   final List<String>? allowedNextStatuses;
 
+  /// Lý do huỷ (khi đơn đã huỷ và người huỷ có nhập).
+  final String? cancelReason;
+
+  /// Dòng thời gian, cũ nhất trước — chỉ có khi xem một đơn (danh sách để trống).
+  final List<OrderTimelineEntry> timeline;
+
   OrderResponse({
     this.id,
     this.code,
@@ -72,10 +79,13 @@ class OrderResponse {
     this.note,
     this.handledByName,
     this.allowedNextStatuses,
+    this.cancelReason,
+    this.timeline = const [],
   });
 
   bool get isNew => statusName == 'CHUA_XAC_NHAN' || (statusName == null && status == 0);
   bool get isConfirmed => statusName == 'DA_XAC_NHAN' || (statusName == null && status == 1);
+  bool get isShipping => statusName == 'DANG_GIAO' || (statusName == null && status == 2);
   bool get isCompleted => statusName == 'HOAN_THANH' || (statusName == null && status == 3);
   bool get isCancelled => statusName == 'DA_HUY' || (statusName == null && status == 4);
   bool get isPaid => paymentStatus == 'DA_THANH_TOAN';
@@ -96,6 +106,7 @@ class OrderResponse {
     return switch (raw) {
       'CHUA_XAC_NHAN' => 0,
       'DA_XAC_NHAN' => 1,
+      'DANG_GIAO' => 2,
       'HOAN_THANH' => 3,
       'DA_HUY' => 4,
       _ => null,
@@ -130,6 +141,8 @@ class OrderResponse {
       note: json.strOrNull('note'),
       handledByName: json.strOrNull('handledByName'),
       allowedNextStatuses: rawAllowed is List ? rawAllowed.map((e) => e.toString()).toList() : null,
+      cancelReason: json.strOrNull('cancelReason'),
+      timeline: json.listOf('timeline', OrderTimelineEntry.fromJson),
     );
   }
 }

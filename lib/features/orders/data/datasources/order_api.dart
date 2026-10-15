@@ -24,9 +24,13 @@ abstract class OrderApi {
   @POST('/orders')
   Future<ApiResponse> createOrder(@Body() CreateOrderRequest body);
 
-  /// `status`: CHUA_XAC_NHAN, DA_XAC_NHAN, DA_HUY, HOAN_THANH.
+  /// `status`: CHUA_XAC_NHAN, DA_XAC_NHAN, DANG_GIAO, HOAN_THANH, DA_HUY. `reason`: lý do huỷ (tuỳ chọn).
   @PUT('/orders/{id}/status')
-  Future<ApiResponse> updateStatus(@Path('id') int id, @Query('status') String status);
+  Future<ApiResponse> updateStatus(
+    @Path('id') int id,
+    @Query('status') String status, {
+    @Query('reason') String? reason,
+  });
 
   /// `paymentStatus`: CHUA_THANH_TOAN, CHO_THANH_TOAN, DA_THANH_TOAN, THAT_BAI.
   @PUT('/orders/{id}/status')
