@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/color/app_colors.dart';
+import '../../../../core/component/component.dart';
 import '../../../../core/enums/app_enums.dart';
 import '../../../../core/style/style.dart';
 import '../../../../core/text/ai_strings.dart';
@@ -25,6 +28,8 @@ class MessageBubble extends StatelessWidget {
     this.failed = false,
     this.aiGenerated = false,
     this.onTap,
+    this.images = const [],
+    this.localImages = const [],
   });
 
   factory MessageBubble.message(
@@ -39,6 +44,7 @@ class MessageBubble extends StatelessWidget {
         key: key,
         content: message.content,
         products: message.products,
+        images: message.images,
         mine: mine,
         senderLabel: showSender ? senderLabelOf(message) : null,
         time: lastInGroup ? Fmt.time(message.sentAt) : null,
@@ -66,6 +72,12 @@ class MessageBubble extends StatelessWidget {
   final bool failed;
   final bool aiGenerated;
   final VoidCallback? onTap;
+
+  /// Ảnh đã gửi (đường dẫn BE) — chạm để xem lớn.
+  final List<String> images;
+
+  /// Ảnh của tin đang gửi (đọc từ máy).
+  final List<Uint8List> localImages;
 
   @override
   Widget build(BuildContext context) {
@@ -103,40 +115,52 @@ class MessageBubble extends StatelessWidget {
                     )
                   : Text(senderLabel!, style: AppTextStyles.caption),
             ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Material(
-              color: failed
-                  ? AppColors.dangerSoft
-                  : mine
-                      ? AppColors.primary.withValues(alpha: pending ? 0.7 : 1)
-                      : aiBubble
-                          ? AppColors.accentSoft
-                          : AppColors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: radius,
-                side: mine && !failed ? BorderSide.none : const BorderSide(color: AppColors.lineSoft),
+          if (images.isNotEmpty || localImages.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(bottom: content.isEmpty ? 0 : 4),
+              child: ChatImages(
+                remote: images,
+                local: localImages,
+                alignEnd: mine,
+                maxWidth: maxWidth,
+                dimmed: pending || failed,
               ),
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: radius,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  child: SelectableText(
-                    content,
-                    onTap: onTap,
-                    style: AppTextStyles.body.colored(
-                      failed
-                          ? AppColors.danger
-                          : mine
-                              ? AppColors.onPrimary
-                              : AppColors.ink,
+            ),
+          if (content.isNotEmpty || (images.isEmpty && localImages.isEmpty))
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: Material(
+                color: failed
+                    ? AppColors.dangerSoft
+                    : mine
+                        ? AppColors.primary.withValues(alpha: pending ? 0.7 : 1)
+                        : aiBubble
+                            ? AppColors.accentSoft
+                            : AppColors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: radius,
+                  side: mine && !failed ? BorderSide.none : const BorderSide(color: AppColors.lineSoft),
+                ),
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: radius,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    child: SelectableText(
+                      content,
+                      onTap: onTap,
+                      style: AppTextStyles.body.colored(
+                        failed
+                            ? AppColors.danger
+                            : mine
+                                ? AppColors.onPrimary
+                                : AppColors.ink,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
           ChatProductList(products: products, alignEnd: mine, maxWidth: maxWidth),
           if (status != null)
             Padding(
@@ -159,6 +183,60 @@ class MessageBubble extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Ảnh trong tin: một ảnh thì lớn, nhiều ảnh thì lưới ô vuông; ảnh đã gửi chạm để xem toàn màn hình.
+class ChatImages extends StatelessWidget {
+  const ChatImages({
+    super.key,
+    this.remote = const [],
+    this.local = const [],
+    required this.alignEnd,
+    required this.maxWidth,
+    this.dimmed = false,
+  });
+
+  final List<String> remote;
+  final List<Uint8List> local;
+  final bool alignEnd;
+  final double maxWidth;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = remote.length + local.length;
+    final size = count == 1 ? (maxWidth < 220 ? maxWidth : 220.0) : 116.0;
+    final radius = BorderRadius.circular(14);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Opacity(
+        opacity: dimmed ? 0.6 : 1,
+        child: Wrap(
+          alignment: alignEnd ? WrapAlignment.end : WrapAlignment.start,
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (var i = 0; i < remote.length; i++)
+              Semantics(
+                button: true,
+                label: 'Ảnh ${i + 1}',
+                child: InkWell(
+                  borderRadius: radius,
+                  onTap: () => ImageViewer.show(context, remote, initial: i),
+                  child: NetworkThumb(path: remote[i], size: size, radius: radius),
+                ),
+              ),
+            for (final bytes in local)
+              ClipRRect(
+                borderRadius: radius,
+                child: Image.memory(bytes, width: size, height: size, fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => NetworkThumb(path: null, size: size, radius: radius)),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -35,6 +35,15 @@ abstract class ChatApi {
   @POST('/conversations/{id}/messages')
   Future<ApiResponse> send(@Path('id') int id, @Body() Map<String, dynamic> body);
 
+  /// 1–4 ảnh thành một tin; [content] là chú thích (không bắt buộc).
+  @POST('/conversations/{id}/images')
+  @MultiPart()
+  Future<ApiResponse> sendImages(
+    @Path('id') int id,
+    @Part(name: 'files') List<MultipartFile> files,
+    @Part(name: 'content') String? content,
+  );
+
   @PUT('/conversations/{id}/read')
   Future<ApiResponse> markRead(@Path('id') int id);
 }

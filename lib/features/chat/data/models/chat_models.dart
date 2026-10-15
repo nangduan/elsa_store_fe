@@ -54,6 +54,7 @@ abstract final class ChatMessageModel {
         sentAt: json.dateTime('createdAt') ?? DateTime.now(),
         aiGenerated: json.flag('aiGenerated'),
         products: json.listOf('products', ChatProductModel.fromJson),
+        images: json.strings('images'),
       );
 }
 

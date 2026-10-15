@@ -17,6 +17,7 @@ import '../../services/chat_socket.dart';
 import '../widgets/chat_product_card.dart';
 import 'chat_cubit.dart';
 import 'message_bubble.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 /// Một cuộc trò chuyện — dùng chung cho khách hàng và đội ngũ cửa hàng.
 @RoutePage()
@@ -98,6 +99,7 @@ class _ChatView extends StatelessWidget {
                 _Composer(
                   conversation: conversation,
                   onSend: (text, products, askAi) => cubit.send(text, products: products, askAi: askAi),
+                  onSendImages: (images, caption) => cubit.sendImages(images, caption: caption),
                   initialText: draft,
                   initialProducts: attachProduct == null ? const [] : [attachProduct!],
                 ),
@@ -285,6 +287,7 @@ class _MessageList extends StatelessWidget {
             key: ValueKey(message.localId),
             content: message.content,
             products: message.products,
+            localImages: [for (final image in message.images) image.bytes],
             mine: true,
             pending: !message.failed,
             failed: message.failed,
@@ -417,12 +420,16 @@ class _Composer extends StatefulWidget {
   const _Composer({
     required this.conversation,
     required this.onSend,
+    required this.onSendImages,
     this.initialText,
     this.initialProducts = const [],
   });
 
   final Conversation conversation;
   final void Function(String text, List<ChatProduct> products, bool askAi) onSend;
+
+  /// Gửi ảnh đã chọn, chữ đang gõ làm chú thích.
+  final void Function(List<PickedImage> images, String caption) onSendImages;
   final String? initialText;
   final List<ChatProduct> initialProducts;
 
@@ -456,6 +463,21 @@ class _ComposerState extends State<_Composer> {
       _askAi = false;
       _aiNote = null;
     });
+  }
+
+  static const _maxImages = 4;
+
+  Future<void> _pickImages() async {
+    final picked = await getIt<ImageFilePicker>().pick();
+    if (picked.isEmpty || !mounted) return;
+    final fitting = picked.where((image) => !image.tooLarge).toList();
+    final skipped = picked.length - fitting.length + (fitting.length > _maxImages ? fitting.length - _maxImages : 0);
+    if (skipped > 0) AppToast.info(context, 'Bỏ qua $skipped ảnh (quá 5MB hoặc vượt $_maxImages ảnh một lần)');
+    if (fitting.isEmpty) return;
+    final caption = _controller.text.trim();
+    if (caption.length > _maxLength) return;
+    widget.onSendImages(fitting.take(_maxImages).toList(), caption);
+    _controller.clear();
   }
 
   Future<void> _suggest() async {
@@ -500,6 +522,11 @@ class _ComposerState extends State<_Composer> {
                   ValueListenableBuilder<bool>(
                     valueListenable: getIt<AiAvailability>().enabled,
                     builder: (context, enabled, _) => !enabled ? const SizedBox.shrink() : _aiButton(),
+                  ),
+                  IconButton(
+                    tooltip: 'Gửi ảnh',
+                    onPressed: _pickImages,
+                    icon: const Icon(Icons.image_outlined, color: AppColors.inkSecondary),
                   ),
                   Expanded(
                     child: TextField(

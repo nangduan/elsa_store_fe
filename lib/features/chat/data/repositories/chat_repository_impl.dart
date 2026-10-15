@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/network/json_reader.dart';
 import '../../../../core/network/paged.dart';
+import '../../../../core/utils/image_file_picker.dart';
 import '../../domain/entities/chat.dart';
 import '../../domain/repositories/chat_repository.dart';
 import '../datasources/chat_api.dart';
@@ -48,6 +50,17 @@ class ChatRepositoryImpl implements ChatRepository {
         if (askAi) 'askAi': true,
       }))
           .parse(ChatMessageModel.fromJson);
+
+  @override
+  Future<ChatMessage> sendImages(int conversationId, List<PickedImage> images, {String? caption}) async {
+    final text = caption?.trim();
+    return (await _api.sendImages(
+      conversationId,
+      [for (final image in images) MultipartFile.fromBytes(image.bytes, filename: image.name)],
+      text == null || text.isEmpty ? null : text,
+    ))
+        .parse(ChatMessageModel.fromJson);
+  }
 
   @override
   Future<Conversation> markRead(int conversationId) async =>

@@ -111,6 +111,7 @@ class ChatMessage extends Equatable {
     this.senderRole,
     this.aiGenerated = false,
     this.products = const [],
+    this.images = const [],
   });
 
   final int id;
@@ -126,9 +127,23 @@ class ChatMessage extends Equatable {
   final bool aiGenerated;
   final List<ChatProduct> products;
 
+  /// Ảnh gửi kèm (đường dẫn `/uploads/chat/...`).
+  final List<String> images;
+
   @override
-  List<Object?> get props =>
-      [id, conversationId, senderSide, senderUserId, senderName, senderRole, content, sentAt, aiGenerated, products];
+  List<Object?> get props => [
+        id,
+        conversationId,
+        senderSide,
+        senderUserId,
+        senderName,
+        senderRole,
+        content,
+        sentAt,
+        aiGenerated,
+        products,
+        images,
+      ];
 }
 
 enum ChatEventType { connected, message, read }

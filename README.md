@@ -313,6 +313,10 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 Khách nhắn tin với **cửa hàng**, không với từng nhân viên: chủ, quản lý và nhân viên dùng chung một hộp thư
 (`ChatInboxScreen`) và một số tin chưa đọc. `ADMIN` không có chat.
 
+**Gửi ảnh:** nút ảnh cạnh ô soạn tin chọn tối đa 4 ảnh (bỏ ảnh quá 5MB), chữ đang gõ thành chú thích; bản chờ hiện ngay
+ảnh xem trước, gửi lỗi thì gửi lại được. Ảnh trong tin chạm để xem toàn màn hình (`ImageViewer`); tin chỉ có ảnh không
+có bong bóng chữ, danh sách trò chuyện ghi "[Ảnh]".
+
 | Màn | Route | Vào từ đâu |
 |---|---|---|
 | `ChatScreen` | `/chat/:id` | Hộp thư; nút **Nhắn tin** ở chi tiết sản phẩm (điền sẵn lời hỏi và đính kèm sản phẩm); push `elsastore://chat/{id}` |

@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/network/paged.dart';
 import '../entities/chat.dart';
 import '../repositories/chat_repository.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 @injectable
 class OpenConversation {
@@ -56,6 +57,10 @@ class SendChatMessage {
     bool askAi = false,
   }) =>
       _repository.send(conversationId, content.trim(), productIds: productIds, askAi: askAi);
+
+  /// Gửi ảnh thành một tin (chú thích tuỳ chọn).
+  Future<ChatMessage> images(int conversationId, List<PickedImage> images, {String? caption}) =>
+      _repository.sendImages(conversationId, images, caption: caption);
 }
 
 @injectable

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_skeleton/core/bloc/load_state.dart';
@@ -26,6 +27,7 @@ import 'package:flutter_skeleton/features/chat/services/chat_socket.dart';
 import 'package:flutter_skeleton/features/notification/services/app_link.dart';
 import 'package:flutter_skeleton/features/store/domain/entities/store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_skeleton/core/utils/image_file_picker.dart';
 
 Conversation _conversation({
   int id = 1,
@@ -100,6 +102,24 @@ class _FakeChatRepository implements ChatRepository {
     sent.add((content: content, productIds: productIds, askAi: askAi));
     await gate?.future;
     final message = _message(nextId ?? 100 + sent.length, content: content);
+    history.add(message);
+    return message;
+  }
+
+  final sentImages = <({List<String> names, String? caption})>[];
+
+  @override
+  Future<ChatMessage> sendImages(int conversationId, List<PickedImage> images, {String? caption}) async {
+    if (failSend) throw StateError('offline');
+    sentImages.add((names: [for (final i in images) i.name], caption: caption));
+    final message = ChatMessage(
+      id: nextId ?? 200 + sentImages.length,
+      conversationId: conversationId,
+      senderSide: ChatSide.customer,
+      content: caption ?? '',
+      sentAt: DateTime(2026, 10, 4, 11),
+      images: [for (final i in images) '/uploads/chat/${i.name}'],
+    );
     history.add(message);
     return message;
   }
@@ -288,6 +308,22 @@ void main() {
       expect(repo.sent.single.productIds, [12]);
       expect(repo.sent.single.askAi, isFalse);
       expect(cubit.state.assistantThinking, isFalse);
+    });
+
+    test('gửi ảnh: bản chờ có ảnh xem trước, thay bằng tin thật có ảnh; lỗi thì gửi lại được', () async {
+      await cubit.start(1);
+      final photos = [PickedImage(name: 'a.png', bytes: Uint8List(3)), PickedImage(name: 'b.png', bytes: Uint8List(3))];
+      repo.failSend = true;
+      await cubit.sendImages(photos, caption: ' Màu này ');
+      expect(cubit.state.pending.single.images, hasLength(2));
+      expect(cubit.state.pending.single.failed, isTrue);
+
+      repo.failSend = false;
+      await cubit.resend(cubit.state.pending.single.localId);
+      expect(cubit.state.pending, isEmpty);
+      expect(cubit.state.messages.first.images, ['/uploads/chat/a.png', '/uploads/chat/b.png']);
+      expect(repo.sentImages.single.caption, 'Màu này');
+      expect(repo.sent, isEmpty, reason: 'không gửi thành tin chữ');
     });
 
     test('gửi lỗi: giữ bản chờ đánh dấu lỗi, gửi lại được', () async {

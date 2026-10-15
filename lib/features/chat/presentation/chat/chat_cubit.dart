@@ -10,6 +10,7 @@ import '../../domain/entities/chat.dart';
 import '../../domain/usecases/chat_usecases.dart';
 import '../../services/chat_socket.dart';
 import '../chat_hub.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 /// Tin đang gửi (chưa có id máy chủ) hoặc gửi lỗi chờ gửi lại.
 class PendingMessage extends Equatable {
@@ -19,11 +20,15 @@ class PendingMessage extends Equatable {
     this.products = const [],
     this.askAi = false,
     this.failed = false,
+    this.images = const [],
   });
 
   final String localId;
   final String content;
   final List<ChatProduct> products;
+
+  /// Ảnh đang gửi (đọc từ máy, hiện ngay trong bong bóng chờ).
+  final List<PickedImage> images;
 
   /// Khách nhờ trợ lý AI trả lời tin này.
   final bool askAi;
@@ -35,10 +40,11 @@ class PendingMessage extends Equatable {
         products: products,
         askAi: askAi,
         failed: failed ?? this.failed,
+        images: images,
       );
 
   @override
-  List<Object?> get props => [localId, content, products, askAi, failed];
+  List<Object?> get props => [localId, content, products, askAi, failed, images];
 }
 
 class ChatState extends Equatable {
@@ -217,6 +223,14 @@ class ChatCubit extends Cubit<ChatState> {
     await _deliver(pending);
   }
 
+  /// Gửi ảnh (tối đa 4) kèm chú thích; hiện ngay bản chờ có ảnh xem trước.
+  Future<void> sendImages(List<PickedImage> images, {String caption = ''}) async {
+    if (images.isEmpty) return;
+    final pending = PendingMessage(localId: 'local-${_localSeq++}', content: caption.trim(), images: images);
+    emit(state.copyWith(pending: [pending, ...state.pending]));
+    await _deliver(pending);
+  }
+
   Future<void> resend(String localId) async {
     final pending = state.pending.where((p) => p.localId == localId).firstOrNull;
     if (pending == null) return;
@@ -231,12 +245,14 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future<void> _deliver(PendingMessage pending) async {
     try {
-      final message = await _send(
-        _id,
-        pending.content,
-        productIds: [for (final p in pending.products) p.id],
-        askAi: pending.askAi,
-      );
+      final message = pending.images.isNotEmpty
+          ? await _send.images(_id, pending.images, caption: pending.content)
+          : await _send(
+              _id,
+              pending.content,
+              productIds: [for (final p in pending.products) p.id],
+              askAi: pending.askAi,
+            );
       if (isClosed) return;
       // Trợ lý có thể đã trả lời (qua socket) trước khi REST về: khi đó không cần "đang soạn" nữa.
       final answered = state.messages.any((m) => m.aiGenerated && m.id > message.id);

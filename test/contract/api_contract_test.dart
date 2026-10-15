@@ -25,6 +25,7 @@ import 'package:flutter_skeleton/features/auth/data/models/login_request.dart';
 import 'package:flutter_skeleton/features/auth/data/models/register_request.dart';
 import 'package:flutter_skeleton/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_skeleton/features/cart/domain/repositories/cart_repository.dart';
+import 'package:flutter_skeleton/features/chat/domain/repositories/chat_repository.dart';
 import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
@@ -424,5 +425,15 @@ void main() {
     final wallet = await getIt<CoinRepository>().wallet(page: 0, size: 10);
     expect(wallet.balance, 0);
     expect(wallet.history.items.first.type, CoinEntryType.revoke);
+
+    // Chat: khách gửi ảnh kèm chú thích cho cửa hàng (multipart thật).
+    final conversation = await getIt<ChatRepository>().open(storeId);
+    final photo = await getIt<ChatRepository>().sendImages(
+      conversation.id,
+      [PickedImage(name: 'hoi.png', bytes: _png)],
+      caption: 'Màu này còn không ạ?',
+    );
+    expect(photo.images, hasLength(1));
+    expect(photo.content, 'Màu này còn không ạ?');
   }, skip: !_enabled);
 }
