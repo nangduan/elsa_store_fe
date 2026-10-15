@@ -3,7 +3,11 @@ import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
 import 'package:flutter_skeleton/features/auth/domain/entities/session.dart';
 import 'package:flutter_skeleton/features/auth/presentation/session/session_cubit.dart';
+import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
+import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:flutter_skeleton/features/checkout/domain/usecases/checkout_usecases.dart';
 import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
+import 'package:flutter_skeleton/features/product/presentation/widgets/store_coupons.dart';
 import 'package:flutter_skeleton/features/search/domain/search.dart';
 import 'package:flutter_skeleton/features/store/data/models/store_model.dart';
 import 'package:flutter_skeleton/features/store/domain/entities/store.dart';
@@ -60,6 +64,16 @@ class _Guest implements SessionCubit {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _Coupons implements CheckoutRepository {
+  @override
+  Future<List<Coupon>> coupons(int storeId) async => const [
+        Coupon(code: 'CHIDEP', name: 'Chỉ cho dép', isPercent: true, value: 10, productIds: [99]),
+      ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 class _NoWishlist implements WishlistRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -78,7 +92,9 @@ void main() {
     getIt.registerFactory<StoreProductsCubit>(() => StoreProductsCubit(search));
     getIt.registerSingleton<SessionCubit>(_Guest());
     getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
+    getIt.registerFactory<StoreCouponsCubit>(() => StoreCouponsCubit(GetCoupons(_Coupons())));
     addTearDown(() {
+      getIt.unregister<StoreCouponsCubit>();
       getIt.unregister<StorePageCubit>();
       getIt.unregister<StoreProductsCubit>();
       getIt.unregister<SessionCubit>();
@@ -97,6 +113,7 @@ void main() {
     expect(find.text('Sản phẩm (3)'), findsOneWidget);
     expect(find.textContaining('tạm nghỉ, chưa nhận đơn mới: Nghỉ lễ đến thứ Hai'), findsOneWidget);
     expect(find.text('Giày 1'), findsOneWidget);
+    expect(find.textContaining('CHIDEP'), findsOneWidget, reason: 'trang cửa hàng hiện mọi mã, kể cả mã giới hạn sản phẩm');
     expect(search.queries.single.storeId, 7);
     expect(tester.takeException(), isNull);
 

@@ -17,6 +17,7 @@ import '../../chat/presentation/chat_entry.dart';
 import '../../home/data/models/product_response.dart';
 import '../../search/domain/search.dart';
 import '../../search/presentation/widgets/product_grid_card.dart';
+import '../../product/presentation/widgets/store_coupons.dart';
 import '../domain/entities/store.dart';
 import '../domain/repositories/store_repository.dart';
 
@@ -242,6 +243,7 @@ class _StoreHeader extends StatelessWidget {
             const Gap(AppSpacing.xs),
             Text(store.description!, style: AppTextStyles.bodySmall.colored(AppColors.inkSecondary)),
           ],
+          StoreCoupons(storeId: store.id),
           const Gap(AppSpacing.sm),
           AppButton.secondary(
             label: ChatStrings.messageStore,

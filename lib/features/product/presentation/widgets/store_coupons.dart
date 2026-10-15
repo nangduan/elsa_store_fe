@@ -12,16 +12,16 @@ import '../../../checkout/domain/entities/checkout.dart';
 import '../../../checkout/domain/usecases/checkout_usecases.dart';
 import '../../../checkout/presentation/coupon_text.dart';
 
-/// Mã giảm giá đang chạy của cửa hàng dùng được cho một sản phẩm.
+/// Mã giảm giá đang chạy của cửa hàng; có [productId] thì chỉ giữ mã dùng được cho sản phẩm đó.
 @injectable
 class StoreCouponsCubit extends LoadCubit<List<Coupon>> {
   StoreCouponsCubit(this._coupons);
 
   final GetCoupons _coupons;
   late int _storeId;
-  late int _productId;
+  int? _productId;
 
-  StoreCouponsCubit init({required int storeId, required int productId}) {
+  StoreCouponsCubit init({required int storeId, int? productId}) {
     _storeId = storeId;
     _productId = productId;
     return this;
@@ -29,15 +29,18 @@ class StoreCouponsCubit extends LoadCubit<List<Coupon>> {
 
   @override
   Future<void> load() =>
-      guard(() async => (await _coupons(_storeId)).where((c) => c.appliesTo(_productId)).toList());
+      guard(() async => (await _coupons(_storeId)).where((c) => _productId == null || c.appliesTo(_productId!)).toList());
 }
 
-/// Dải mã giảm giá ở trang sản phẩm; chạm một mã để sao chép rồi dán ở bước thanh toán. Ẩn khi không có / lỗi.
+/// Dải mã giảm giá (trang sản phẩm, trang cửa hàng); chạm một mã để sao chép rồi dán ở bước thanh toán. Ẩn khi không
+/// có / lỗi.
 class StoreCoupons extends StatelessWidget {
-  const StoreCoupons({super.key, required this.storeId, required this.productId});
+  const StoreCoupons({super.key, required this.storeId, this.productId});
 
   final int storeId;
-  final int productId;
+
+  /// Trang sản phẩm: chỉ hiện mã dùng được cho sản phẩm này; trang cửa hàng để trống.
+  final int? productId;
 
   @override
   Widget build(BuildContext context) {

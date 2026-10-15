@@ -229,7 +229,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
   thì ẩn; kéo xuống để tải lại cả trang.
 - **Mã giảm giá ở trang sản phẩm**: dưới giá có dải "Mã giảm giá của cửa hàng" (`StoreCoupons`) chỉ gồm mã dùng được
   cho sản phẩm này (`productIds` rỗng hoặc chứa sản phẩm); chạm để sao chép mã rồi dán ở bước thanh toán. Khách chưa
-  đăng nhập cũng thấy.
+  đăng nhập cũng thấy. Trang cửa hàng hiện mọi mã đang chạy của cửa hàng.
 - **Đếm ngược khuyến mãi**: dưới giá ở trang sản phẩm, khuyến mãi có hạn (`promotionEndsAt` từ BE, theo phân loại đang
   chọn) hiện "Kết thúc sau 05:12:30" đếm từng giây khi còn ≤ 3 ngày, xa hơn thì "Áp dụng đến hết 30/10/2026"
   (`PromotionCountdown`).
