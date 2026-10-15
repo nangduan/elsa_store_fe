@@ -29,6 +29,7 @@ import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
 import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
+import 'package:flutter_skeleton/features/home/data/highlights_data.dart';
 import 'package:flutter_skeleton/features/inventory/domain/entities/inventory.dart';
 import 'package:flutter_skeleton/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:flutter_skeleton/features/member/domain/entities/member.dart';
@@ -375,6 +376,10 @@ void main() {
     expect(bundle.summary.refundTotal, 280000);
     expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
     expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));
+
+    // Trang chủ (công khai): đơn vừa hoàn thành có trong "Bán chạy".
+    final highlights = await getIt<HomeHighlightsRepository>().highlights(size: 20);
+    expect(highlights.bestSellers, isNotEmpty);
   }, skip: !_enabled);
 
   test('Thông báo đánh giá: cửa hàng biết có đánh giá mới, khách biết cửa hàng đã trả lời', () async {

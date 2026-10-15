@@ -221,6 +221,9 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
   nhất kèm phản hồi của cửa hàng) và **Xem tất cả** mở `ProductReviewsScreen` (lọc theo số sao, cuộn tải thêm). Khách đã
   nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
   thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
+- **Trang chủ**: banner tĩnh ("GIẢM GIÁ ĐẾN 50%", ảnh Unsplash) được thay bằng dữ liệu thật từ `GET /home/highlights`:
+  dải **Đang giảm giá** (nhãn "Giảm đến X%" theo mức giảm lớn nhất) và **Bán chạy** (`HomeHighlightsSection`); dải trống
+  thì ẩn; kéo xuống để tải lại cả trang.
 - **Mã giảm giá ở trang sản phẩm**: dưới giá có dải "Mã giảm giá của cửa hàng" (`StoreCoupons`) chỉ gồm mã dùng được
   cho sản phẩm này (`productIds` rỗng hoặc chứa sản phẩm); chạm để sao chép mã rồi dán ở bước thanh toán. Khách chưa
   đăng nhập cũng thấy.

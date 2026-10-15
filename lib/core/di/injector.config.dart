@@ -173,6 +173,8 @@ import 'package:flutter_skeleton/features/customer/presentation/customers_screen
     as _i50;
 import 'package:flutter_skeleton/features/home/data/datasources/home_api.dart'
     as _i38;
+import 'package:flutter_skeleton/features/home/data/highlights_data.dart'
+    as _i220;
 import 'package:flutter_skeleton/features/home/data/repositories/home_repository_impl.dart'
     as _i276;
 import 'package:flutter_skeleton/features/home/domain/repositories/home_repository.dart'
@@ -183,6 +185,8 @@ import 'package:flutter_skeleton/features/home/domain/usecases/get_products_use_
     as _i131;
 import 'package:flutter_skeleton/features/home/presentation/cubit/home_cubit.dart'
     as _i233;
+import 'package:flutter_skeleton/features/home/presentation/widgets/home_highlights.dart'
+    as _i1033;
 import 'package:flutter_skeleton/features/inventory/data/datasources/inventory_api.dart'
     as _i978;
 import 'package:flutter_skeleton/features/inventory/data/repositories/inventory_repository_impl.dart'
@@ -362,6 +366,7 @@ extension GetItInjectableX on _i174.GetIt {
     final wishlistApiModule = _$WishlistApiModule();
     final returnApiModule = _$ReturnApiModule();
     final productImageApiModule = _$ProductImageApiModule();
+    final highlightsApiModule = _$HighlightsApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -481,6 +486,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i193.ProductImageApi>(
       () => productImageApiModule.productImageApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i220.HighlightsApi>(
+      () => highlightsApiModule.highlightsApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i661.ProductImageRepository>(
       () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
@@ -796,6 +804,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i987.ProductVariantRepository>(),
       ),
     );
+    gh.lazySingleton<_i220.HomeHighlightsRepository>(
+      () => _i220.HomeHighlightsRepositoryImpl(gh<_i220.HighlightsApi>()),
+    );
     gh.factory<_i73.CreateSupplierUseCase>(
       () => _i73.CreateSupplierUseCase(gh<_i413.SupplierRepository>()),
     );
@@ -865,6 +876,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i713.StoreApprovalsCubit>(
       () => _i713.StoreApprovalsCubit(gh<_i367.GetStoreRegistrations>()),
+    );
+    gh.factory<_i1033.HomeHighlightsCubit>(
+      () => _i1033.HomeHighlightsCubit(gh<_i220.HomeHighlightsRepository>()),
     );
     gh.factory<_i245.AdminProductVariantCubit>(
       () => _i245.AdminProductVariantCubit(
@@ -1237,3 +1251,5 @@ class _$WishlistApiModule extends _i1034.WishlistApiModule {}
 class _$ReturnApiModule extends _i311.ReturnApiModule {}
 
 class _$ProductImageApiModule extends _i193.ProductImageApiModule {}
+
+class _$HighlightsApiModule extends _i220.HighlightsApiModule {}

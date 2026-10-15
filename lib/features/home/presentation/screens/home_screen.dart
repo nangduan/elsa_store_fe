@@ -11,6 +11,7 @@ import '../../../ai/presentation/ai_widgets.dart';
 import '../../../chat/presentation/chat_entry.dart';
 import '../../../notification/presentation/notification_bell.dart';
 import '../cubit/home_cubit.dart';
+import '../widgets/home_highlights.dart';
 import '../../../wishlist/favorite_button.dart';
 import '../../../review/presentation/widgets/stars.dart';
 import '../../../recent/recently_viewed_strip.dart';
@@ -21,8 +22,11 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<HomeCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<HomeCubit>()..load()),
+        BlocProvider(create: (_) => getIt<HomeHighlightsCubit>()..load()),
+      ],
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -59,61 +63,18 @@ class HomeScreen extends StatelessWidget {
             }
 
             return RefreshIndicator(
-              onRefresh: () async =>
-                  context.read<HomeCubit>().selectedCategory(),
+              onRefresh: () => Future.wait([
+                context.read<HomeCubit>().selectedCategory(),
+                context.read<HomeHighlightsCubit>().load(),
+              ]),
               color: Colors.black,
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
                   const SizedBox(height: 10),
-                  // Banner Section
-                  Container(
-                    height: 180,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(20),
-                      image: const DecorationImage(
-                        image: NetworkImage(
-                          'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1000&auto=format&fit=crop',
-                        ), // Placeholder fashion image
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomRight,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.4),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                      padding: const EdgeInsets.all(20),
-                      child: const Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Bộ sưu tập mới',
-                            style: TextStyle(color: Colors.white, fontSize: 14),
-                          ),
-                          Text(
-                            'GIẢM GIÁ ĐẾN 50%',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
                   const AiAssistantEntry(margin: EdgeInsets.only(top: 12)),
+                  // Đang giảm giá / bán chạy lấy từ BE (thay banner tĩnh trước đây).
+                  const HomeHighlightsSection(),
                   const RecentlyViewedStrip(padding: EdgeInsets.only(top: 24)),
                   const SizedBox(height: 30),
                   _buildSectionTitle('Danh mục', showSeeAll: false),
