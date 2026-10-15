@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/enums/app_enums.dart';
 import '../../../../core/network/paged.dart';
+import '../../../../core/utils/image_file_picker.dart';
 import '../entities/store.dart';
 import '../repositories/store_repository.dart';
 
@@ -126,4 +127,14 @@ class UpdateShippingSettings {
 
   Future<Store> call({required double shippingFee, double? freeShippingThreshold}) =>
       _repository.updateShipping(shippingFee: shippingFee, freeShippingThreshold: freeShippingThreshold);
+}
+
+/// Đổi ([image] khác null) hoặc gỡ ảnh đại diện cửa hàng.
+@injectable
+class UpdateStoreImage {
+  const UpdateStoreImage(this._repository);
+
+  final StoreRepository _repository;
+
+  Future<Store> call(PickedImage? image) => image == null ? _repository.removeImage() : _repository.updateImage(image);
 }

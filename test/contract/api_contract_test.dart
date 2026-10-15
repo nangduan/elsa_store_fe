@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
+import 'package:flutter_skeleton/core/utils/image_file_picker.dart';
 import 'package:flutter_skeleton/core/enums/app_enums.dart';
 import 'package:flutter_skeleton/features/admin/data/models/category_request.dart';
 import 'package:flutter_skeleton/features/admin/data/models/product_request.dart';
@@ -234,6 +235,12 @@ void main() {
     expect(shipping.shippingFee, 25000);
     expect((await getIt<StoreRepository>().updatePause(paused: true, note: 'Thử')).paused, isTrue);
     expect((await getIt<StoreRepository>().updatePause(paused: false)).paused, isFalse);
+
+    // Logo cửa hàng: multipart phần 'file', hiện ở trang cửa hàng công khai; gỡ được.
+    final withLogo = await getIt<StoreRepository>().updateImage(PickedImage(name: 'logo.png', bytes: _png));
+    expect(withLogo.imageUrl, contains('/uploads/stores/'));
+    expect((await getIt<StoreRepository>().publicStore(storeId)).imageUrl, withLogo.imageUrl);
+    expect((await getIt<StoreRepository>().removeImage()).imageUrl, isNull);
   }, skip: !_enabled);
 
   test('Khách: đăng ký, giỏ hàng, sổ địa chỉ, báo giá có mã + phí giao, đặt hàng, yêu thích', () async {

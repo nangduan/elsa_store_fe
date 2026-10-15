@@ -4,6 +4,7 @@ import 'package:retrofit/retrofit.dart';
 
 import '../../../core/network/api_response.dart';
 import '../../../core/network/json_reader.dart';
+import '../../../core/utils/image_file_picker.dart';
 import '../domain/product_image.dart';
 
 part 'product_image_data.g.dart';

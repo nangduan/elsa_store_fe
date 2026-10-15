@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../core/bloc/load_state.dart';
+import '../../../core/utils/image_file_picker.dart';
 import '../domain/product_image.dart';
 
 /// Bộ ảnh của một sản phẩm và các thao tác thêm / gỡ / đổi ảnh đại diện.

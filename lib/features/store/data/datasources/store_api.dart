@@ -53,6 +53,14 @@ abstract class StoreApi {
   /// `{shippingFee, freeShippingThreshold}` — chủ / quản lý.
   @PUT('/stores/me/shipping')
   Future<ApiResponse> updateShipping(@Body() Map<String, dynamic> body);
+
+  /// Ảnh đại diện (logo) cửa hàng — chủ / quản lý.
+  @POST('/stores/me/image')
+  @MultiPart()
+  Future<ApiResponse> updateImage(@Part(name: 'file') List<MultipartFile> file);
+
+  @DELETE('/stores/me/image')
+  Future<ApiResponse> removeImage();
 }
 
 @module

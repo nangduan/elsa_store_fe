@@ -6,7 +6,7 @@ import '../../../../core/bloc/load_state.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../product_images/data/image_file_picker.dart';
+import '../../../../core/utils/image_file_picker.dart';
 import '../../../product_images/domain/product_image.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/enums/app_enums.dart';
@@ -484,7 +484,7 @@ class _VariantImage extends StatelessWidget {
   Future<void> _change(BuildContext context) async {
     final picked = await getIt<ImageFilePicker>().pick(multiple: false);
     if (picked.isEmpty || !context.mounted || item.id == null) return;
-    if (picked.first.bytes.length > maxImageBytes) {
+    if (picked.first.tooLarge) {
       AppToast.error(context, 'Ảnh lớn hơn 5MB');
       return;
     }

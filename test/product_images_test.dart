@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
-import 'package:flutter_skeleton/features/product_images/data/image_file_picker.dart';
+import 'package:flutter_skeleton/core/utils/image_file_picker.dart';
 import 'package:flutter_skeleton/features/product_images/domain/product_image.dart';
 import 'package:flutter_skeleton/features/product_images/presentation/product_images_cubit.dart';
 import 'package:flutter_skeleton/features/product_images/presentation/product_images_screen.dart';

@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/enums/app_enums.dart';
 import '../../../../core/network/paged.dart';
+import '../../../../core/utils/image_file_picker.dart';
 import '../../domain/entities/store.dart';
 import '../../domain/repositories/store_repository.dart';
 import '../datasources/store_api.dart';
@@ -87,4 +89,11 @@ class StoreRepositoryImpl implements StoreRepository {
   Future<Store> updateShipping({required double shippingFee, double? freeShippingThreshold}) async =>
       (await _api.updateShipping({'shippingFee': shippingFee, 'freeShippingThreshold': freeShippingThreshold}))
           .parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> updateImage(PickedImage image) async =>
+      (await _api.updateImage([MultipartFile.fromBytes(image.bytes, filename: image.name)])).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> removeImage() async => (await _api.removeImage()).parse(StoreModel.fromJson);
 }

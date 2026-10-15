@@ -13,6 +13,7 @@ import '../domain/entities/store.dart';
 import '../domain/usecases/store_usecases.dart';
 import 'widgets/approval_badge.dart';
 import 'widgets/shipping_settings_card.dart';
+import 'widgets/store_logo_card.dart';
 import 'widgets/store_pause_card.dart';
 
 /// Thông tin cửa hàng và phí giao hàng của chủ / quản lý (nhân viên chỉ xem). Sửa xong đồng bộ lại vào phiên đăng nhập.
@@ -123,6 +124,15 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                 padding: AppSpacing.page,
                 children: [
                   Align(alignment: Alignment.centerLeft, child: ApprovalBadge(store.approvalStatus)),
+                  const Gap(AppSpacing.md),
+                  StoreLogoCard(
+                    store: store,
+                    canEdit: _canEdit,
+                    onSaved: (saved) async {
+                      await _session.updateStore(saved);
+                      if (mounted) setState(() => _store = saved);
+                    },
+                  ),
                   const Gap(AppSpacing.md),
                   AppTextField(
                     label: 'Tên cửa hàng',

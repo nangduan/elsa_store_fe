@@ -7,7 +7,7 @@ import '../../../core/color/app_colors.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/style/style.dart';
-import '../data/image_file_picker.dart';
+import '../../../core/utils/image_file_picker.dart';
 import '../domain/product_image.dart';
 import 'product_images_cubit.dart';
 
@@ -38,7 +38,7 @@ class _ImagesView extends StatelessWidget {
     final picked = await getIt<ImageFilePicker>().pick();
     if (picked.isEmpty || !context.mounted) return;
     final skipped = <String>[];
-    var files = picked.where((file) => file.bytes.length <= maxImageBytes).toList();
+    var files = picked.where((file) => !file.tooLarge).toList();
     final tooBig = picked.length - files.length;
     if (tooBig > 0) skipped.add('$tooBig ảnh lớn hơn 5MB');
     final room = maxProductImages - current;

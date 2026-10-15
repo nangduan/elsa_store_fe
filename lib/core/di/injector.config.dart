@@ -18,6 +18,7 @@ import 'package:flutter_skeleton/core/network/network_status.dart' as _i629;
 import 'package:flutter_skeleton/core/network/session_events.dart' as _i89;
 import 'package:flutter_skeleton/core/storage/app_preferences.dart' as _i860;
 import 'package:flutter_skeleton/core/storage/token_storage.dart' as _i164;
+import 'package:flutter_skeleton/core/utils/image_file_picker.dart' as _i737;
 import 'package:flutter_skeleton/features/admin/data/datasources/category_api.dart'
     as _i1030;
 import 'package:flutter_skeleton/features/admin/data/datasources/product_api.dart'
@@ -260,8 +261,6 @@ import 'package:flutter_skeleton/features/product/presentation/cubit/product_det
     as _i701;
 import 'package:flutter_skeleton/features/product/presentation/cubit/product_variant_cubit.dart'
     as _i363;
-import 'package:flutter_skeleton/features/product_images/data/image_file_picker.dart'
-    as _i1044;
 import 'package:flutter_skeleton/features/product_images/data/product_image_data.dart'
     as _i193;
 import 'package:flutter_skeleton/features/product_images/domain/product_image.dart'
@@ -376,7 +375,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1067.BackgroundDelivery>(
       () => _i1067.BackgroundDelivery(),
     );
-    gh.lazySingleton<_i1044.ImageFilePicker>(() => _i1044.ImageFilePicker());
+    gh.lazySingleton<_i737.ImageFilePicker>(() => _i737.ImageFilePicker());
     gh.lazySingleton<_i860.AppPreferences>(
       () => _i860.AppPreferences(gh<_i460.SharedPreferences>()),
     );
@@ -827,6 +826,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i367.UpdateShippingSettings>(
       () => _i367.UpdateShippingSettings(gh<_i815.StoreRepository>()),
+    );
+    gh.factory<_i367.UpdateStoreImage>(
+      () => _i367.UpdateStoreImage(gh<_i815.StoreRepository>()),
     );
     gh.factory<_i345.StorePageCubit>(
       () => _i345.StorePageCubit(gh<_i815.StoreRepository>()),

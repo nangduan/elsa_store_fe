@@ -1,5 +1,6 @@
 import '../../../../core/enums/app_enums.dart';
 import '../../../../core/network/paged.dart';
+import '../../../../core/utils/image_file_picker.dart';
 import '../entities/store.dart';
 
 abstract interface class StoreRepository {
@@ -46,4 +47,9 @@ abstract interface class StoreRepository {
 
   /// Phí giao hàng; [shippingFee] 0 = giao miễn phí, [freeShippingThreshold] `null` = không có mức miễn phí.
   Future<Store> updateShipping({required double shippingFee, double? freeShippingThreshold});
+
+  /// Đổi ảnh đại diện (logo) cửa hàng của người gọi.
+  Future<Store> updateImage(PickedImage image);
+
+  Future<Store> removeImage();
 }
