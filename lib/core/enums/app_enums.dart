@@ -104,6 +104,12 @@ enum NotificationType {
 
   /// Cho khách: yêu cầu trả hàng được duyệt / bị từ chối / đã hoàn tiền.
   returnUpdated('RETURN_UPDATED'),
+
+  /// Cho cửa hàng: khách vừa viết đánh giá mới.
+  reviewNew('REVIEW_NEW'),
+
+  /// Cho khách: cửa hàng trả lời đánh giá.
+  reviewReplied('REVIEW_REPLIED'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

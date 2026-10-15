@@ -52,7 +52,39 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
   @override
   void initState() {
     super.initState();
-    getIt<RecentlyViewedCubit>().record(widget.product);
+    final recent = getIt<RecentlyViewedCubit>();
+    if (widget.product.name != null) {
+      recent.record(widget.product);
+    } else {
+      // Mở từ thông báo / link chỉ có id: đợi tải xong chi tiết rồi mới ghi, để "Đã xem gần đây" có tên và ảnh.
+      _cubit.stream
+          .firstWhere((state) => state.product != null)
+          .then((state) => recent.record(_summary(state.product)))
+          .catchError((Object _) {});
+    }
+  }
+
+  /// Tóm tắt sản phẩm: lấy từ màn trước, bổ sung bằng dữ liệu chi tiết khi màn trước chỉ có id.
+  ProductResponse _summary(ProductDetailResponse? detail) {
+    final p = widget.product;
+    if (detail == null) return p;
+    return ProductResponse(
+      id: p.id ?? detail.id,
+      imageUrl: p.imageUrl ?? detail.imageUrl,
+      name: p.name ?? detail.name,
+      description: p.description ?? detail.description,
+      basePrice: p.basePrice ?? detail.basePrice,
+      categoryName: p.categoryName ?? detail.categoryName,
+      categoryId: p.categoryId,
+      storeId: p.storeId ?? detail.storeId,
+      storeName: p.storeName ?? detail.storeName,
+      salePrice: p.salePrice ?? detail.salePrice,
+      discountPercent: p.discountPercent ?? detail.discountPercent,
+      promotionName: p.promotionName ?? detail.promotionName,
+      inStock: detail.inStock ?? p.inStock,
+      ratingAverage: p.ratingAverage,
+      ratingCount: p.ratingCount,
+    );
   }
 
   @override
@@ -127,7 +159,7 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
   }
 
   void _openChat(ProductDetailResponse? detail) {
-    final product = widget.product;
+    final product = _summary(detail);
     final storeId = product.storeId;
     final id = product.id;
     if (storeId == null || id == null) return;
@@ -169,7 +201,7 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
           return Scaffold(
             backgroundColor: AppColors.surface,
             bottomNavigationBar: _BottomBar(
-              canChat: widget.product.storeId != null,
+              canChat: _summary(detail).storeId != null,
               soldOut: soldOut || (_variant?.soldOut ?? false),
               paused: detail?.storePaused ?? false,
               adding: _adding,
@@ -199,7 +231,7 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
                   child: loading
                       ? const Padding(padding: EdgeInsets.all(AppSpacing.xxl), child: AppLoadingView())
                       : _Info(
-                          product: widget.product,
+                          product: _summary(detail),
                           detail: detail,
                           variant: _variant,
                           variants: variants,

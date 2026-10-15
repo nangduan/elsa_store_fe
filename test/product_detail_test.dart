@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/component/component.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
+import 'package:flutter_skeleton/core/text/chat_strings.dart';
 import 'package:flutter_skeleton/core/storage/app_preferences.dart';
 import 'package:flutter_skeleton/features/auth/domain/entities/session.dart';
 import 'package:flutter_skeleton/features/auth/presentation/session/session_cubit.dart';
@@ -71,7 +72,7 @@ class _Reviews implements ReviewRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail) async {
+Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail, {ProductResponse? opened}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = AppPreferences(await SharedPreferences.getInstance());
   getIt.registerFactory<ProductDetailCubit>(() => ProductDetailCubit(GetProductDetailUseCase(_Products(detail))));
@@ -84,7 +85,9 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail) async {
   await tester.binding.setSurfaceSize(const Size(400, 1800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(MaterialApp(
-    home: ProductDetailFullScreen(product: ProductResponse(id: 1, name: 'Giày chạy bộ', basePrice: 500000, storeId: 3, storeName: 'Elsa Q1')),
+    home: ProductDetailFullScreen(
+      product: opened ?? ProductResponse(id: 1, name: 'Giày chạy bộ', basePrice: 500000, storeId: 3, storeName: 'Elsa Q1'),
+    ),
   ));
   await tester.pumpAndSettle();
 }
@@ -128,6 +131,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ImageViewer), findsOneWidget);
     expect(find.text('2/2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mở từ thông báo chỉ có id: lấy tên, cửa hàng từ chi tiết; Đã xem gần đây đủ tên', (tester) async {
+    await _pump(
+      tester,
+      {
+        'id': 1,
+        'name': 'Giày chạy bộ',
+        'imageUrl': '/uploads/products/a.png',
+        'basePrice': 500000,
+        'storeId': 3,
+        'storeName': 'Elsa Q1',
+        'productVariants': [
+          {'id': 11, 'color': 'Đen', 'size': '42', 'price': 500000, 'status': 1},
+        ],
+      },
+      opened: ProductResponse(id: 1),
+    );
+    expect(find.text('Giày chạy bộ'), findsWidgets);
+    expect(find.text('Elsa Q1'), findsOneWidget);
+    expect(find.byTooltip(ChatStrings.messageStore), findsOneWidget);
+    final recent = getIt<RecentlyViewedCubit>().state.single;
+    expect((recent.name, recent.imageUrl, recent.storeId), ('Giày chạy bộ', '/uploads/products/a.png', 3));
     expect(tester.takeException(), isNull);
   });
 

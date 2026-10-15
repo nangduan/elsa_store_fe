@@ -280,6 +280,8 @@ khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năn
 | Khách tự huỷ đơn / bấm đã nhận hàng | Chủ, quản lý, nhân viên của cửa hàng | Trong app + push |
 | Sản phẩm vừa sắp hết / hết hàng sau một đơn | Chủ, quản lý | Trong app + push, chạm mở **Kho hàng** lọc "Sắp hết" (`elsastore://inventory`) |
 | Khách gửi yêu cầu trả hàng / yêu cầu được xử lý | Cửa hàng / khách | Trong app + push, chạm mở **Yêu cầu trả hàng** (`elsastore://returns`) |
+| Khách viết đánh giá mới | Chủ, quản lý, nhân viên | Trong app + push, chạm mở **Đánh giá của khách** (`elsastore://reviews`) |
+| Cửa hàng trả lời đánh giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`; tên, ảnh, cửa hàng lấy từ dữ liệu chi tiết) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

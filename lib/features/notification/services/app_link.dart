@@ -20,6 +20,8 @@ sealed class AppLink extends Equatable {
       ['store-status'] => const StoreStatusLink(),
       ['inventory'] => const InventoryLink(),
       ['returns'] => const ReturnsLink(),
+      ['reviews'] => const StoreReviewsLink(),
+      ['products', final id] when int.tryParse(id) != null => ProductLink(int.parse(id)),
       ['chat', final id] when int.tryParse(id) != null => ChatLink(int.parse(id)),
       ['store-registrations', final id] when int.tryParse(id) != null =>
         StoreRegistrationLink(int.parse(id)),
@@ -43,6 +45,21 @@ final class NotificationsLink extends AppLink {
 /// Yêu cầu trả hàng: của khách hoặc gửi tới cửa hàng, tuỳ người mở.
 final class ReturnsLink extends AppLink {
   const ReturnsLink();
+}
+
+/// Đánh giá của khách về sản phẩm của cửa hàng (màn trả lời đánh giá).
+final class StoreReviewsLink extends AppLink {
+  const StoreReviewsLink();
+}
+
+/// Trang một sản phẩm (ví dụ: cửa hàng vừa trả lời đánh giá của khách).
+final class ProductLink extends AppLink {
+  const ProductLink(this.productId);
+
+  final int productId;
+
+  @override
+  List<Object?> get props => [productId];
 }
 
 /// Kho hàng của cửa hàng, lọc sẵn sản phẩm sắp hết (cảnh báo tồn kho).

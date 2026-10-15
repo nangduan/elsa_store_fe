@@ -35,6 +35,9 @@ void main() {
       expect(AppLink.parse('elsastore://notifications'), isA<NotificationsLink>());
       expect(AppLink.parse('  elsastore://orders  '), isA<OrdersLink>());
       expect(AppLink.parse('elsastore://inventory'), isA<InventoryLink>());
+      expect(AppLink.parse('elsastore://reviews'), isA<StoreReviewsLink>());
+      expect(AppLink.parse('elsastore://products/42'), const ProductLink(42));
+      expect(AppLink.parse('elsastore://products/abc'), isNull);
     });
 
     test('bỏ qua link lạ, sai scheme hoặc rỗng', () {

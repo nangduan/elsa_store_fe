@@ -33,6 +33,8 @@ import 'package:flutter_skeleton/features/inventory/domain/entities/inventory.da
 import 'package:flutter_skeleton/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:flutter_skeleton/features/member/domain/entities/member.dart';
 import 'package:flutter_skeleton/features/member/domain/repositories/member_repository.dart';
+import 'package:flutter_skeleton/features/notification/domain/repositories/notification_repository.dart';
+import 'package:flutter_skeleton/features/notification/services/app_link.dart';
 import 'package:flutter_skeleton/features/orders/data/models/create_order_item_request.dart';
 import 'package:flutter_skeleton/features/orders/domain/repositories/order_repository.dart';
 import 'package:flutter_skeleton/features/product/domain/repositories/product_repository.dart';
@@ -368,5 +370,24 @@ void main() {
     expect(bundle.summary.refundTotal, 280000);
     expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
     expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));
+  }, skip: !_enabled);
+
+  test('Thông báo đánh giá: cửa hàng biết có đánh giá mới, khách biết cửa hàng đã trả lời', () async {
+    await loginAs('ct$suffix');
+    final notifications = getIt<NotificationRepository>();
+    final storeSide = await notifications.page(page: 0, size: 50);
+    expect(storeSide.items.any((n) => n.type == NotificationType.reviewNew && n.link == 'elsastore://reviews'), isTrue);
+    expect(AppLink.parse('elsastore://reviews'), isA<StoreReviewsLink>());
+
+    final reviews = getIt<ReviewRepository>();
+    final unreplied = await reviews.storeReviews(unreplied: true, page: 0, size: 20);
+    final mine = unreplied.items.firstWhere((r) => r.productId == productId);
+    await reviews.reply(mine.id, 'Cảm ơn bạn đã ủng hộ!');
+
+    await loginAs('ck$suffix');
+    final customerSide = await notifications.page(page: 0, size: 50);
+    final replied = customerSide.items.firstWhere((n) => n.type == NotificationType.reviewReplied);
+    expect(replied.body, contains('Cảm ơn bạn đã ủng hộ!'));
+    expect(AppLink.parse(replied.link), ProductLink(productId));
   }, skip: !_enabled);
 }

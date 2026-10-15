@@ -22,6 +22,8 @@ class ProductDetailResponse {
   /// Cửa hàng đang tạm nghỉ bán: khách xem được nhưng không đặt được.
   final bool storePaused;
   final String? storePauseNote;
+  final int? storeId;
+  final String? storeName;
 
   ProductDetailResponse({
     this.id,
@@ -40,6 +42,8 @@ class ProductDetailResponse {
     this.freeShippingThreshold,
     this.storePaused = false,
     this.storePauseNote,
+    this.storeId,
+    this.storeName,
   });
 
   factory ProductDetailResponse.fromJson(Map<String, dynamic> json) {
@@ -60,6 +64,8 @@ class ProductDetailResponse {
       freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
       storePaused: json.flag('storePaused'),
       storePauseNote: json.strOrNull('storePauseNote'),
+      storeId: json.intOrNull('storeId'),
+      storeName: json.strOrNull('storeName'),
     );
   }
 }

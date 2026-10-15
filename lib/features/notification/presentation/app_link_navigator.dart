@@ -6,6 +6,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../auth/domain/entities/session.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import '../../chat/presentation/chat_hub.dart';
+import '../../home/data/models/product_response.dart';
 import '../../inventory/domain/entities/inventory.dart';
 import '../../auth/presentation/session/session_navigator.dart';
 import '../services/app_link.dart';
@@ -36,6 +37,12 @@ class AppLinkNavigator {
         if (!_router.isRouteActive(ReturnsRoute.name)) {
           await _router.push(const ReturnsRoute());
         }
+      case StoreReviewsLink():
+        if (session.role.isStoreRole && !_router.isRouteActive(StoreReviewsRoute.name)) {
+          await _router.push(const StoreReviewsRoute());
+        }
+      case ProductLink(:final productId):
+        await _router.push(ProductDetailFullRoute(product: ProductResponse(id: productId)));
       case InventoryLink():
         // Chỉ chủ / quản lý xem được kho.
         if (session.role.isStoreManager && !_router.isRouteActive(InventoryRoute.name)) {
