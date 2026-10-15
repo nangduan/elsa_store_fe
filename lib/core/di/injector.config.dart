@@ -260,6 +260,14 @@ import 'package:flutter_skeleton/features/product/presentation/cubit/product_det
     as _i701;
 import 'package:flutter_skeleton/features/product/presentation/cubit/product_variant_cubit.dart'
     as _i363;
+import 'package:flutter_skeleton/features/product_images/data/image_file_picker.dart'
+    as _i1044;
+import 'package:flutter_skeleton/features/product_images/data/product_image_data.dart'
+    as _i193;
+import 'package:flutter_skeleton/features/product_images/domain/product_image.dart'
+    as _i661;
+import 'package:flutter_skeleton/features/product_images/presentation/product_images_cubit.dart'
+    as _i525;
 import 'package:flutter_skeleton/features/profile/presentation/screens/profile_screen.dart'
     as _i366;
 import 'package:flutter_skeleton/features/promotion/data/promotion_data.dart'
@@ -350,6 +358,7 @@ extension GetItInjectableX on _i174.GetIt {
     final reviewApiModule = _$ReviewApiModule();
     final wishlistApiModule = _$WishlistApiModule();
     final returnApiModule = _$ReturnApiModule();
+    final productImageApiModule = _$ProductImageApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -367,6 +376,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1067.BackgroundDelivery>(
       () => _i1067.BackgroundDelivery(),
     );
+    gh.lazySingleton<_i1044.ImageFilePicker>(() => _i1044.ImageFilePicker());
     gh.lazySingleton<_i860.AppPreferences>(
       () => _i860.AppPreferences(gh<_i460.SharedPreferences>()),
     );
@@ -465,6 +475,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i311.ReturnApi>(
       () => returnApiModule.returnApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i193.ProductImageApi>(
+      () => productImageApiModule.productImageApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i661.ProductImageRepository>(
+      () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
     );
     gh.lazySingleton<_i571.InventoryRepository>(
       () => _i517.InventoryRepositoryImpl(gh<_i978.InventoryApi>()),
@@ -611,6 +627,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i663.PromotionRepository>(
       () => _i1050.PromotionRepositoryImpl(gh<_i1050.PromotionApi>()),
+    );
+    gh.factory<_i525.ProductImagesCubit>(
+      () => _i525.ProductImagesCubit(gh<_i661.ProductImageRepository>()),
     );
     gh.lazySingleton<_i195.ProductRepository>(
       () => _i938.ProductRepositoryImpl(
@@ -1197,3 +1216,5 @@ class _$ReviewApiModule extends _i685.ReviewApiModule {}
 class _$WishlistApiModule extends _i1034.WishlistApiModule {}
 
 class _$ReturnApiModule extends _i311.ReturnApiModule {}
+
+class _$ProductImageApiModule extends _i193.ProductImageApiModule {}

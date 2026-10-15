@@ -162,6 +162,13 @@ dừng; form chọn mức giảm (tiền / %), **kiểu áp dụng** (giảm gi�
 phân biệt dấu; giảm cả đơn — đơn tối thiểu; mã giảm giá — tuỳ chọn giới hạn sản phẩm), ngày bắt đầu / kết thúc (để trống =
 không giới hạn), bật / tạm dừng. Sản phẩm được lưu cùng lúc với khuyến mãi.
 
+**Ảnh sản phẩm** (`ProductImagesScreen`, mở từ nút ảnh trên thẻ sản phẩm, khung ảnh trống "chạm để thêm" hoặc nút ảnh ở
+màn chi tiết sản phẩm): lưới bộ ảnh (tối đa 10), nhãn **Ảnh đại diện**; chạm ảnh để đặt làm ảnh đại diện hoặc gỡ (gỡ ảnh
+đại diện thì ảnh còn lại đầu tiên thay vào). **Thêm ảnh** chọn nhiều ảnh bằng `file_picker` (thư viện ảnh trên điện thoại,
+hộp thoại chọn tệp trên web), bỏ ảnh quá 5MB và phần vượt 10 ảnh rồi báo lại, tải **từng ảnh một** để không vượt giới hạn
+30MB/request của BE. Ở màn phân loại, chạm ô ảnh / cỡ của một phân loại để **đổi ảnh phân loại**. Chủ, quản lý, nhân viên
+đều dùng được.
+
 ## Tài khoản: quên và đổi mật khẩu
 
 - **Quên mật khẩu** (nút "Quên mật khẩu?" ở màn đăng nhập, điền sẵn tên đã gõ): `PasswordRecoveryScreen` (tên đăng nhập

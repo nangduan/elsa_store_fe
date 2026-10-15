@@ -221,6 +221,15 @@ class ProductManagementScreen extends StatelessWidget {
                       ),
                       Row(
                         children: [
+                          Tooltip(
+                            message: 'Ảnh sản phẩm',
+                            child: _buildCircleAction(
+                              Icons.photo_library_outlined,
+                              Colors.teal,
+                              () => _openImages(context, item),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           _buildCircleAction(
                             Icons.edit_outlined,
                             Colors.blueGrey,
@@ -250,7 +259,12 @@ class ProductManagementScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _buildProductImage(item.imageUrl),
+                  item.imageUrl == null || item.imageUrl!.isEmpty
+                      ? GestureDetector(
+                          onTap: () => _openImages(context, item),
+                          child: _buildProductImage(null, hint: 'Chưa có ảnh — chạm để thêm'),
+                        )
+                      : _buildProductImage(item.imageUrl),
                   const SizedBox(height: 12),
                   Text(
                     item.name ?? '-',
@@ -307,6 +321,13 @@ class ProductManagementScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _openImages(BuildContext context, ProductResponse item) async {
+    if (item.id == null) return;
+    final products = context.read<ProductCubit>();
+    await context.router.push(ProductImagesRoute(productId: item.id!, productName: item.name));
+    if (!products.isClosed) products.load();
+  }
+
   Widget _buildCircleAction(IconData icon, Color color, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -321,7 +342,7 @@ class ProductManagementScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage(String? imageUrl) {
+  Widget _buildProductImage(String? imageUrl, {String? hint}) {
     final resolved = _resolveImageUrl(imageUrl);
     if (resolved == null) {
       return Container(
@@ -331,11 +352,20 @@ class ProductManagementScreen extends StatelessWidget {
           color: Colors.grey.shade100,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Center(
-          child: Icon(
-            Icons.image_not_supported_outlined,
-            color: Colors.grey,
-            size: 36,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                hint == null ? Icons.image_not_supported_outlined : Icons.add_photo_alternate_outlined,
+                color: Colors.grey,
+                size: 36,
+              ),
+              if (hint != null) ...[
+                const SizedBox(height: 6),
+                Text(hint, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+              ],
+            ],
           ),
         ),
       );

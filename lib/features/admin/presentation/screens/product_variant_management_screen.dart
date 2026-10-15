@@ -2,7 +2,12 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/bloc/load_state.dart';
+import '../../../../core/component/component.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../product_images/data/image_file_picker.dart';
+import '../../../product_images/domain/product_image.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/enums/app_enums.dart';
 import '../../../auth/presentation/session/session_cubit.dart';
@@ -66,6 +71,13 @@ class ProductVariantManagementScreen extends StatelessWidget {
                 ),
               ),
               actions: [
+                IconButton(
+                  tooltip: 'Ảnh sản phẩm',
+                  onPressed: () => context.router.push(
+                    ProductImagesRoute(productId: productId, productName: productName),
+                  ),
+                  icon: const Icon(Icons.photo_library_outlined, color: Colors.black),
+                ),
                 IconButton(
                   onPressed: () => _showVariantDialog(context),
                   icon: const Icon(
@@ -228,23 +240,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Center(
-              child: Text(
-                item.size ?? '-',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ),
+          _VariantImage(item: item, onChanged: () => context.read<AdminProductVariantCubit>().load(productId)),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -473,6 +469,75 @@ class ProductVariantManagementScreen extends StatelessWidget {
             child: const Text('Xóa', style: TextStyle(color: Colors.red)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Ảnh của phân loại (hoặc cỡ khi chưa có ảnh); chạm để đổi ảnh.
+class _VariantImage extends StatelessWidget {
+  const _VariantImage({required this.item, required this.onChanged});
+
+  final ProductVariantResponse item;
+  final VoidCallback onChanged;
+
+  Future<void> _change(BuildContext context) async {
+    final picked = await getIt<ImageFilePicker>().pick(multiple: false);
+    if (picked.isEmpty || !context.mounted || item.id == null) return;
+    if (picked.first.bytes.length > maxImageBytes) {
+      AppToast.error(context, 'Ảnh lớn hơn 5MB');
+      return;
+    }
+    final result = await AppAction.run(
+      context,
+      () => runAction(() => getIt<ProductImageRepository>().uploadVariantImage(item.id!, picked.first)),
+      successMessage: 'Đã đổi ảnh phân loại',
+    );
+    if (result.isSuccess) onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasImage = item.imageUrl != null && item.imageUrl!.isNotEmpty;
+    return Tooltip(
+      message: 'Đổi ảnh phân loại',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _change(context),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            hasImage
+                ? NetworkThumb(path: item.imageUrl, size: 54, radius: BorderRadius.circular(14))
+                : Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Center(
+                      child: Text(
+                        item.size ?? '-',
+                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                      ),
+                    ),
+                  ),
+            Positioned(
+              right: -4,
+              bottom: -4,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: const Icon(Icons.photo_camera_outlined, size: 12, color: Colors.black54),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

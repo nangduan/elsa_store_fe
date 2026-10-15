@@ -5,6 +5,7 @@
 //   flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/elsa-store/api
 // Mỗi lần chạy tạo cửa hàng, khách, đơn mới (tên có hậu tố thời gian) nên chạy lại nhiều lần được.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -32,6 +33,7 @@ import 'package:flutter_skeleton/features/member/domain/entities/member.dart';
 import 'package:flutter_skeleton/features/member/domain/repositories/member_repository.dart';
 import 'package:flutter_skeleton/features/orders/data/models/create_order_item_request.dart';
 import 'package:flutter_skeleton/features/orders/domain/repositories/order_repository.dart';
+import 'package:flutter_skeleton/features/product_images/domain/product_image.dart';
 import 'package:flutter_skeleton/features/promotion/domain/entities/promotion.dart';
 import 'package:flutter_skeleton/features/promotion/domain/repositories/promotion_repository.dart';
 import 'package:flutter_skeleton/features/report/domain/entities/report.dart';
@@ -45,6 +47,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _enabled = bool.fromEnvironment('ELSA_CONTRACT');
+
+/// PNG 1x1 hợp lệ.
+final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -121,6 +126,20 @@ void main() {
     );
     final variants = await getIt<ProductVariantRepository>().getProductVariants(productId);
     expect(variants.single.price, 300000);
+
+    // Ảnh: multipart thật (BE nhận diện ảnh theo nội dung), ảnh đầu thành ảnh đại diện.
+    final images = getIt<ProductImageRepository>();
+    var gallery = await images.upload(productId, [
+      PickedImage(name: 'a.png', bytes: _png),
+      PickedImage(name: 'b.png', bytes: _png),
+    ]);
+    expect(gallery.map((i) => i.cover), [true, false]);
+    gallery = await images.setCover(productId, gallery.last.id);
+    expect(gallery.last.cover, isTrue);
+    gallery = await images.delete(productId, gallery.last.id);
+    expect(gallery.single.cover, isTrue);
+    final variantImage = await images.uploadVariantImage(variantId, PickedImage(name: 'v.png', bytes: _png));
+    expect((await getIt<ProductVariantRepository>().getProductVariants(productId)).single.imageUrl, variantImage);
 
     final stock = await getIt<InventoryRepository>().adjust(variantId, quantity: 20, minQuantity: 3, costPrice: 180000);
     expect(stock.quantity, 20);

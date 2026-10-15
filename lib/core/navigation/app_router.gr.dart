@@ -1090,6 +1090,70 @@ class ProductDetailFullRouteArgs {
 }
 
 /// generated route for
+/// [ProductImagesScreen]
+class ProductImagesRoute extends PageRouteInfo<ProductImagesRouteArgs> {
+  ProductImagesRoute({
+    Key? key,
+    required int productId,
+    String? productName,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ProductImagesRoute.name,
+         args: ProductImagesRouteArgs(
+           key: key,
+           productId: productId,
+           productName: productName,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'ProductImagesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ProductImagesRouteArgs>();
+      return ProductImagesScreen(
+        key: args.key,
+        productId: args.productId,
+        productName: args.productName,
+      );
+    },
+  );
+}
+
+class ProductImagesRouteArgs {
+  const ProductImagesRouteArgs({
+    this.key,
+    required this.productId,
+    this.productName,
+  });
+
+  final Key? key;
+
+  final int productId;
+
+  final String? productName;
+
+  @override
+  String toString() {
+    return 'ProductImagesRouteArgs{key: $key, productId: $productId, productName: $productName}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ProductImagesRouteArgs) return false;
+    return key == other.key &&
+        productId == other.productId &&
+        productName == other.productName;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ productId.hashCode ^ productName.hashCode;
+}
+
+/// generated route for
 /// [ProductManagementScreen]
 class ProductManagementRoute extends PageRouteInfo<void> {
   const ProductManagementRoute({List<PageRouteInfo>? children})
