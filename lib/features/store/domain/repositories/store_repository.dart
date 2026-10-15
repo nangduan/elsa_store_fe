@@ -41,6 +41,9 @@ abstract interface class StoreRepository {
     String? address,
   });
 
+  /// Bật / tắt tạm nghỉ bán; [note] là lời nhắn cho khách.
+  Future<Store> updatePause({required bool paused, String? note});
+
   /// Phí giao hàng; [shippingFee] 0 = giao miễn phí, [freeShippingThreshold] `null` = không có mức miễn phí.
   Future<Store> updateShipping({required double shippingFee, double? freeShippingThreshold});
 }

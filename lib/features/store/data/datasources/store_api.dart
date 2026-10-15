@@ -46,6 +46,10 @@ abstract class StoreApi {
   @PUT('/stores/me')
   Future<ApiResponse> updateMyStore(@Body() Map<String, dynamic> body);
 
+  /// `{paused, note}` — chủ / quản lý.
+  @PUT('/stores/me/pause')
+  Future<ApiResponse> updatePause(@Body() Map<String, dynamic> body);
+
   /// `{shippingFee, freeShippingThreshold}` — chủ / quản lý.
   @PUT('/stores/me/shipping')
   Future<ApiResponse> updateShipping(@Body() Map<String, dynamic> body);

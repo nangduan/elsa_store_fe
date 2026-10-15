@@ -170,6 +170,7 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
             bottomNavigationBar: _BottomBar(
               canChat: widget.product.storeId != null,
               soldOut: soldOut || (_variant?.soldOut ?? false),
+              paused: detail?.storePaused ?? false,
               adding: _adding,
               onChat: () => _openChat(detail),
               onAddToCart: _addToCart,
@@ -376,7 +377,7 @@ class _Info extends StatelessWidget {
               ),
             ),
           ],
-          if (product.shippingFee != null) ...[
+          if (detail?.shippingFee != null) ...[
             const Gap(AppSpacing.xs),
             Row(
               children: [
@@ -384,11 +385,20 @@ class _Info extends StatelessWidget {
                 const Gap(AppSpacing.xxs),
                 Expanded(
                   child: Text(
-                    CheckoutStrings.shippingPolicy(product.shippingFee!, product.freeShippingThreshold),
+                    CheckoutStrings.shippingPolicy(detail!.shippingFee!, detail!.freeShippingThreshold),
                     style: AppTextStyles.bodySmall,
                   ),
                 ),
               ],
+            ),
+          ],
+          if (detail?.storePaused ?? false) ...[
+            const Gap(AppSpacing.sm),
+            NoticeBanner(
+              text: 'Cửa hàng đang tạm nghỉ, chưa nhận đơn mới'
+                  '${(detail!.storePauseNote ?? '').isEmpty ? '.' : ': ${detail!.storePauseNote}'}',
+              icon: Icons.storefront_outlined,
+              tone: StatusTone.warning,
             ),
           ],
           const Divider(height: AppSpacing.xl),
@@ -520,6 +530,7 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.canChat,
     required this.soldOut,
+    this.paused = false,
     required this.adding,
     required this.onChat,
     required this.onAddToCart,
@@ -528,6 +539,9 @@ class _BottomBar extends StatelessWidget {
 
   final bool canChat;
   final bool soldOut;
+
+  /// Cửa hàng tạm nghỉ: khoá thêm giỏ / mua ngay.
+  final bool paused;
   final bool adding;
   final VoidCallback onChat;
   final VoidCallback onAddToCart;
@@ -560,14 +574,14 @@ class _BottomBar extends StatelessWidget {
                 label: 'Thêm vào giỏ',
                 icon: Icons.add_shopping_cart_rounded,
                 loading: adding,
-                onPressed: soldOut || adding ? null : onAddToCart,
+                onPressed: soldOut || paused || adding ? null : onAddToCart,
               ),
             ),
             const Gap(AppSpacing.xs),
             Expanded(
               child: AppButton(
-                label: soldOut ? CheckoutStrings.soldOut : 'Mua ngay',
-                onPressed: soldOut ? null : onBuyNow,
+                label: paused ? 'Tạm nghỉ' : soldOut ? CheckoutStrings.soldOut : 'Mua ngay',
+                onPressed: soldOut || paused ? null : onBuyNow,
               ),
             ),
           ],

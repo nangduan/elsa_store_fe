@@ -20,6 +20,8 @@ abstract final class StoreModel {
         ownerUsername: json.strOrNull('ownerUsername'),
         shippingFee: json.decimal('shippingFee'),
         freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
+        paused: json.flag('paused'),
+        pauseNote: json.strOrNull('pauseNote'),
         ratingAverage: json.doubleOrNull('ratingAverage'),
         ratingCount: json.integer('ratingCount'),
         productCount: json.integer('productCount'),
@@ -43,5 +45,7 @@ abstract final class StoreModel {
         'ownerUsername': store.ownerUsername,
         'shippingFee': store.shippingFee,
         'freeShippingThreshold': store.freeShippingThreshold,
+        'paused': store.paused,
+        'pauseNote': store.pauseNote,
       };
 }

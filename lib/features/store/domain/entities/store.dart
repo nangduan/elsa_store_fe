@@ -20,6 +20,8 @@ class Store extends Equatable {
     this.ownerUsername,
     this.shippingFee = 0,
     this.freeShippingThreshold,
+    this.paused = false,
+    this.pauseNote,
     this.ratingAverage,
     this.ratingCount = 0,
     this.productCount = 0,
@@ -47,6 +49,10 @@ class Store extends Equatable {
 
   /// Đơn có tiền hàng từ mức này được miễn phí giao; `null` = không có mức miễn phí.
   final double? freeShippingThreshold;
+
+  /// Tạm nghỉ bán (khách không đặt được đơn) và lời nhắn cho khách.
+  final bool paused;
+  final String? pauseNote;
 
   /// Trang cửa hàng công khai: điểm trung bình trên mọi sản phẩm (`null` khi chưa có đánh giá) và số đánh giá.
   final double? ratingAverage;
@@ -79,6 +85,8 @@ class Store extends Equatable {
         ownerUsername,
         shippingFee,
         freeShippingThreshold,
+        paused,
+        pauseNote,
         ratingAverage,
         ratingCount,
         productCount,

@@ -13,6 +13,7 @@ import '../domain/entities/store.dart';
 import '../domain/usecases/store_usecases.dart';
 import 'widgets/approval_badge.dart';
 import 'widgets/shipping_settings_card.dart';
+import 'widgets/store_pause_card.dart';
 
 /// Thông tin cửa hàng và phí giao hàng của chủ / quản lý (nhân viên chỉ xem). Sửa xong đồng bộ lại vào phiên đăng nhập.
 @RoutePage()
@@ -177,6 +178,16 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                     ),
                   ],
                   const Gap(AppSpacing.lg),
+                  StorePauseCard(
+                    key: ValueKey(Object.hash(store.paused, store.pauseNote)),
+                    store: store,
+                    canEdit: _canEdit,
+                    onSaved: (saved) async {
+                      await _session.updateStore(saved);
+                      if (mounted) setState(() => _store = saved);
+                    },
+                  ),
+                  const Gap(AppSpacing.md),
                   ShippingSettingsCard(
                     // Lưu thông tin chung xong thì thẻ dựng lại với số liệu mới của cửa hàng.
                     key: ValueKey(Object.hash(store.shippingFee, store.freeShippingThreshold)),

@@ -117,12 +117,14 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
 - **Sổ địa chỉ** (`AddressBookScreen`, `AddressFormScreen`): địa chỉ mặc định được chọn sẵn khi thanh toán.
 - **Phí giao hàng:** màn thanh toán có dòng "Phí giao hàng" (hoặc "Miễn phí") và gợi ý "Mua thêm … để được miễn phí giao
   hàng" theo báo giá của BE; tổng thanh toán (và số tiền VNPay) đã gồm phí giao. Trang sản phẩm ghi chính sách giao của
-  cửa hàng, chi tiết đơn có dòng phí giao. Chủ / quản lý đặt phí và mức miễn phí ở **Thông tin cửa hàng**
+  cửa hàng (đọc từ dữ liệu chi tiết sản phẩm), chi tiết đơn có dòng phí giao. Chủ / quản lý đặt phí và mức miễn phí ở **Thông tin cửa hàng**
   (`ShippingSettingsCard`); nhân viên chỉ xem. Báo cáo ghi thêm phí giao khách trả dưới thẻ Giảm giá.
 - **VNPay** (`VnPayFlow`): trên điện thoại trang VNPay mở trong WebView, app chặn địa chỉ trả về
   `/payment/vn-pay-callback` và gửi nguyên tham số cho BE kiểm chữ ký — app không tự báo "đã trả". Trên web mở tab mới rồi
   đọc trạng thái đơn từ BE. Kết quả hiện ở `OrderResultScreen`; đơn VNPay chưa trả có nút trả lại ở chi tiết đơn.
 - Chi tiết đơn chỉ hiện các nút chuyển trạng thái BE cho phép (`allowedNextStatuses`).
+- **Tạm nghỉ bán**: chủ / quản lý bật ở **Thông tin cửa hàng** (`StorePauseCard`, kèm lời nhắn). Trang sản phẩm và trang
+  cửa hàng hiện "Cửa hàng đang tạm nghỉ…", nút Thêm vào giỏ / Mua ngay bị khoá; BE cũng từ chối báo giá và đặt đơn.
 - **Mua lại**: đơn đã hoàn thành hoặc đã huỷ có nút mở thẳng màn thanh toán với đúng các món cũ (giá, khuyến mãi, tồn kho
   được báo giá lại; sản phẩm đã ngừng bán thì BE báo lỗi rõ ràng).
 - **Trạng thái đơn:** Chờ xác nhận → Đã xác nhận → **Đang giao** (tím) → Hoàn thành, hoặc Đã huỷ. Cửa hàng bấm **Giao cho

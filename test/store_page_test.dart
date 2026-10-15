@@ -25,6 +25,8 @@ class _FakeStores implements StoreRepository {
         'ratingCount': 12,
         'productCount': 3,
         'soldCount': 1250,
+        'paused': true,
+        'pauseNote': 'Nghỉ lễ đến thứ Hai',
       });
 
   @override
@@ -93,6 +95,7 @@ void main() {
     expect(find.textContaining('Đã bán 1.250'), findsOneWidget);
     expect(find.textContaining('miễn phí cho đơn từ 500.000'), findsOneWidget);
     expect(find.text('Sản phẩm (3)'), findsOneWidget);
+    expect(find.textContaining('tạm nghỉ, chưa nhận đơn mới: Nghỉ lễ đến thứ Hai'), findsOneWidget);
     expect(find.text('Giày 1'), findsOneWidget);
     expect(search.queries.single.storeId, 7);
     expect(tester.takeException(), isNull);

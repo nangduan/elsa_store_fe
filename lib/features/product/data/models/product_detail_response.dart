@@ -15,6 +15,14 @@ class ProductDetailResponse {
   final String? promotionName;
   final bool? inStock;
 
+  /// Chính sách giao hàng của cửa hàng (0 = miễn phí); `null` khi BE cũ chưa gửi.
+  final double? shippingFee;
+  final double? freeShippingThreshold;
+
+  /// Cửa hàng đang tạm nghỉ bán: khách xem được nhưng không đặt được.
+  final bool storePaused;
+  final String? storePauseNote;
+
   ProductDetailResponse({
     this.id,
     this.imageUrl,
@@ -28,6 +36,10 @@ class ProductDetailResponse {
     this.discountPercent,
     this.promotionName,
     this.inStock,
+    this.shippingFee,
+    this.freeShippingThreshold,
+    this.storePaused = false,
+    this.storePauseNote,
   });
 
   factory ProductDetailResponse.fromJson(Map<String, dynamic> json) {
@@ -44,6 +56,10 @@ class ProductDetailResponse {
       discountPercent: json.intOrNull('discountPercent'),
       promotionName: json.strOrNull('promotionName'),
       inStock: json.boolOrNull('inStock'),
+      shippingFee: json.doubleOrNull('shippingFee'),
+      freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
+      storePaused: json.flag('storePaused'),
+      storePauseNote: json.strOrNull('storePauseNote'),
     );
   }
 }

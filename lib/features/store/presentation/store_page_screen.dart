@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 import '../../../core/bloc/load_state.dart';
 import '../../../core/bloc/paged_cubit.dart';
 import '../../../core/color/app_colors.dart';
+import '../../../core/color/status_colors.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/network/paged.dart';
@@ -220,6 +221,15 @@ class _StoreHeader extends StatelessWidget {
               ),
             ],
           ),
+          if (store.paused) ...[
+            const Gap(AppSpacing.sm),
+            NoticeBanner(
+              text: 'Cửa hàng đang tạm nghỉ, chưa nhận đơn mới'
+                  '${(store.pauseNote ?? '').isEmpty ? '.' : ': ${store.pauseNote}'}',
+              icon: Icons.storefront_outlined,
+              tone: StatusTone.warning,
+            ),
+          ],
           const Gap(AppSpacing.sm),
           if ((store.address ?? '').isNotEmpty)
             InfoRow(label: 'Địa chỉ', value: store.address, icon: Icons.place_outlined),

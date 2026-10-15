@@ -1,7 +1,7 @@
 import 'package:flutter_skeleton/core/text/text.dart';
 import 'package:flutter_skeleton/features/checkout/data/models/checkout_models.dart';
-import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
 import 'package:flutter_skeleton/features/orders/data/models/order_response.dart';
+import 'package:flutter_skeleton/features/product/data/models/product_detail_response.dart';
 import 'package:flutter_skeleton/features/store/data/models/store_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,8 +42,11 @@ void main() {
     expect(OrderResponse.fromJson({'shippingFee': 30000, 'finalAmount': 330000}).shippingFee, 30000);
     expect(OrderResponse.fromJson({'finalAmount': 100000}).shippingFee, isNull, reason: 'đơn tại quầy');
 
-    final product = ProductResponse.fromJson({'id': 1, 'shippingFee': 0});
-    expect(product.shippingFee, 0);
+    final detail = ProductDetailResponse.fromJson({'id': 1, 'shippingFee': 0, 'storePaused': true, 'storePauseNote': 'Nghỉ lễ'});
+    expect(detail.shippingFee, 0);
+    expect(detail.storePaused, isTrue);
+    expect(detail.storePauseNote, 'Nghỉ lễ');
+    expect(ProductDetailResponse.fromJson({'id': 2}).storePaused, isFalse);
     expect(CheckoutStrings.shippingPolicy(0, null), 'Miễn phí giao hàng');
     expect(CheckoutStrings.shippingPolicy(30000, null), startsWith('Phí giao 30.000'));
     expect(CheckoutStrings.shippingPolicy(30000, 500000), contains('miễn phí cho đơn từ 500.000'));

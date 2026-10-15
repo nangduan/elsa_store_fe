@@ -110,6 +110,15 @@ class UpdateMyStore {
 }
 
 @injectable
+class UpdateStorePause {
+  const UpdateStorePause(this._repository);
+
+  final StoreRepository _repository;
+
+  Future<Store> call({required bool paused, String? note}) => _repository.updatePause(paused: paused, note: note);
+}
+
+@injectable
 class UpdateShippingSettings {
   const UpdateShippingSettings(this._repository);
 

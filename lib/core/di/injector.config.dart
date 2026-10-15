@@ -803,6 +803,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i367.UpdateMyStore>(
       () => _i367.UpdateMyStore(gh<_i815.StoreRepository>()),
     );
+    gh.factory<_i367.UpdateStorePause>(
+      () => _i367.UpdateStorePause(gh<_i815.StoreRepository>()),
+    );
     gh.factory<_i367.UpdateShippingSettings>(
       () => _i367.UpdateShippingSettings(gh<_i815.StoreRepository>()),
     );
