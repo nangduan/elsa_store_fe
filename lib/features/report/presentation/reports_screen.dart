@@ -398,6 +398,17 @@ class _Metrics extends StatelessWidget {
         icon: Icons.trending_up_rounded,
         color: AppColors.info,
       ),
+      if (summary.refundTotal > 0)
+        _MetricCard(
+          label: 'Hoàn tiền trả hàng',
+          value: Fmt.money(summary.refundTotal),
+          icon: Icons.assignment_return_outlined,
+          color: AppColors.danger,
+          footer: Text(
+            '${summary.refundCount} yêu cầu · còn ${Fmt.money(summary.netAfterRefunds)}',
+            style: AppTextStyles.caption,
+          ),
+        ),
       _MetricCard(
         label: 'Giảm giá',
         value: Fmt.money(summary.discountTotal),

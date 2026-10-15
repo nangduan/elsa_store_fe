@@ -10,6 +10,7 @@ import '../../../../core/component/component.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/enums/app_enums.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/style/style.dart';
 import '../../../../core/text/text.dart';
 import '../../../../core/utils/formatters.dart';
@@ -152,6 +153,19 @@ class _DetailViewState extends State<_DetailView> {
     bool can(String status, bool fallback) => order.allows(status) ?? fallback;
     if (role.isCustomer) {
       return [
+        if (order.canRequestReturn(DateTime.now()) && order.id != null)
+          AppButton.secondary(
+            label: 'Yêu cầu trả hàng',
+            icon: Icons.assignment_return_outlined,
+            expand: true,
+            onPressed: () => context.router.push(ReturnFormRoute(order: order)),
+          ),
+        if (order.isCompleted)
+          AppButton.text(
+            label: 'Xem các yêu cầu trả hàng',
+            icon: Icons.history_rounded,
+            onPressed: () => context.router.push(const ReturnsRoute()),
+          ),
         if (order.canPayOnline && order.id != null)
           AppButton(
             label: CheckoutStrings.payAgain,

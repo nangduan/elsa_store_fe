@@ -306,6 +306,8 @@ class _TodoCard extends StatelessWidget {
           OrdersRoute(initialFilter: 2)),
       (Icons.local_shipping_outlined, AppColors.transit, 'Đơn đang giao', stats.shippingOrders,
           OrdersRoute(initialFilter: 3)),
+      (Icons.assignment_return_outlined, AppColors.danger, 'Yêu cầu trả hàng chờ duyệt', stats.pendingReturns ?? 0,
+          const ReturnsRoute()),
       if (canManageStock) ...[
         (Icons.remove_shopping_cart_outlined, AppColors.danger, 'Sản phẩm hết hàng', stats.outOfStockVariants ?? 0,
             InventoryRoute(initialFilter: StockFilter.out)),

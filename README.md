@@ -174,6 +174,13 @@ xoá từng mục hoặc tất cả) và danh mục gợi ý; đã tìm thì lư
 (mới nhất, giá, tên), bộ lọc danh mục / khoảng giá và tự tải trang sau khi cuộn. "Xem tất cả" ở trang chủ mở
 `SearchRoute(showAll: true)`. Tìm "giày" hay "giay" như nhau nhờ collation không phân biệt dấu của MySQL.
 
+**Đổi / trả hàng** (`features/returns`): đơn đã hoàn thành còn trong hạn (`returnDeadline` của BE, mặc định 7 ngày) có nút
+**Yêu cầu trả hàng** → `ReturnFormScreen` (chọn món và số lượng, lý do gợi ý hoặc tự nhập, mô tả); gửi xong mở
+`ReturnDetailScreen`. Khách xem / huỷ yêu cầu ở Tài khoản → **Trả hàng của tôi**. Cửa hàng mở **Yêu cầu trả hàng** (menu
+chủ / quản lý / nhân viên, Việc cần làm ở tổng quan) lọc Chờ duyệt / Đã duyệt / Đã hoàn tiền / Bị từ chối; chi tiết chỉ
+hiện nút BE cho phép: duyệt (nhắn cách gửi hàng), từ chối (bắt buộc lý do), **Đã nhận hàng và hoàn tiền** (chủ / quản lý,
+nhập số tiền, mặc định số gợi ý). Báo cáo có thẻ "Hoàn tiền trả hàng" khi kỳ có hoàn tiền.
+
 **Trang cửa hàng** (`StorePageScreen`, `/shops/:storeId`): chạm tên cửa hàng ở trang sản phẩm để xem thông tin cửa hàng,
 ★ điểm trung bình (số đánh giá), số sản phẩm, đã bán, chính sách giao hàng, giới thiệu, nút **Nhắn tin với cửa hàng** và
 lưới mọi sản phẩm đang bán (sắp xếp mới nhất / giá / tên, cuộn tải thêm).
@@ -247,6 +254,7 @@ khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năn
 | Đơn được xác nhận / đang giao / huỷ (kèm lý do) / hoàn thành | Khách | Trong app + push + email |
 | Khách tự huỷ đơn / bấm đã nhận hàng | Chủ, quản lý, nhân viên của cửa hàng | Trong app + push |
 | Sản phẩm vừa sắp hết / hết hàng sau một đơn | Chủ, quản lý | Trong app + push, chạm mở **Kho hàng** lọc "Sắp hết" (`elsastore://inventory`) |
+| Khách gửi yêu cầu trả hàng / yêu cầu được xử lý | Cửa hàng / khách | Trong app + push, chạm mở **Yêu cầu trả hàng** (`elsastore://returns`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

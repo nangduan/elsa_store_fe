@@ -75,6 +75,12 @@ class StoreShellScreen extends StatelessWidget {
                 onTap: () => router.push(const SupplierManagementRoute()),
               ),
               MenuEntry(
+                label: 'Yêu cầu trả hàng',
+                subtitle: 'Duyệt, từ chối, hoàn tiền',
+                icon: Icons.assignment_return_outlined,
+                onTap: () => router.push(const ReturnsRoute()),
+              ),
+              MenuEntry(
                 label: 'Đánh giá của khách',
                 subtitle: 'Xem và trả lời đánh giá sản phẩm',
                 icon: Icons.reviews_outlined,

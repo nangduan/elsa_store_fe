@@ -281,6 +281,12 @@ import 'package:flutter_skeleton/features/report/presentation/dashboard_tab.dart
     as _i702;
 import 'package:flutter_skeleton/features/report/presentation/reports_cubit.dart'
     as _i335;
+import 'package:flutter_skeleton/features/returns/data/return_data.dart'
+    as _i311;
+import 'package:flutter_skeleton/features/returns/domain/return_request.dart'
+    as _i818;
+import 'package:flutter_skeleton/features/returns/presentation/return_cubits.dart'
+    as _i501;
 import 'package:flutter_skeleton/features/review/data/review_data.dart'
     as _i685;
 import 'package:flutter_skeleton/features/review/domain/review.dart' as _i722;
@@ -343,6 +349,7 @@ extension GetItInjectableX on _i174.GetIt {
     final searchApiModule = _$SearchApiModule();
     final reviewApiModule = _$ReviewApiModule();
     final wishlistApiModule = _$WishlistApiModule();
+    final returnApiModule = _$ReturnApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -456,6 +463,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1034.WishlistApi>(
       () => wishlistApiModule.wishlistApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i311.ReturnApi>(
+      () => returnApiModule.returnApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i571.InventoryRepository>(
       () => _i517.InventoryRepositoryImpl(gh<_i978.InventoryApi>()),
     );
@@ -511,6 +521,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i128.DioClient>(),
       ),
     );
+    gh.lazySingleton<_i818.ReturnRepository>(
+      () => _i311.ReturnRepositoryImpl(gh<_i311.ReturnApi>()),
+    );
     gh.factory<_i858.SearchHistoryCubit>(
       () => _i858.SearchHistoryCubit(gh<_i896.SearchHistory>()),
     );
@@ -552,6 +565,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i825.OrderRepository>(
       () => _i72.OrderRepositoryImpl(gh<_i958.OrderApi>(), gh<_i361.Dio>()),
+    );
+    gh.factory<_i501.ReturnsCubit>(
+      () => _i501.ReturnsCubit(gh<_i818.ReturnRepository>()),
+    );
+    gh.factory<_i501.ReturnDetailCubit>(
+      () => _i501.ReturnDetailCubit(gh<_i818.ReturnRepository>()),
     );
     gh.factory<_i15.PurchaseOrderDetailCubit>(
       () => _i15.PurchaseOrderDetailCubit(
@@ -1173,3 +1192,5 @@ class _$SearchApiModule extends _i954.SearchApiModule {}
 class _$ReviewApiModule extends _i685.ReviewApiModule {}
 
 class _$WishlistApiModule extends _i1034.WishlistApiModule {}
+
+class _$ReturnApiModule extends _i311.ReturnApiModule {}

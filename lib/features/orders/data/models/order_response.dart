@@ -54,6 +54,9 @@ class OrderResponse {
   /// Lý do huỷ (khi đơn đã huỷ và người huỷ có nhập).
   final String? cancelReason;
 
+  /// Hạn cuối gửi yêu cầu trả hàng (đơn đã hoàn thành); `null` = không trả được.
+  final DateTime? returnDeadline;
+
   /// Dòng thời gian, cũ nhất trước — chỉ có khi xem một đơn (danh sách để trống).
   final List<OrderTimelineEntry> timeline;
 
@@ -84,6 +87,7 @@ class OrderResponse {
     this.handledByName,
     this.allowedNextStatuses,
     this.cancelReason,
+    this.returnDeadline,
     this.timeline = const [],
   });
 
@@ -100,6 +104,9 @@ class OrderResponse {
       isOnlinePayment && !isPaid && !isCancelled && !isCompleted && (finalAmount ?? 0) > 0;
 
   bool get hasDiscount => (discountAmount ?? 0) > 0;
+
+  /// Còn trong hạn gửi yêu cầu trả hàng (BE vẫn kiểm lại số lượng đã trả, yêu cầu đang mở).
+  bool canRequestReturn(DateTime now) => isCompleted && returnDeadline != null && now.isBefore(returnDeadline!);
 
   /// Người xem được chuyển đơn sang [statusName]. Với BE cũ (không gửi danh sách) trả `null` để màn tự quyết.
   bool? allows(String statusName) => allowedNextStatuses?.contains(statusName);
@@ -147,6 +154,7 @@ class OrderResponse {
       handledByName: json.strOrNull('handledByName'),
       allowedNextStatuses: rawAllowed is List ? rawAllowed.map((e) => e.toString()).toList() : null,
       cancelReason: json.strOrNull('cancelReason'),
+      returnDeadline: json.dateTime('returnDeadline'),
       timeline: json.listOf('timeline', OrderTimelineEntry.fromJson),
     );
   }

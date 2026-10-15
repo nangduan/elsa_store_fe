@@ -1543,6 +1543,117 @@ class ReportsRouteArgs {
 }
 
 /// generated route for
+/// [ReturnDetailScreen]
+class ReturnDetailRoute extends PageRouteInfo<ReturnDetailRouteArgs> {
+  ReturnDetailRoute({Key? key, required int id, List<PageRouteInfo>? children})
+    : super(
+        ReturnDetailRoute.name,
+        args: ReturnDetailRouteArgs(key: key, id: id),
+        rawPathParams: {'id': id},
+        initialChildren: children,
+      );
+
+  static const String name = 'ReturnDetailRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<ReturnDetailRouteArgs>(
+        orElse: () => ReturnDetailRouteArgs(id: pathParams.getInt('id')),
+      );
+      return ReturnDetailScreen(key: args.key, id: args.id);
+    },
+  );
+}
+
+class ReturnDetailRouteArgs {
+  const ReturnDetailRouteArgs({this.key, required this.id});
+
+  final Key? key;
+
+  final int id;
+
+  @override
+  String toString() {
+    return 'ReturnDetailRouteArgs{key: $key, id: $id}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReturnDetailRouteArgs) return false;
+    return key == other.key && id == other.id;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ id.hashCode;
+}
+
+/// generated route for
+/// [ReturnFormScreen]
+class ReturnFormRoute extends PageRouteInfo<ReturnFormRouteArgs> {
+  ReturnFormRoute({
+    Key? key,
+    required OrderResponse order,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ReturnFormRoute.name,
+         args: ReturnFormRouteArgs(key: key, order: order),
+         initialChildren: children,
+       );
+
+  static const String name = 'ReturnFormRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ReturnFormRouteArgs>();
+      return ReturnFormScreen(key: args.key, order: args.order);
+    },
+  );
+}
+
+class ReturnFormRouteArgs {
+  const ReturnFormRouteArgs({this.key, required this.order});
+
+  final Key? key;
+
+  final OrderResponse order;
+
+  @override
+  String toString() {
+    return 'ReturnFormRouteArgs{key: $key, order: $order}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReturnFormRouteArgs) return false;
+    return key == other.key && order == other.order;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ order.hashCode;
+}
+
+/// generated route for
+/// [ReturnsScreen]
+class ReturnsRoute extends PageRouteInfo<void> {
+  const ReturnsRoute({List<PageRouteInfo>? children})
+    : super(ReturnsRoute.name, initialChildren: children);
+
+  static const String name = 'ReturnsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReturnsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [SearchScreen]
 class SearchRoute extends PageRouteInfo<SearchRouteArgs> {
   SearchRoute({

@@ -32,6 +32,10 @@ class AppLinkNavigator {
         if (!_router.isRouteActive(OrdersRoute.name)) {
           await _router.push(OrdersRoute());
         }
+      case ReturnsLink():
+        if (!_router.isRouteActive(ReturnsRoute.name)) {
+          await _router.push(const ReturnsRoute());
+        }
       case InventoryLink():
         // Chỉ chủ / quản lý xem được kho.
         if (session.role.isStoreManager && !_router.isRouteActive(InventoryRoute.name)) {

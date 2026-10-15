@@ -98,6 +98,12 @@ enum NotificationType {
 
   /// Cho chủ / quản lý: sản phẩm vừa bán xuống dưới mức cảnh báo tồn kho hoặc hết hàng.
   lowStock('LOW_STOCK'),
+
+  /// Cho cửa hàng: khách gửi yêu cầu trả hàng.
+  returnRequested('RETURN_REQUESTED'),
+
+  /// Cho khách: yêu cầu trả hàng được duyệt / bị từ chối / đã hoàn tiền.
+  returnUpdated('RETURN_UPDATED'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

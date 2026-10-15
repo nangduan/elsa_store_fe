@@ -32,6 +32,7 @@ class DashboardStats {
     this.monthUncostedQuantity = 0,
     this.confirmedOrders = 0,
     this.shippingOrders = 0,
+    this.pendingReturns,
     this.todayOrders = 0,
     this.lowStockVariants,
     this.outOfStockVariants,
@@ -59,6 +60,9 @@ class DashboardStats {
 
   /// Đơn đang giao, chờ khách nhận.
   final int shippingOrders;
+
+  /// Yêu cầu trả hàng chờ duyệt (khi xem một cửa hàng).
+  final int? pendingReturns;
   final int completedOrders;
   final int todayOrders;
 
@@ -75,7 +79,12 @@ class DashboardStats {
 
   /// Số việc cửa hàng cần theo dõi: đơn chờ xác nhận, cần giao, đang giao, hàng hết / sắp hết.
   int get pendingWork =>
-      processingOrders + confirmedOrders + shippingOrders + (lowStockVariants ?? 0) + (outOfStockVariants ?? 0);
+      processingOrders +
+      confirmedOrders +
+      shippingOrders +
+      (pendingReturns ?? 0) +
+      (lowStockVariants ?? 0) +
+      (outOfStockVariants ?? 0);
 }
 
 class RevenueSummary {
@@ -85,6 +94,8 @@ class RevenueSummary {
     required this.discountTotal,
     required this.netRevenue,
     this.shippingTotal = 0,
+    this.refundTotal = 0,
+    this.refundCount = 0,
     required this.averageOrderValue,
     this.from,
     this.to,
@@ -111,6 +122,12 @@ class RevenueSummary {
 
   /// Phí giao hàng khách đã trả (nằm trong doanh thu thực thu).
   final double shippingTotal;
+
+  /// Tiền hoàn cho khách trả hàng trong kỳ (theo ngày hoàn) và số yêu cầu đã hoàn.
+  final double refundTotal;
+  final int refundCount;
+
+  double get netAfterRefunds => netRevenue - refundTotal;
   final double averageOrderValue;
 
   /// Giá vốn hàng đã bán (chỉ các món đã có giá vốn).
