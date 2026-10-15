@@ -45,6 +45,7 @@ import 'package:flutter_skeleton/features/report/domain/entities/report.dart';
 import 'package:flutter_skeleton/features/report/domain/repositories/report_repository.dart';
 import 'package:flutter_skeleton/features/returns/domain/return_request.dart';
 import 'package:flutter_skeleton/features/review/domain/review.dart';
+import 'package:flutter_skeleton/features/search/domain/search.dart';
 import 'package:flutter_skeleton/features/store/domain/entities/store.dart';
 import 'package:flutter_skeleton/features/store/domain/repositories/store_repository.dart';
 import 'package:flutter_skeleton/features/wishlist/wishlist.dart';
@@ -207,6 +208,10 @@ void main() {
     final second = await getIt<admin.ProductRepository>().createProduct(
       ProductRequest(name: 'Dép contract $suffix', description: 'x', basePrice: 90000, categoryId: categoryId),
     );
+    final suggestions = await getIt<SearchSuggestionRepository>().suggestions('giay contract $suffix');
+    expect(suggestions.keywords, contains('Giày contract $suffix'), reason: 'không dấu vẫn khớp');
+    expect((await getIt<SearchSuggestionRepository>().suggestions('contract $suffix')).stores.map((s) => s.id),
+        contains(storeId));
     final related = await getIt<ProductRepository>().related(productId);
     expect(related.map((p) => p.id), contains(second!.id));
     expect(related.map((p) => p.id), isNot(contains(productId)));

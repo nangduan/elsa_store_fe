@@ -211,6 +211,10 @@ kho mới nhất do trang chi tiết tải lại từ BE.
 Các màn mẫu không nối với BE (flash sale, live, story, tìm bằng ảnh, nút đăng nhập Google / Facebook / Apple…) đã được gỡ
 khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năng thật.
 
+**Gợi ý khi gõ:** từ 2 ký tự, ngừng gõ 0,3 giây thì app gọi `GET /search/suggestions` (`SearchSuggestionsCubit`, kết
+quả của chữ cũ về muộn bị bỏ) và thay vùng kết quả bằng danh sách: "Tìm \"…\"", tên sản phẩm gợi ý (chạm = tìm luôn),
+cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá chữ thì ẩn gợi ý.
+
 ## Đánh giá và yêu thích
 
 - **Trang sản phẩm**: số sao trung bình cạnh giá; phần **Đánh giá** (điểm trung bình, phân bố 1–5 sao, 3 đánh giá mới

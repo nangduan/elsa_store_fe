@@ -8,6 +8,7 @@ import '../../../../core/bloc/paged_cubit.dart';
 import '../../../../core/color/app_colors.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/style/style.dart';
 import '../../../../core/text/error_strings.dart';
 import '../../../../core/utils/formatters.dart';
@@ -53,6 +54,7 @@ class SearchScreen extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => getIt<SearchResultsCubit>()..apply(initial)),
         BlocProvider(create: (_) => getIt<SearchHistoryCubit>()),
+        BlocProvider(create: (_) => getIt<SearchSuggestionsCubit>()),
         BlocProvider(create: (_) => getIt<SearchCategoriesCubit>()..load()),
       ],
       child: _SearchView(initialKeyword: initialKeyword),
@@ -75,16 +77,45 @@ class _SearchViewState extends State<_SearchView> {
 
   SearchResultsCubit get _results => context.read<SearchResultsCubit>();
 
+  /// Đang gõ một từ khoá khác với từ khoá đã tìm: hiện gợi ý thay cho kết quả.
+  bool _suggesting = false;
+  String _lastText = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _lastText = _input.text;
+    _input.addListener(_onTextChanged);
+  }
+
   @override
   void dispose() {
+    _input.removeListener(_onTextChanged);
     _input.dispose();
     _focus.dispose();
     super.dispose();
   }
 
+  void _onTextChanged() {
+    final text = _input.text;
+    // Listener còn chạy khi chỉ đổi vị trí con trỏ: bỏ qua nếu chữ không đổi.
+    if (text == _lastText) return;
+    _lastText = text;
+    final suggesting = _focus.hasFocus && text.trim() != _results.query.keyword.trim();
+    context.read<SearchSuggestionsCubit>().typing(suggesting ? text : '');
+    if (suggesting != _suggesting) setState(() => _suggesting = suggesting);
+  }
+
+  void _stopSuggesting() {
+    context.read<SearchSuggestionsCubit>().clear();
+    if (_suggesting) setState(() => _suggesting = false);
+  }
+
   Future<void> _search(String keyword) async {
     final term = keyword.trim();
+    _stopSuggesting();
     _input.text = term;
+    _lastText = term;
     _focus.unfocus();
     if (term.isNotEmpty) await context.read<SearchHistoryCubit>().add(term);
     await _results.apply(_results.query.copyWith(keyword: term));
@@ -96,6 +127,7 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   Future<void> _clear() async {
+    _stopSuggesting();
     _input.clear();
     await _results.apply(const SearchQuery());
   }
@@ -108,7 +140,8 @@ class _SearchViewState extends State<_SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = context.router.canPop();
+    // Nhúng làm tab (hoặc chạy trong test không có router) thì không có màn trước để quay lại.
+    final canPop = StackRouterScope.of(context)?.controller.canPop() ?? false;
     return AppPage(
       title: 'Tìm kiếm',
       automaticallyImplyLeading: canPop,
@@ -137,14 +170,77 @@ class _SearchViewState extends State<_SearchView> {
             ),
           ),
           Expanded(
-            child: BlocBuilder<SearchResultsCubit, PagedState<ProductResponse>>(
-              builder: (context, state) => _results.query.isEmpty
-                  ? _Suggestions(onSearch: _search, onCategory: _byCategory)
-                  : _Results(state: state, onFilter: _openFilters),
+            child: BlocBuilder<SearchSuggestionsCubit, SearchSuggestions>(
+              builder: (context, suggestions) => _suggesting && !suggestions.isEmpty
+                  ? _TypingSuggestions(
+                      text: _input.text.trim(),
+                      suggestions: suggestions,
+                      onSearch: _search,
+                      onStore: (store) {
+                        _stopSuggesting();
+                        _focus.unfocus();
+                        context.router.push(StorePageRoute(storeId: store.id));
+                      },
+                    )
+                  : BlocBuilder<SearchResultsCubit, PagedState<ProductResponse>>(
+                      builder: (context, state) => _results.query.isEmpty
+                          ? _Suggestions(onSearch: _search, onCategory: _byCategory)
+                          : _Results(state: state, onFilter: _openFilters),
+                    ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Đang gõ: tìm đúng chữ đang gõ, tên sản phẩm gợi ý, cửa hàng khớp tên.
+class _TypingSuggestions extends StatelessWidget {
+  const _TypingSuggestions({
+    required this.text,
+    required this.suggestions,
+    required this.onSearch,
+    required this.onStore,
+  });
+
+  final String text;
+  final SearchSuggestions suggestions;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<StoreSuggestion> onStore;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      children: [
+        ListTile(
+          leading: const Icon(Icons.search_rounded),
+          title: Text('Tìm "$text"', maxLines: 1, overflow: TextOverflow.ellipsis),
+          onTap: () => onSearch(text),
+        ),
+        for (final keyword in suggestions.keywords)
+          ListTile(
+            leading: const Icon(Icons.north_west_rounded, color: AppColors.inkTertiary),
+            title: Text(keyword, maxLines: 1, overflow: TextOverflow.ellipsis),
+            onTap: () => onSearch(keyword),
+          ),
+        if (suggestions.stores.isNotEmpty) ...[
+          const Divider(),
+          for (final store in suggestions.stores)
+            ListTile(
+              leading: NetworkThumb(
+                path: store.imageUrl,
+                size: 36,
+                radius: BorderRadius.circular(18),
+                icon: Icons.storefront_outlined,
+              ),
+              title: Text(store.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: const Text('Cửa hàng'),
+              onTap: () => onStore(store),
+            ),
+        ],
+      ],
     );
   }
 }

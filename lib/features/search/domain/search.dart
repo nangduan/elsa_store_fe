@@ -87,6 +87,31 @@ abstract interface class SearchRepository {
   Future<Paged<ProductResponse>> search(SearchQuery query, {required int page, required int size});
 }
 
+/// Gợi ý khi đang gõ: tên sản phẩm khớp và vài cửa hàng khớp tên.
+class SearchSuggestions {
+  const SearchSuggestions({this.keywords = const [], this.stores = const []});
+
+  static const empty = SearchSuggestions();
+
+  final List<String> keywords;
+  final List<StoreSuggestion> stores;
+
+  bool get isEmpty => keywords.isEmpty && stores.isEmpty;
+}
+
+class StoreSuggestion {
+  const StoreSuggestion({required this.id, required this.name, this.imageUrl});
+
+  final int id;
+  final String name;
+  final String? imageUrl;
+}
+
+abstract interface class SearchSuggestionRepository {
+  /// Từ khoá dưới 2 ký tự thì BE trả rỗng.
+  Future<SearchSuggestions> suggestions(String keyword);
+}
+
 /// Lịch sử từ khoá đã tìm, lưu trên máy (không gửi lên BE).
 abstract interface class SearchHistory {
   List<String> read();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -26,6 +28,49 @@ class SearchResultsCubit extends PagedCubit<ProductResponse> {
       return Future.value();
     }
     return load();
+  }
+}
+
+/// Gợi ý khi gõ: chờ [debounce] sau lần gõ cuối mới gọi BE; kết quả của chữ cũ đến muộn thì bỏ.
+@injectable
+class SearchSuggestionsCubit extends Cubit<SearchSuggestions> {
+  SearchSuggestionsCubit(this._repository) : super(SearchSuggestions.empty);
+
+  static const debounce = Duration(milliseconds: 300);
+  static const minLength = 2;
+
+  final SearchSuggestionRepository _repository;
+  Timer? _timer;
+  String _latest = '';
+
+  void typing(String text) {
+    final term = text.trim();
+    _latest = term;
+    _timer?.cancel();
+    if (term.length < minLength) {
+      emit(SearchSuggestions.empty);
+      return;
+    }
+    _timer = Timer(debounce, () async {
+      try {
+        final result = await _repository.suggestions(term);
+        if (!isClosed && term == _latest) emit(result);
+      } catch (_) {
+        // Gợi ý chỉ để tiện; lỗi mạng thì thôi, người dùng vẫn bấm tìm được.
+      }
+    });
+  }
+
+  void clear() {
+    _timer?.cancel();
+    _latest = '';
+    emit(SearchSuggestions.empty);
+  }
+
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+    return super.close();
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../../core/network/api_response.dart';
+import '../../../core/network/json_reader.dart';
 import '../../../core/network/paged.dart';
 import '../../../core/storage/app_preferences.dart';
 import '../../home/data/models/product_response.dart';
@@ -17,6 +18,10 @@ abstract class SearchApi {
   /// Công khai: chỉ sản phẩm đang bán của cửa hàng đã duyệt; kèm giá khuyến mãi và tình trạng còn hàng.
   @POST('/products/search')
   Future<ApiResponse> search(@Body() Map<String, dynamic> body);
+
+  /// Công khai: gợi ý khi gõ (tên sản phẩm, cửa hàng).
+  @GET('/search/suggestions')
+  Future<ApiResponse> suggestions(@Query('keyword') String keyword, @Query('size') int size);
 }
 
 @module
@@ -34,6 +39,25 @@ class SearchRepositoryImpl implements SearchRepository {
   @override
   Future<Paged<ProductResponse>> search(SearchQuery query, {required int page, required int size}) async =>
       (await _api.search(query.toJson(page: page, size: size))).parsePage(ProductResponse.fromJson);
+}
+
+@LazySingleton(as: SearchSuggestionRepository)
+class SearchSuggestionRepositoryImpl implements SearchSuggestionRepository {
+  SearchSuggestionRepositoryImpl(this._api);
+
+  final SearchApi _api;
+
+  @override
+  Future<SearchSuggestions> suggestions(String keyword) async {
+    final json = (await _api.suggestions(keyword.trim(), 8)).json;
+    return SearchSuggestions(
+      keywords: json.strings('keywords'),
+      stores: json.listOf(
+        'stores',
+        (s) => StoreSuggestion(id: s.integer('id'), name: s.str('name'), imageUrl: s.strOrNull('imageUrl')),
+      ),
+    );
+  }
 }
 
 @LazySingleton(as: SearchHistory)

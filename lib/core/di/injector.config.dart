@@ -616,6 +616,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i164.TokenStorage>(),
       ),
     );
+    gh.lazySingleton<_i896.SearchSuggestionRepository>(
+      () => _i954.SearchSuggestionRepositoryImpl(gh<_i954.SearchApi>()),
+    );
+    gh.factory<_i858.SearchSuggestionsCubit>(
+      () =>
+          _i858.SearchSuggestionsCubit(gh<_i896.SearchSuggestionRepository>()),
+    );
     gh.lazySingleton<_i564.ProductRepository>(
       () => _i809.ProductRepositoryImpl(
         gh<_i1043.ProductApi>(),
