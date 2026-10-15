@@ -1,4 +1,4 @@
-import '../../data/models/response/cart_response.dart';
+import '../../data/models/cart_response.dart';
 
 abstract class CartRepository {
   Future<CartResponse?> getCart(int userId);

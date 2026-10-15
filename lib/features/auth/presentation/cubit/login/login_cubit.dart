@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../../../../core/errors/app_exception.dart';
-import '../../../data/models/request/login_request.dart';
-import '../../../domain/entity/auth.dart';
+import '../../../../../core/network/app_exception.dart';
+import '../../../data/models/login_request.dart';
+import '../../../domain/entities/auth.dart';
 import '../../../domain/usecases/login_use_case.dart';
 
 part 'login_state.dart';

@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../data/models/response/product_detail_response.dart';
+import '../../../../core/network/app_exception.dart';
+import '../../data/models/product_detail_response.dart';
 import '../../domain/usecases/get_product_detail_use_case.dart';
 
 enum ProductDetailStatus { initial, loading, success, failure }

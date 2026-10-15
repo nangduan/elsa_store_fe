@@ -1,18 +1,26 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_skeleton/features/auth/data/models/request/login_request.dart';
+import '../../data/models/login_request.dart';
 import 'dart:ui'; // Cần thiết cho BackdropFilter nếu muốn hiệu ứng kính
 
 import '../../../../core/di/injector.dart';
-import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/navigation/app_router.dart';
 // import '../../../widgets/text_field_widget.dart'; // Tạm thời comment để dùng style mới
+import '../../domain/entities/session.dart';
 import '../../domain/usecases/login_use_case.dart';
+import '../session/session_cubit.dart';
+import '../session/session_navigator.dart';
+import '../../../../core/enums/app_enums.dart';
 import '../cubit/login/login_cubit.dart';
 
 @RoutePage()
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.popOnSuccess = false});
+
+  /// Mở từ một màn của khách (giỏ hàng, đơn hàng…): đăng nhập xong quay lại đúng chỗ đang làm
+  /// nếu là khách hàng; tài khoản của cửa hàng / quản trị luôn vào khung làm việc của mình.
+  final bool popOnSuccess;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -43,11 +51,16 @@ class _LoginScreenState extends State<LoginScreen> {
         body: BlocConsumer<LoginCubit, LoginState>(
           listener: (context, state) {
             if (state.status.isSuccess) {
-              final role = state.authResponse?.role?.toUpperCase();
-              if (role == 'ADMIN') {
-                context.router.replace(const AdminRoute());
-              } else {
-                context.router.replace(const MainBottomNavRoute());
+              final auth = state.authResponse;
+              if (auth != null) {
+                // Báo phiên mới cho toàn app: đăng ký nhận thông báo đẩy, đếm thông báo chưa đọc.
+                final session = Session.fromAuth(auth);
+                getIt<SessionCubit>().signedIn(session);
+                if (widget.popOnSuccess && session.role.isCustomer) {
+                  context.router.maybePop(true);
+                } else {
+                  SessionNavigator.resetToHome(context.router.root, session);
+                }
               }
             }
             if (state.status.isFailure) {
@@ -148,7 +161,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () => context.router.push(
+                                  PasswordRecoveryRoute(initialIdentifier: _usernameController.text),
+                                ),
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.grey.shade600,
                                 ),
@@ -208,37 +223,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 40),
 
-                            // Divider with text "Or continue with"
-                            Row(
-                              children: [
-                                Expanded(child: Divider(color: Colors.grey.shade300)),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  child: Text(
-                                    "hoặc tiếp tục với",
-                                    style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
-                                  ),
-                                ),
-                                Expanded(child: Divider(color: Colors.grey.shade300)),
-                              ],
-                            ),
-
-                            const SizedBox(height: 24),
-
-                            // Social Buttons (Placeholder)
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _buildSocialButton(Icons.g_mobiledata, Colors.redAccent),
-                                const SizedBox(width: 20),
-                                _buildSocialButton(Icons.facebook, Colors.blue),
-                                const SizedBox(width: 20),
-                                _buildSocialButton(Icons.apple, Colors.black),
-                              ],
-                            ),
-
-                            const SizedBox(height: 40),
-
                             // Footer: Register
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -259,6 +243,36 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 12),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Bạn muốn bán hàng? ',
+                                  style: TextStyle(color: Colors.grey.shade600),
+                                ),
+                                GestureDetector(
+                                  onTap: () => context.router.push(const StoreRegisterRoute()),
+                                  child: Text(
+                                    'Mở cửa hàng',
+                                    style: TextStyle(
+                                      color: _accentColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () async {
+                                final router = context.router;
+                                if (!await router.maybePop()) {
+                                  await router.replaceAll([const MainBottomNavRoute()]);
+                                }
+                              },
+                              child: const Text('Tiếp tục xem cửa hàng'),
+                            ),
                             const SizedBox(height: 20),
                           ],
                         ),
@@ -274,29 +288,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // Widget Social Button nhỏ gọn
-  Widget _buildSocialButton(IconData icon, Color color) {
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            )
-          ]
-      ),
-      child: IconButton(
-        icon: Icon(icon, color: color),
-        onPressed: () {},
-      ),
-    );
-  }
 
   // Widget TextField Modern (Thay thế cho TextFieldWidget cũ để đẹp hơn)
   Widget _buildModernTextField({

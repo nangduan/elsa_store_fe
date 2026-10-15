@@ -1,0 +1,50 @@
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+import 'package:retrofit/retrofit.dart';
+
+import '../../../../core/network/api_response.dart';
+
+part 'store_api.g.dart';
+
+@RestApi()
+abstract class StoreApi {
+  factory StoreApi(Dio dio, {String? baseUrl}) = _StoreApi;
+
+  /// Đăng ký công khai: tạo tài khoản STORE_OWNER và cửa hàng chờ ADMIN duyệt.
+  @POST('/store-registrations')
+  Future<ApiResponse> register(@Body() Map<String, dynamic> body);
+
+  @GET('/store-registrations/me')
+  Future<ApiResponse> myRegistration();
+
+  @PUT('/store-registrations/me')
+  Future<ApiResponse> resubmit(@Body() Map<String, dynamic> body);
+
+  @GET('/store-registrations')
+  Future<ApiResponse> registrations(
+    @Query('status') String? status,
+    @Query('page') int page,
+    @Query('size') int size,
+  );
+
+  @GET('/store-registrations/{id}')
+  Future<ApiResponse> registration(@Path('id') int id);
+
+  @PUT('/store-registrations/{id}/approve')
+  Future<ApiResponse> approve(@Path('id') int id);
+
+  @PUT('/store-registrations/{id}/reject')
+  Future<ApiResponse> reject(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @GET('/stores/me')
+  Future<ApiResponse> myStore();
+
+  @PUT('/stores/me')
+  Future<ApiResponse> updateMyStore(@Body() Map<String, dynamic> body);
+}
+
+@module
+abstract class StoreApiModule {
+  @lazySingleton
+  StoreApi storeApi(Dio dio) => StoreApi(dio);
+}

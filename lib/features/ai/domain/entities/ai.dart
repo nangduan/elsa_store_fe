@@ -1,0 +1,56 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../chat/domain/entities/chat.dart';
+
+/// Câu trả lời của trợ lý AI: lời nhắn kèm các sản phẩm thật đã được kiểm tra (đang bán, còn hàng).
+class AiSuggestion extends Equatable {
+  const AiSuggestion({
+    required this.content,
+    this.products = const [],
+    this.needsStaff = false,
+    this.handoffReason,
+  });
+
+  final String content;
+  final List<ChatProduct> products;
+
+  /// Trợ lý muốn chuyển cho nhân viên (đổi/huỷ đơn, khiếu nại…) — chỉ có trong chat với một cửa hàng.
+  final bool needsStaff;
+  final String? handoffReason;
+
+  @override
+  List<Object?> get props => [content, products, needsStaff, handoffReason];
+}
+
+/// Cài đặt trợ lý AI của cửa hàng.
+class AiStoreSettings extends Equatable {
+  const AiStoreSettings({
+    required this.storeId,
+    required this.autoReply,
+    required this.aiEnabled,
+    required this.autoReplyDelaySeconds,
+  });
+
+  final int storeId;
+  final bool autoReply;
+
+  /// Máy chủ đã có khoá AI hay chưa.
+  final bool aiEnabled;
+  final int autoReplyDelaySeconds;
+
+  @override
+  List<Object?> get props => [storeId, autoReply, aiEnabled, autoReplyDelaySeconds];
+}
+
+/// Một lượt của trợ lý mua sắm, giữ trên máy (máy chủ không lưu).
+class AiTurn extends Equatable {
+  const AiTurn({required this.fromUser, required this.content, this.products = const [], this.failed = false});
+
+  final bool fromUser;
+  final String content;
+  final List<ChatProduct> products;
+  final bool failed;
+
+  @override
+  List<Object?> get props => [fromUser, content, products, failed];
+}

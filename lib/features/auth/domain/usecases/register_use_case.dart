@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
 
-import '../../data/models/request/register_request.dart';
+import '../../data/models/register_request.dart';
 import '../repositories/auth_repository.dart';
 
 @injectable

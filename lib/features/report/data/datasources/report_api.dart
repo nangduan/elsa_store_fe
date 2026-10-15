@@ -1,0 +1,84 @@
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+import 'package:retrofit/retrofit.dart';
+
+import '../../../../core/network/api_response.dart';
+
+part 'report_api.g.dart';
+
+/// Báo cáo của cửa hàng (chủ / quản lý). Ngày gửi dạng `yyyy-MM-dd`; `statuses` bỏ trống = đơn hoàn thành.
+@RestApi()
+abstract class ReportApi {
+  factory ReportApi(Dio dio, {String? baseUrl}) = _ReportApi;
+
+  @GET('/reports/dashboard')
+  Future<ApiResponse> dashboard(@Query('storeId') int? storeId);
+
+  @GET('/reports/summary')
+  Future<ApiResponse> summary(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/revenue')
+  Future<ApiResponse> revenue(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('groupBy') String groupBy,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/top-products')
+  Future<ApiResponse> topProducts(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('limit') int limit,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/revenue-by-category')
+  Future<ApiResponse> revenueByCategory(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/top-customers')
+  Future<ApiResponse> topCustomers(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('limit') int limit,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/staff-performance')
+  Future<ApiResponse> staffPerformance(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/cancellation-rate')
+  Future<ApiResponse> cancellationRate(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/breakdown')
+  Future<ApiResponse> breakdown(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('storeId') int? storeId,
+  );
+
+  @GET('/reports/low-stock')
+  Future<ApiResponse> lowStock(@Query('storeId') int? storeId);
+}
+
+@module
+abstract class ReportApiModule {
+  @lazySingleton
+  ReportApi reportApi(Dio dio) => ReportApi(dio);
+}

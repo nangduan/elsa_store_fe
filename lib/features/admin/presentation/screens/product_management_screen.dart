@@ -1,20 +1,24 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_skeleton/core/constants/format.dart';
+import '../../../../core/utils/formatters.dart';
 
-import '../../../../core/api/app_config.dart';
-import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/di/injector.dart';
-import '../../data/models/request/product_request.dart';
-import '../../data/models/response/product_response.dart';
-import '../../data/models/response/category_response.dart';
+import '../../../../core/enums/app_enums.dart';
+import '../../../auth/presentation/session/session_cubit.dart';
+import '../../data/models/product_request.dart';
+import '../../data/models/product_response.dart';
+import '../../data/models/category_response.dart';
 import '../cubit/category_cubit.dart';
 import '../cubit/product_cubit.dart';
 
 @RoutePage()
 class ProductManagementScreen extends StatelessWidget {
   const ProductManagementScreen({super.key});
+
+  bool get _canDelete => (getIt<SessionCubit>().session?.role ?? Role.unknown).canDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -89,17 +93,24 @@ class ProductManagementScreen extends StatelessWidget {
       pinned: true,
       elevation: 0,
       backgroundColor: Colors.white,
-      leading: IconButton(
-        icon: const Icon(
-          Icons.arrow_back_ios_new,
-          color: Colors.black,
-          size: 20,
+      // Nhúng làm tab của khung làm việc thì không có màn trước để quay lại.
+      automaticallyImplyLeading: false,
+      leading: context.router.canPop()
+          ? IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: Colors.black,
+                size: 20,
+              ),
+              onPressed: () => context.router.pop(),
+            )
+          : null,
+      flexibleSpace: FlexibleSpaceBar(
+        titlePadding: EdgeInsetsDirectional.only(
+          start: context.router.canPop() ? 56 : 16,
+          bottom: 16,
         ),
-        onPressed: () => context.router.pop(),
-      ),
-      flexibleSpace: const FlexibleSpaceBar(
-        titlePadding: EdgeInsetsDirectional.only(start: 56, bottom: 16),
-        title: Text(
+        title: const Text(
           'SẢN PHẨM',
           style: TextStyle(
             color: Colors.black,
@@ -225,12 +236,15 @@ class ProductManagementScreen extends StatelessWidget {
                               );
                             },
                           ),
-                          const SizedBox(width: 8),
-                          _buildCircleAction(
-                            Icons.delete_outline_rounded,
-                            Colors.redAccent,
-                            () => _confirmDelete(context, item),
-                          ),
+                          // Nhân viên chỉ thêm / sửa sản phẩm; xoá dành cho quản lý và chủ cửa hàng.
+                          if (_canDelete) ...[
+                            const SizedBox(width: 8),
+                            _buildCircleAction(
+                              Icons.delete_outline_rounded,
+                              Colors.redAccent,
+                              () => _confirmDelete(context, item),
+                            ),
+                          ],
                         ],
                       ),
                     ],
@@ -364,7 +378,7 @@ class ProductManagementScreen extends StatelessWidget {
       return path;
     }
 
-    final baseUrl = "${AppConfig().baseURL}$path";
+    final baseUrl = "${AppConfig.baseUrl}$path";
     return baseUrl;
   }
 

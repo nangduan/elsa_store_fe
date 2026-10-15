@@ -1,16 +1,277 @@
-# flutter_skeleton
+# Elsa Store — ứng dụng Flutter
 
-A new Flutter project.
+Ứng dụng bán hàng thời trang của đồ án tốt nghiệp, dùng chung BE Spring Boot `elsa_store`
+(`/elsa-store/api`). Một app phục vụ hai vai trò: sau khi đăng nhập, app tự đưa người dùng
+tới khung làm việc của vai trò đó.
 
-## Getting Started
+| Vai trò | Màn hình chính | Việc chính |
+|---|---|---|
+| Khách hàng | Trang chủ · Đơn hàng · Tìm kiếm · Giỏ hàng · Tài khoản | Xem sản phẩm, giỏ hàng, đặt hàng, thanh toán VNPay, nhận thông báo đơn, nhắn tin với cửa hàng, hỏi trợ lý AI gợi ý sản phẩm |
+| Cửa hàng (chủ / quản lý / nhân viên) | Tổng quan · Đơn hàng · Sản phẩm · Khách hàng · Thêm | Doanh thu và lợi nhuận, việc cần làm, đơn hàng, kho hàng, nhập hàng, nhà cung cấp, khuyến mãi, nhân sự, nhận thông báo đơn mới |
+| Quản trị | Tổng quan hệ thống | Duyệt cửa hàng, tài khoản, danh mục, xem đơn và báo cáo |
 
-This project is a starting point for a Flutter application.
+## Chạy app
 
-A few resources to get you started if this is your first Flutter project:
+Cần Flutter 3.38 (Dart 3.10) và BE đang chạy. Tài khoản quản trị mặc định của BE:
+`admin123` / `admin123`.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Địa chỉ BE mặc định là `http://192.168.1.16:8080/elsa-store/api` (máy chạy BE trong mạng LAN,
+xem `core/config/app_config.dart`). Đổi địa chỉ khi chạy:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/elsa-store/api
+# Android emulator: http://10.0.2.2:8080/elsa-store/api
+```
+
+Mỗi khi sửa lớp có `@RoutePage`, `@injectable`, `@RestApi` hoặc `@freezed`, chạy lại
+build_runner (hoặc để `dart run build_runner watch` chạy nền). Thêm plugin có mã native
+(Firebase, app_links, connectivity_plus…) thì phải dừng hẳn app rồi `flutter run` lại — hot
+restart không nạp plugin mới.
+
+## Cấu trúc
+
+```
+lib/
+├── main.dart, app.dart   # DI, Firebase, locale tiếng Việt, router, phiên hết hạn, thông báo
+├── core/
+│   ├── bloc/        # LoadState, LoadCubit, PagedCubit, ActionResult
+│   ├── color/       # AppColors — bảng màu duy nhất; StatusTone cho trạng thái
+│   ├── component/   # widget dùng chung: nút, thẻ, toast/hộp thoại, trạng thái
+│   │                #   tải/lỗi/mất mạng/rỗng, danh sách phân trang, các widget cũ của app
+│   ├── config/      # AppConfig: địa chỉ BE, timeout, đường dẫn ảnh
+│   ├── constants/   # khoá lưu trữ, kích thước trang, danh sách tỉnh thành
+│   ├── di/          # get_it + injectable (AppModule: Dio, storage, kết nối mạng)
+│   ├── enums/       # enum khớp với BE (Role, NotificationType)
+│   ├── navigation/  # AppRouter (auto_route), rootRouter
+│   ├── network/     # Dio + làm mới token, ApiResponse, AppException, Paged, kiểm tra mạng
+│   ├── storage/     # token (secure storage), SharedPreferences
+│   ├── style/       # AppTextStyles, khoảng cách, bo góc, đổ bóng
+│   ├── text/        # câu chữ tiếng Việt của các màn mới (lỗi, trạng thái, thông báo)
+│   ├── theme/       # AppTheme Material 3 dựng từ color
+│   └── utils/       # định dạng tiền/ngày, đọc JWT
+└── features/<tính năng>/
+    ├── data/          # datasources (Retrofit), models JSON, repositories
+    ├── domain/        # entities, interface repository, use case
+    └── presentation/  # cubit, màn hình @RoutePage, widget riêng
+```
+
+Tính năng: `splash`, `auth` (đăng nhập, đăng ký, quên mật khẩu, phiên), `shell` (khung tab của khách và
+khung làm việc theo vai trò), `home`, `product`, `search` (tìm kiếm thật: lịch sử,
+lọc danh mục / khoảng giá, sắp xếp), `cart`, `checkout` (báo giá, sổ địa chỉ, mã giảm giá, đặt hàng,
+VNPay), `orders` (danh sách, chi tiết, tạo đơn tại quầy), `review` (đánh giá sản phẩm, phản hồi của cửa hàng),
+`wishlist` (sản phẩm yêu thích), `profile`, `chat` (nhắn tin khách ↔ cửa hàng, thời gian thực), `ai` (trợ lý mua
+sắm Gemini), `admin` (quản lý sản phẩm, danh mục, nhà cung cấp),
+`promotion` (khuyến mãi của cửa hàng), `store` (đăng ký / theo dõi / duyệt cửa hàng, thông tin cửa hàng), `member` (nhân sự của cửa hàng,
+tài khoản của ADMIN), `customer`, `report` (báo cáo, tổng quan), `inventory` (kho hàng, thẻ kho, phiếu
+nhập), `settings`, `notification` (hộp thông báo,
+push, deep link).
+
+Mỗi feature khai báo API của mình bằng `@module` ngay trong file `data/datasources/*_api.dart`,
+repository bằng `@LazySingleton(as: …)`, use case và cubit bằng `@injectable`.
+
+## Vai trò và luồng vào app
+
+Vào app **không cần đăng nhập**: `SplashScreen` khôi phục phiên (nếu có) rồi `SessionNavigator.homeFor`
+đưa tới màn chính của vai trò; khách chưa đăng nhập vào thẳng trang chủ cửa hàng và xem sản phẩm thoải mái.
+Chỉ khi cần tài khoản (giỏ hàng, đặt hàng, đơn hàng, hồ sơ) mới bị yêu cầu đăng nhập — tab được bọc bằng
+`SignedInGate`, còn nút đặt hàng / thêm giỏ gọi `SessionNavigator.ensureSignedIn`, đăng nhập xong quay lại
+đúng chỗ đang làm (`LoginRoute(popOnSuccess: true)`).
+
+| Vai trò | Màn chính | Nội dung |
+|---|---|---|
+| Khách / `USER` | `MainBottomNavRoute` | Mua sắm, giỏ hàng, đơn hàng, tài khoản |
+| `ADMIN` | `AdminShellRoute` | Tổng quan, xét duyệt cửa hàng, tài khoản (khoá / mở khoá), danh mục, xem đơn và báo cáo |
+| `STORE_OWNER` | `StoreStatusRoute` → `StoreShellRoute` | Chưa được duyệt: chỉ có màn theo dõi hồ sơ (tự cập nhật, sửa và gửi lại khi bị từ chối). Đã duyệt: tổng quan, đơn hàng, sản phẩm, khách hàng, báo cáo, kho hàng, nhập hàng, nhà cung cấp, khuyến mãi, nhân sự, đánh giá của khách |
+| `STORE_MANAGER` | `StoreShellRoute` | Như chủ cửa hàng, chỉ tạo được nhân viên |
+| `STAFF` | `StaffShellRoute` | Đơn hàng + tạo đơn, sản phẩm (không xoá), khách hàng, trả lời đánh giá |
+
+Khách bấm **Mở cửa hàng** (tab Tài khoản hoặc màn đăng nhập) để đăng ký chủ cửa hàng; ADMIN duyệt ở tab
+Xét duyệt. Quyền hiển thị được suy ra từ `Role` (`core/enums/app_enums.dart`: `canDelete`,
+`canViewReports`, `canManageMembers`…) nhưng BE mới là nơi chặn quyền thật.
+
+## Phiên đăng nhập
+
+`SessionCubit` (`features/auth/presentation/session/`) là nguồn sự thật duy nhất về người đang
+dùng app (kèm cửa hàng và trạng thái duyệt của chủ / quản lý / nhân viên). `SplashScreen` gọi
+`restore()` để khôi phục phiên từ secure storage. Access token hết hạn được làm mới tự động ở
+`AuthInterceptor`; nếu refresh token cũng hết hạn, `SessionEvents.notifyExpired` đưa app về trang chủ
+kèm màn đăng nhập và thông báo. Đăng xuất qua `SessionNavigator.logout`: gỡ thiết bị khỏi thông báo đẩy
+trước, xoá phiên rồi về trang chủ ở chế độ khách.
+
+Báo cáo dùng `fl_chart` và lưu tệp Excel qua `file_picker` (di động / desktop) hoặc tải xuống của trình
+duyệt (web).
+
+## Đặt hàng và thanh toán
+
+Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app không tự cộng tiền.
+
+- **Giỏ hàng → `CheckoutScreen` (`/checkout`):** gọi `POST /orders/quote` để hiện giá gốc / giá sau khuyến mãi từng dòng,
+  giảm cả đơn, mã giảm giá đang áp và cảnh báo vượt tồn kho; đổi địa chỉ hay mã thì báo giá lại. Mã sai giữ nguyên báo giá
+  cũ và hiện lý do. Không đặt được khi chưa có địa chỉ hoặc còn dòng vượt tồn kho.
+- **Sổ địa chỉ** (`AddressBookScreen`, `AddressFormScreen`): địa chỉ mặc định được chọn sẵn khi thanh toán.
+- **VNPay** (`VnPayFlow`): trên điện thoại trang VNPay mở trong WebView, app chặn địa chỉ trả về
+  `/payment/vn-pay-callback` và gửi nguyên tham số cho BE kiểm chữ ký — app không tự báo "đã trả". Trên web mở tab mới rồi
+  đọc trạng thái đơn từ BE. Kết quả hiện ở `OrderResultScreen`; đơn VNPay chưa trả có nút trả lại ở chi tiết đơn.
+- Chi tiết đơn chỉ hiện các nút chuyển trạng thái BE cho phép (`allowedNextStatuses`).
+
+## Doanh thu, kho và nhập hàng (phía cửa hàng)
+
+Chỉ chủ và quản lý thấy; doanh thu tính trên đơn đã hoàn thành, ghi nhận vào **ngày hoàn thành** (xem README BE).
+
+| Màn | Vào từ đâu | Nội dung |
+|---|---|---|
+| Tab **Tổng quan** (`DashboardTab`) | Tab đầu của khung cửa hàng | Doanh thu hôm nay (so với hôm qua), tháng này (so với cùng kỳ tháng trước), lợi nhuận gộp tháng, đơn đặt hôm nay; **Việc cần làm** — đơn chờ xác nhận / chờ giao, sản phẩm hết / sắp hết (chạm mở đúng danh sách đã lọc); biểu đồ doanh thu 7 ngày |
+| `ReportsScreen` (`/reports`) | Thêm → Báo cáo, Truy cập nhanh | Chọn kỳ; doanh thu, **lợi nhuận gộp, biên lợi nhuận, giá vốn**, số đơn — kèm % so với **kỳ liền trước cùng độ dài**; cảnh báo khi còn món bán ra chưa có giá vốn; doanh thu theo ngày/tuần/tháng/năm, sản phẩm bán chạy (kèm lãi gộp), danh mục, **kênh bán & cách trả tiền**, khách hàng, nhân viên, tỷ lệ huỷ, hàng sắp hết; xuất Excel |
+| `InventoryScreen` (`/inventory`) | Thêm → Kho hàng, Truy cập nhanh, Việc cần làm | Giá trị tồn theo giá vốn / giá bán, lọc Sắp hết / Hết hàng / Chưa theo dõi, tìm theo tên / SKU / màu / size; chạm một biến thể để **kiểm kê** (số đếm thực tế, mức cảnh báo, giá vốn, lý do), xem **thẻ kho** hoặc ngừng theo dõi kho |
+| `StockHistoryScreen` | Kho hàng → Thẻ kho | Mọi lần nhập / bán / hoàn / kiểm kê kèm tồn sau thay đổi; chạm mã đơn hoặc mã phiếu để mở chứng từ |
+| `PurchaseOrdersScreen` (`/purchase-orders`) | Thêm → Nhập hàng, nút ở đầu Kho hàng | Phiếu nhập theo trạng thái Nháp / Đã nhập kho / Đã huỷ |
+| `PurchaseOrderEditorScreen` | Nút **Tạo phiếu nhập**, nút **Sửa** của phiếu nháp | Chọn nhà cung cấp, thêm sản phẩm từ kho (giá nhập gợi ý = giá vốn hiện tại), sửa số lượng / giá nhập; lưu là phiếu **nháp** |
+| `PurchaseOrderDetailScreen` | Danh sách phiếu, thẻ kho | Phiếu nháp: **Nhập kho** (cộng kho, tính lại giá vốn bình quân, khoá phiếu), sửa, huỷ, xoá; phiếu đã nhập chỉ xem |
+
+Biến thể **chưa theo dõi kho** bán không giới hạn; lần kiểm kê hoặc nhập hàng đầu tiên bắt đầu theo dõi. Tab Đơn hàng của
+cửa hàng hiện số đơn trên từng bộ lọc trạng thái ("Chờ xác nhận (3)") và mở được với bộ lọc chọn sẵn
+(`OrdersRoute(initialFilter: 1)`).
+
+**Khuyến mãi** (`PromotionManagementScreen`, `PromotionFormScreen`): lọc theo Đang chạy / Sắp diễn ra / Đã kết thúc / Tạm
+dừng; form chọn mức giảm (tiền / %), **kiểu áp dụng** (giảm giá sản phẩm — chọn sản phẩm bằng bảng chọn nhiều, tìm không
+phân biệt dấu; giảm cả đơn — đơn tối thiểu; mã giảm giá — tuỳ chọn giới hạn sản phẩm), ngày bắt đầu / kết thúc (để trống =
+không giới hạn), bật / tạm dừng. Sản phẩm được lưu cùng lúc với khuyến mãi.
+
+## Tài khoản: quên và đổi mật khẩu
+
+- **Quên mật khẩu** (nút "Quên mật khẩu?" ở màn đăng nhập, điền sẵn tên đã gõ): `PasswordRecoveryScreen` (tên đăng nhập
+  hoặc email) → `PasswordCodeScreen` (mã 6 số trong email; đủ 6 số tự kiểm; "Gửi lại mã" sau 60 giây đếm ngược) →
+  `NewPasswordScreen` → quay về màn đăng nhập. Máy thử chưa cấu hình mail: lấy mã trong log BE (xem README BE).
+- **Đổi mật khẩu** (`ChangePasswordScreen`): ở Cài đặt của khách và tab Thêm / Tài khoản của mọi vai trò cửa hàng và
+  ADMIN. BE đăng xuất các thiết bị khác và trả cặp token mới — app lưu ngay nên máy đang dùng vẫn giữ đăng nhập.
+- `SettingsScreen`: đổi mật khẩu, hộp thông báo, nhận thông báo khi tắt app (Android), thông tin ứng dụng.
+
+## Tìm kiếm
+
+Tab **Tìm kiếm** (`SearchScreen`) gọi `POST /products/search`: chưa nhập gì thì hiện tìm gần đây (lưu trên máy, tối đa 10,
+xoá từng mục hoặc tất cả) và danh mục gợi ý; đã tìm thì lưới sản phẩm (giá khuyến mãi, hết hàng), số kết quả, sắp xếp
+(mới nhất, giá, tên), bộ lọc danh mục / khoảng giá và tự tải trang sau khi cuộn. "Xem tất cả" ở trang chủ mở
+`SearchRoute(showAll: true)`. Tìm "giày" hay "giay" như nhau nhờ collation không phân biệt dấu của MySQL.
+
+Các màn mẫu không nối với BE (flash sale, live, story, xem gần đây, tìm bằng ảnh, nút đăng nhập Google / Facebook /
+Apple…) đã được gỡ khỏi app; đánh giá và yêu thích nay là tính năng thật (mục dưới).
+
+## Đánh giá và yêu thích
+
+- **Trang sản phẩm**: số sao trung bình cạnh giá; phần **Đánh giá** (điểm trung bình, phân bố 1–5 sao, 3 đánh giá mới
+  nhất kèm phản hồi của cửa hàng) và **Xem tất cả** mở `ProductReviewsScreen` (lọc theo số sao, cuộn tải thêm). Khách đã
+  nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
+  thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
+- **Chi tiết đơn đã hoàn thành** (khách): mỗi món có nút **Đánh giá** mở thẳng form.
+- **Cửa hàng**: mục **Đánh giá của khách** (`StoreReviewsScreen`, trong menu của chủ / quản lý / nhân viên) — lọc **Chưa trả
+  lời** và số sao; chạm một đánh giá để trả lời hoặc sửa phản hồi (khách và mọi người đều thấy).
+- **Yêu thích**: nút trái tim (`FavoriteButton`) trên thẻ sản phẩm và trang sản phẩm; khách chưa đăng nhập bấm thì được
+  mời đăng nhập rồi quay lại. `WishlistCubit` (singleton) giữ tập id đã thả tim, tự tải lại khi đổi tài khoản và xoá khi
+  đăng xuất / vào bằng tài khoản cửa hàng. Danh sách ở Tài khoản → **Sản phẩm yêu thích** (`WishlistScreen`).
+
+## Thông báo, push và deep link
+
+- **Trong app:** chuông ở đầu trang chủ và trang quản lý (`NotificationBell`), hộp thông báo
+  `NotificationsScreen`. `AppEventsListener` (bọc `MaterialApp` trong `app.dart`) đếm thông báo
+  chưa đọc mỗi 45 giây và khi quay lại app, có thông báo mới thì hiện toast — hoạt động cả khi
+  chưa cấu hình Firebase và trên web.
+- **Push (Firebase Cloud Messaging):** `PushService` tự tắt nếu thiếu cấu hình. Để bật trên Android:
+  1. Tạo project Firebase, thêm app Android với package `com.example.flutter_skeleton`
+     (xem `applicationId` trong `android/app/build.gradle.kts`).
+  2. Tải `google-services.json` đặt vào `android/app/` (plugin Google Services chỉ được áp dụng
+     khi file này tồn tại). Hoặc truyền
+     `--dart-define=FIREBASE_API_KEY=… FIREBASE_APP_ID=… FIREBASE_MESSAGING_SENDER_ID=… FIREBASE_PROJECT_ID=…`.
+  3. Cấu hình `FIREBASE_CREDENTIALS` cho BE (xem README BE) rồi `flutter run` lại.
+
+  Sau khi đăng nhập, app xin quyền thông báo và gửi token lên `POST /notifications/devices`;
+  đăng xuất thì gỡ token. iOS cần thêm `GoogleService-Info.plist` và bật *Push Notifications*
+  trong Xcode (`Info.plist` đã khai báo sẵn `UIBackgroundModes → remote-notification`). Web không nhận push, chỉ có
+  thông báo trong app.
+- **Khi app chạy nền hoặc đã tắt:** hệ điều hành tự hiện thông báo (BE gửi FCM có khối `notification`, ưu tiên cao). `MainActivity.kt`
+  tạo kênh `elsa_store_alerts` mức ưu tiên cao nên thông báo bật lên đầu màn hình kèm âm thanh; icon đơn sắc
+  `ic_stat_notification` và màu chủ đạo khai báo trong `AndroidManifest.xml`. Chạm thông báo mở đúng màn (tin nhắn, đơn
+  hàng, duyệt cửa hàng…) nhờ `onMessageOpenedApp` / `getInitialMessage`. App đang mở thì hiện toast thay vì thông báo hệ
+  thống; tin chat khi app ra nền được BE đẩy qua FCM vì lúc đó `ChatHub` đã ngắt WebSocket.
+- **Khi đã vuốt tắt app (Android):** Xiaomi/Redmi/POCO, Oppo/Realme, Vivo, Huawei… chặn thông báo của app đã tắt nếu chưa bật
+  *Tự khởi chạy* và bỏ giới hạn pin. Màn **Nhận thông báo khi tắt app** (`NotificationSetupScreen`, mục trong tab
+  Tài khoản / Thêm của mọi vai trò, chỉ hiện trên Android) đọc trạng thái qua kênh native `elsa_store/notification_setup`
+  (`NotificationSetup.kt`: quyền thông báo, tối ưu pin, app-op Autostart 10008 của MIUI), có nút mở đúng trang cài đặt
+  của từng hãng, xin bỏ tối ưu pin, cùng nút **Gửi thông báo thử** (`POST /notifications/devices/test`, tới sau 10 giây — kịp
+  vuốt tắt app để thử). Sau lần đăng nhập đầu, máy còn thiếu quyền thì app hỏi một lần
+  (`AppEventsListener`, nhớ bằng `notification.background_setup_asked`). Lưu ý khi thử: dừng app bằng nút Stop của IDE là
+  *force stop* — Android không giao thông báo cho app đã force stop đến khi mở lại; hãy mở app từ biểu tượng rồi vuốt tắt.
+- **Deep link `elsastore://`:** khai báo trong `AndroidManifest.xml` và `Info.plist`, nhận bằng
+  `app_links` (`DeepLinkService`) và mở màn bằng `AppLinkNavigator` (`orders`, `notifications`, `store-status`, `store-registrations/{id}`, `chat/{id}`).
+  Email chứa link `http(s)` tới trang `/app-links/...` của BE, trang đó chuyển sang
+  `elsastore://`. Thử trên emulator:
+
+  ```bash
+  adb shell am start -W -a android.intent.action.VIEW -d "elsastore://orders" com.example.flutter_skeleton
+  ```
+
+### Khi nào có thông báo và email
+
+| Sự kiện | Ai nhận | Kênh |
+|---|---|---|
+| Khách đặt đơn | Khách | Trong app + push + email xác nhận |
+| Khách đặt đơn | Chủ, quản lý, nhân viên của cửa hàng | Trong app + push ("Có đơn hàng mới") |
+| Đơn được xác nhận / huỷ / hoàn thành | Khách | Trong app + push + email |
+| Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
+| Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
+| Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |
+| Có tin nhắn chat mới khi người nhận **không mở app** (không có socket) | Cửa hàng (cả hộp thư) hoặc khách | Chỉ push, mở thẳng `elsastore://chat/{id}` |
+
+## Chat với cửa hàng và trợ lý AI
+
+Khách nhắn tin với **cửa hàng**, không với từng nhân viên: chủ, quản lý và nhân viên dùng chung một hộp thư
+(`ChatInboxScreen`) và một số tin chưa đọc. `ADMIN` không có chat.
+
+| Màn | Route | Vào từ đâu |
+|---|---|---|
+| `ChatScreen` | `/chat/:id` | Hộp thư; nút **Nhắn tin** ở chi tiết sản phẩm (điền sẵn lời hỏi và đính kèm sản phẩm); push `elsastore://chat/{id}` |
+| `ChatInboxScreen` | `/chats` | Biểu tượng tin nhắn (`ChatInboxButton`, kèm số chưa đọc) ở trang chủ, tổng quan / menu của cửa hàng, tab Đơn hàng của nhân viên; mục **Tin nhắn** ở hồ sơ khách |
+| `ShoppingAssistantScreen` | `/assistant` | Banner "Hỏi trợ lý AI gợi ý sản phẩm" ở trang chủ và mục ở hồ sơ — dùng được cả khi chưa đăng nhập |
+
+- **Thời gian thực:** `ChatSocket` (`features/chat/services/`) mở `ws(s)://<BE>/ws/chat?token=…` suy ra từ `API_BASE_URL`, ping
+  mỗi 25 giây và tự nối lại với độ trễ tăng dần (tối đa 30 giây). `ChatHub` giữ socket theo phiên đăng nhập: có
+  phiên thì mở, đăng xuất thì đóng, app ra nền thì ngắt (lúc đó BE gửi push) và nối lại khi quay về. `ChatCubit` gộp tin
+  từ socket với tin vừa gửi (hiện ngay dạng "đang gửi"; gửi lỗi thì chạm vào tin để gửi lại hoặc xoá); số chưa đọc cập nhật qua
+  `ChatUnreadCubit`. Mở màn chat tự đánh dấu đã đọc.
+- **Hỏi trợ lý AI trong chat:** khách bấm ✨ cạnh ô nhập để bật chế độ "Trợ lý AI sẽ trả lời tin nhắn", gửi câu hỏi
+  (`askAi: true`), thấy "Trợ lý AI đang soạn câu trả lời…" rồi câu trả lời nhãn **Trợ lý AI** kèm 1–3 thẻ sản phẩm thật
+  (chạm để mở chi tiết). Chế độ tự tắt sau mỗi lần gửi.
+- **Phía cửa hàng:** ✨ ở ô nhập là **gợi ý trả lời** — điền bản nháp và thẻ sản phẩm vào ô nhập để nhân viên sửa rồi mới gửi,
+  không bao giờ tự gửi. Chủ / quản lý thấy công tắc **Trợ lý AI tự trả lời** ở đầu hộp thư (khách nhắn mà chưa ai trả lời sau
+  vài chục giây thì trợ lý trả lời thay; mặc định tắt). Cuộc trò chuyện trợ lý không xử lý được (huỷ / đổi trả, khiếu nại) được
+  gắn nhãn **Cần nhân viên**.
+- Nếu BE chưa có khoá AI (`GET /ai/status` → `enabled: false`) thì mọi nút AI tự ẩn, chat vẫn dùng bình thường. Khoá
+  Gemini cấu hình ở BE (`GEMINI_API_KEY`), app không giữ khoá nào.
+- **Chạy thử trên web** (không cần emulator): `flutter build web`, rồi phục vụ `build/web` cùng origin với BE (hoặc qua một
+  proxy chuyển `/elsa-store/api/*` kể cả nâng cấp WebSocket); chạy thẳng `flutter run -d chrome` cần BE cho phép CORS.
+
+## Màn lỗi hệ thống, mất mạng, dữ liệu trống
+
+Lỗi được phân nhóm trong `core/network/app_exception.dart` (`AppErrorKind`). Khi request không
+tới được máy chủ, `ConnectivityInterceptor` kiểm tra thiết bị còn mạng không — nhờ vậy "mất mạng"
+và "BE không phản hồi" hiện hai màn khác nhau.
+
+| Component | Khi nào | Nút |
+|---|---|---|
+| `AppErrorView` | BE không chạy, máy chủ lỗi 5xx, lỗi không xác định | Tải lại |
+| `AppOfflineView` | Thiết bị mất mạng; có mạng lại thì tự tải lại | Tải lại |
+| `AppEmptyView` | Danh sách trống | Thêm mới (khi truyền `onAdd`) |
+| `AppFailureView` | Tự chọn một trong các màn trên theo nhóm lỗi | — |
+
+Cubit báo lỗi bằng `state.toError(error)`; `LoadStateView` tự hiện đúng component.
+
+## Xem log request
+
+Bản debug có trình xem request (`requests_inspector`, gắn vào Dio trong
+`core/di/app_module.dart`). Điện thoại: lắc máy hoặc nhấn giữ màn hình; web/desktop: nhấn giữ
+màn hình.

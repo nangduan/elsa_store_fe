@@ -1,12 +1,18 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_skeleton/core/constants/format.dart';
-import 'package:flutter_skeleton/core/navigation/app_routes.dart';
+import '../../../../core/component/price_text.dart';
+import '../../../../core/text/checkout_strings.dart';
+import '../../../../core/navigation/app_router.dart';
 
-import '../../../../core/api/app_config.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injector.dart';
+import '../../../ai/presentation/ai_widgets.dart';
+import '../../../chat/presentation/chat_entry.dart';
+import '../../../notification/presentation/notification_bell.dart';
 import '../cubit/home_cubit.dart';
+import '../../../wishlist/favorite_button.dart';
+import '../../../review/presentation/widgets/stars.dart';
 
 @RoutePage()
 class HomeScreen extends StatelessWidget {
@@ -33,13 +39,8 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           actions: [
-            IconButton(
-              icon: const Icon(
-                Icons.notifications_none_rounded,
-                color: Colors.black,
-              ),
-              onPressed: () {},
-            ),
+            const ChatInboxButton(),
+            const NotificationBell(),
           ],
         ),
         body: BlocBuilder<HomeCubit, HomeState>(
@@ -111,8 +112,9 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
 
+                  const AiAssistantEntry(margin: EdgeInsets.only(top: 12)),
                   const SizedBox(height: 30),
-                  _buildSectionTitle('Danh mục'),
+                  _buildSectionTitle('Danh mục', showSeeAll: false),
                   const SizedBox(height: 16),
                   BlocBuilder<HomeCubit, HomeState>(
                     buildWhen: (previous, current) =>
@@ -170,9 +172,8 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: 30),
                   _buildSectionTitle(
                     'Hàng mới',
-                    onSeeAll: () {
-                      context.read<HomeCubit>().selectedCategory();
-                    },
+                    // Toàn bộ sản phẩm mới nhất, kèm tìm / lọc / sắp xếp.
+                    onSeeAll: () => context.router.push(SearchRoute(showAll: true)),
                   ),
                   const SizedBox(height: 16),
 
@@ -200,12 +201,38 @@ class HomeScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade100,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: _buildProductImage(p.imageUrl),
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade100,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Opacity(
+                                        opacity: p.soldOut ? 0.45 : 1,
+                                        child: _buildProductImage(p.imageUrl),
+                                      ),
+                                    ),
+                                  ),
+                                  if (p.hasDiscount && p.discountPercent != null)
+                                    Positioned(
+                                      top: 8,
+                                      left: 8,
+                                      child: DiscountBadge(percent: p.discountPercent!),
+                                    ),
+                                  if (p.soldOut)
+                                    const Positioned(
+                                      top: 8,
+                                      right: 8,
+                                      child: StockTag(label: CheckoutStrings.soldOut),
+                                    ),
+                                  Positioned(
+                                    right: 6,
+                                    bottom: 6,
+                                    child: FavoriteButton(productId: p.id, size: 18),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -219,21 +246,20 @@ class HomeScreen extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              p.categoryName ?? '-',
+                              p.storeName ?? p.categoryName ?? '-',
                               style: TextStyle(
                                 color: Colors.grey.shade500,
                                 fontSize: 12,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
+                            RatingBadge(average: p.ratingAverage, count: p.ratingCount),
                             const SizedBox(height: 4),
-                            Text(
-                              p.basePrice != null
-                                  ? Format.formatCurrency(p.basePrice)
-                                  : '-',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                              ),
+                            PriceText(
+                              price: p.effectivePrice,
+                              originalPrice: p.basePrice,
+                              size: PriceSize.small,
                             ),
                           ],
                         ),
@@ -287,7 +313,7 @@ class HomeScreen extends StatelessWidget {
       return path;
     }
 
-    final baseUrl = "${AppConfig().baseURL}$path";
+    final baseUrl = "${AppConfig.baseUrl}$path";
     return baseUrl;
   }
 

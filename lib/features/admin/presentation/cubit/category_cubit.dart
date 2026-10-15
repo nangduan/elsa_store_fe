@@ -2,9 +2,9 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../data/models/request/category_request.dart';
-import '../../data/models/response/category_response.dart';
+import '../../../../core/network/app_exception.dart';
+import '../../data/models/category_request.dart';
+import '../../data/models/category_response.dart';
 import '../../domain/usecases/create_category_use_case.dart';
 import '../../domain/usecases/delete_category_use_case.dart';
 import '../../domain/usecases/get_categories_use_case.dart';

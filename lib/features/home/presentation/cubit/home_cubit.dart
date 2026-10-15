@@ -2,9 +2,9 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../data/models/response/category_response.dart';
-import '../../data/models/response/product_response.dart';
+import '../../../../core/network/app_exception.dart';
+import '../../data/models/category_response.dart';
+import '../../data/models/product_response.dart';
 import '../../domain/usecases/get_categories_use_case.dart';
 import '../../domain/usecases/get_products_use_case.dart';
 
@@ -23,10 +23,12 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       final categories = await _getCategories();
       final products = await _getProducts(categoryId: categoryId);
+      // Hiện danh mục con (cụ thể hơn); cửa hàng chỉ có danh mục gốc thì hiện danh mục gốc thay vì để trống.
+      final children = categories.where((e) => e.parentId != null).toList();
       emit(
         state.copyWith(
           status: HomeStatus.success,
-          categories: categories.where((e) => e.parentId != null).toList(),
+          categories: children.isEmpty ? categories : children,
           products: products,
         ),
       );

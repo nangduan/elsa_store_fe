@@ -1,10 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_skeleton/features/auth/data/models/request/register_request.dart';
+import '../../data/models/register_request.dart';
 
 import '../../../../core/di/injector.dart';
-import '../../../../core/navigation/app_routes.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../domain/usecases/register_use_case.dart';
 import '../cubit/register/register_cubit.dart';
 
@@ -296,7 +296,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 style: TextStyle(color: Colors.grey.shade600),
                               ),
                               GestureDetector(
-                                onTap: () => context.router.push(const LoginRoute()),
+                                onTap: () => context.router.push(LoginRoute()),
                                 child: Text(
                                   'Đăng nhập ngay',
                                   style: TextStyle(

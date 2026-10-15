@@ -45,5 +45,24 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Deep link elsastore://… mở app từ email đơn hàng và thông báo đẩy (app_links xử lý). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>elsastore</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>elsastore</string>
+			</array>
+		</dict>
+	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<!-- Nhận thông báo đẩy (FCM) khi app chạy nền; cần thêm "Push Notifications" trong Xcode. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

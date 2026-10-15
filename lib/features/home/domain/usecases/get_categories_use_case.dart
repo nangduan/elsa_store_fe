@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
 
-import '../../data/models/response/category_response.dart';
+import '../../data/models/category_response.dart';
 import '../repositories/home_repository.dart';
 
 @injectable

@@ -2,10 +2,12 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/constants/format.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/di/injector.dart';
-import '../../data/models/request/product_variant_request.dart';
-import '../../../product/data/models/response/product_variant_response.dart';
+import '../../../../core/enums/app_enums.dart';
+import '../../../auth/presentation/session/session_cubit.dart';
+import '../../data/models/product_variant_request.dart';
+import '../../../product/data/models/product_variant_response.dart';
 import '../cubit/admin_product_variant_cubit.dart';
 
 @RoutePage()
@@ -285,14 +287,15 @@ class ProductVariantManagementScreen extends StatelessWidget {
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     onPressed: () => _showVariantDialog(context, item: item),
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      size: 18,
-                      color: Colors.redAccent,
+                  if ((getIt<SessionCubit>().session?.role ?? Role.unknown).canDelete)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: Colors.redAccent,
+                      ),
+                      onPressed: () => _confirmDelete(context, item),
                     ),
-                    onPressed: () => _confirmDelete(context, item),
-                  ),
                 ],
               ),
             ],

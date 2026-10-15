@@ -1,0 +1,39 @@
+import '../../../../core/enums/app_enums.dart';
+import '../../../../core/network/json_reader.dart';
+import '../../domain/entities/store.dart';
+
+/// JSON `StoreResponse` ↔ [Store].
+abstract final class StoreModel {
+  static Store fromJson(Json json) => Store(
+        id: json.integer('id'),
+        name: json.str('name'),
+        description: json.strOrNull('description'),
+        imageUrl: json.strOrNull('imageUrl'),
+        ownerName: json.strOrNull('ownerName'),
+        email: json.strOrNull('email'),
+        phone: json.strOrNull('phone'),
+        address: json.strOrNull('address'),
+        approvalStatus: ApprovalStatus.parse(json.strOrNull('approvalStatus')),
+        rejectionReason: json.strOrNull('rejectionReason'),
+        submittedAt: json.dateTime('submittedAt'),
+        reviewedAt: json.dateTime('reviewedAt'),
+        ownerUsername: json.strOrNull('ownerUsername'),
+      );
+
+  /// Lưu cục bộ để khôi phục phiên (không có mật khẩu hay token).
+  static Json toJson(Store store) => {
+        'id': store.id,
+        'name': store.name,
+        'description': store.description,
+        'imageUrl': store.imageUrl,
+        'ownerName': store.ownerName,
+        'email': store.email,
+        'phone': store.phone,
+        'address': store.address,
+        'approvalStatus': store.approvalStatus.value,
+        'rejectionReason': store.rejectionReason,
+        'submittedAt': store.submittedAt?.toIso8601String(),
+        'reviewedAt': store.reviewedAt?.toIso8601String(),
+        'ownerUsername': store.ownerUsername,
+      };
+}

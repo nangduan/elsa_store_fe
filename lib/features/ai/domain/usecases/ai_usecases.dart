@@ -1,0 +1,60 @@
+import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
+
+import '../entities/ai.dart';
+import '../repositories/ai_repository.dart';
+
+/// Máy chủ có bật AI không (có khoá API) — để ẩn các nút AI khi chưa bật.
+@lazySingleton
+class AiAvailability {
+  AiAvailability(this._repository);
+
+  final AiRepository _repository;
+
+  final enabled = ValueNotifier(false);
+
+  Future<void> refresh() async {
+    try {
+      enabled.value = await _repository.enabled();
+    } catch (_) {
+      // Mất mạng: giữ trạng thái cũ.
+    }
+  }
+}
+
+@injectable
+class AskShoppingAssistant {
+  const AskShoppingAssistant(this._repository);
+
+  final AiRepository _repository;
+
+  Future<AiSuggestion> call(String question, List<AiTurn> history) =>
+      _repository.ask(question.trim(), history);
+}
+
+@injectable
+class SuggestChatReply {
+  const SuggestChatReply(this._repository);
+
+  final AiRepository _repository;
+
+  Future<AiSuggestion> call(int conversationId) => _repository.suggestReply(conversationId);
+}
+
+@injectable
+class GetAiStoreSettings {
+  const GetAiStoreSettings(this._repository);
+
+  final AiRepository _repository;
+
+  Future<AiStoreSettings> call() => _repository.settings();
+}
+
+@injectable
+class SetAiAutoReply {
+  const SetAiAutoReply(this._repository);
+
+  final AiRepository _repository;
+
+  Future<AiStoreSettings> call(bool autoReply) => _repository.setAutoReply(autoReply);
+}

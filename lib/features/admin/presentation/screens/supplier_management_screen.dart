@@ -2,8 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injector.dart';
-import '../../data/models/request/supplier_request.dart';
-import '../../data/models/response/supplier_response.dart';
+import '../../data/models/supplier_request.dart';
+import '../../data/models/supplier_response.dart';
 import '../cubit/supplier_cubit.dart';
 
 @RoutePage()

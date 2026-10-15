@@ -1,0 +1,35 @@
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+import 'package:retrofit/retrofit.dart';
+
+import '../../../../core/network/api_response.dart';
+
+part 'ai_api.g.dart';
+
+/// Các tính năng AI đều gọi qua BE — app không bao giờ giữ khoá API của Gemini.
+@RestApi()
+abstract class AiApi {
+  factory AiApi(Dio dio, {String? baseUrl}) = _AiApi;
+
+  @GET('/ai/status')
+  Future<ApiResponse> status();
+
+  /// Trợ lý mua sắm Elsa (công khai): `{question, history: [{role, content}]}`.
+  @POST('/ai/ask')
+  Future<ApiResponse> ask(@Body() Map<String, dynamic> body);
+
+  @POST('/ai/conversations/{id}/suggest-reply')
+  Future<ApiResponse> suggestReply(@Path('id') int conversationId);
+
+  @GET('/ai/store-settings')
+  Future<ApiResponse> settings();
+
+  @PUT('/ai/store-settings')
+  Future<ApiResponse> updateSettings(@Body() Map<String, dynamic> body);
+}
+
+@module
+abstract class AiApiModule {
+  @lazySingleton
+  AiApi aiApi(Dio dio) => AiApi(dio);
+}

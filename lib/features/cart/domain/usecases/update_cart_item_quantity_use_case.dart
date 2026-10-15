@@ -1,7 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../repositories/cart_repository.dart';
-import '../../data/models/response/cart_response.dart';
+import '../../data/models/cart_response.dart';
 
 @injectable
 class UpdateCartItemQuantityUseCase {

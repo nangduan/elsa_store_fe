@@ -1,0 +1,463 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../../../core/bloc/load_state.dart';
+import '../../../../core/color/app_colors.dart';
+import '../../../../core/component/component.dart';
+import '../../../../core/config/app_config.dart';
+import '../../../../core/di/injector.dart';
+import '../../../../core/enums/app_enums.dart';
+import '../../../../core/style/style.dart';
+import '../../../../core/text/text.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../auth/presentation/session/session_cubit.dart';
+import '../../../checkout/presentation/payment/vnpay_flow.dart';
+import '../../data/models/order_item_response.dart';
+import '../../data/models/order_response.dart';
+import '../../domain/usecases/order_usecases.dart';
+import '../widgets/order_widgets.dart';
+import '../../../review/domain/review.dart';
+import '../../../review/presentation/widgets/review_form_sheet.dart';
+
+@injectable
+class OrderDetailCubit extends LoadCubit<OrderResponse> {
+  OrderDetailCubit(this._get, this._status, this._payment, this._delete);
+
+  final GetOrderUseCase _get;
+  final UpdateOrderStatusUseCase _status;
+  final UpdateOrderPaymentUseCase _payment;
+  final DeleteOrderUseCase _delete;
+
+  int? _id;
+
+  OrderDetailCubit init(int id) {
+    _id = id;
+    return this;
+  }
+
+  @override
+  Future<void> load() => guard(() => _get(_id!));
+
+  Future<ActionResult<OrderResponse>> setStatus(String status) => _apply(() => _status(_id!, status));
+
+  Future<ActionResult<OrderResponse>> setPayment(String paymentStatus) =>
+      _apply(() => _payment(_id!, paymentStatus));
+
+  Future<ActionResult<void>> delete() => runAction(() => _delete(_id!));
+
+  Future<ActionResult<OrderResponse>> _apply(Future<OrderResponse> Function() task) async {
+    final result = await runAction(task);
+    if (result.isSuccess && !isClosed) emit(state.toSuccess(result.value!));
+    return result;
+  }
+}
+
+/// Chi tiết đơn hàng và thao tác theo vai trò: khách huỷ đơn chưa xác nhận; nhân viên / quản lý / chủ xác nhận,
+/// hoàn thành, huỷ, ghi nhận thanh toán (xoá đơn chỉ dành cho quản lý / chủ); ADMIN chỉ xem. Trả `true` khi đơn đã đổi.
+@RoutePage()
+class OrderDetailScreen extends StatelessWidget {
+  const OrderDetailScreen({super.key, @PathParam('id') required this.orderId});
+
+  final int orderId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<OrderDetailCubit>().init(orderId)..load(),
+      child: const _DetailView(),
+    );
+  }
+}
+
+class _DetailView extends StatefulWidget {
+  const _DetailView();
+
+  @override
+  State<_DetailView> createState() => _DetailViewState();
+}
+
+class _DetailViewState extends State<_DetailView> {
+  bool _changed = false;
+
+  Role get _role => getIt<SessionCubit>().session?.role ?? Role.user;
+
+  Future<void> _run(
+    Future<ActionResult<OrderResponse>> Function() task, {
+    required String success,
+    String? confirmTitle,
+    String? confirmMessage,
+    bool destructive = false,
+  }) async {
+    if (confirmTitle != null) {
+      final ok = await AppDialogs.confirm(
+        context,
+        title: confirmTitle,
+        message: confirmMessage ?? '',
+        destructive: destructive,
+      );
+      if (!ok || !mounted) return;
+    }
+    final result = await AppAction.run(context, task, successMessage: success);
+    if (result.isSuccess) _changed = true;
+  }
+
+  Future<void> _delete() async {
+    final ok = await AppDialogs.confirm(
+      context,
+      title: 'Xoá đơn hàng?',
+      message: 'Đơn hàng sẽ bị xoá vĩnh viễn và không khôi phục được.',
+      confirmLabel: AppStrings.delete,
+      destructive: true,
+      icon: Icons.delete_outline_rounded,
+    );
+    if (!ok || !mounted) return;
+    final result = await AppAction.run(
+      context,
+      () => context.read<OrderDetailCubit>().delete(),
+      successMessage: 'Đã xoá đơn hàng',
+    );
+    if (result.isSuccess && mounted) await context.router.maybePop(true);
+  }
+
+  Future<void> _payAgain(OrderResponse order) async {
+    final result = await VnPayFlow.pay(context, order.id!);
+    if (!mounted || result == null) return;
+    _changed = true;
+    if (result.paid) {
+      AppToast.success(context, CheckoutStrings.paymentSuccess);
+    } else {
+      AppToast.error(context, result.message ?? CheckoutStrings.paymentFailed);
+    }
+    await context.read<OrderDetailCubit>().load();
+  }
+
+  List<Widget> _actions(OrderResponse order) {
+    final cubit = context.read<OrderDetailCubit>();
+    final role = _role;
+    if (order.isCancelled || role.isAdmin) return const [];
+    // BE gửi sẵn các bước được phép theo vai trò / trạng thái / thanh toán; BE cũ thì tự suy như trước.
+    bool can(String status, bool fallback) => order.allows(status) ?? fallback;
+    if (role.isCustomer) {
+      return [
+        if (order.canPayOnline && order.id != null)
+          AppButton(
+            label: CheckoutStrings.payAgain,
+            icon: Icons.account_balance_rounded,
+            expand: true,
+            onPressed: () => _payAgain(order),
+          ),
+        if (can('DA_HUY', order.isNew))
+          AppButton(
+            label: 'Huỷ đơn',
+            variant: AppButtonVariant.dangerOutline,
+            expand: true,
+            onPressed: () => _run(
+              () => cubit.setStatus('DA_HUY'),
+              success: 'Đã huỷ đơn hàng',
+              confirmTitle: 'Huỷ đơn hàng?',
+              confirmMessage: 'Cửa hàng sẽ không xử lý đơn này nữa.',
+              destructive: true,
+            ),
+          ),
+      ];
+    }
+    return [
+      if (can('DA_XAC_NHAN', order.isNew))
+        AppButton(
+          label: 'Xác nhận đơn',
+          icon: Icons.check_rounded,
+          expand: true,
+          onPressed: () => _run(() => cubit.setStatus('DA_XAC_NHAN'), success: 'Đã xác nhận đơn hàng'),
+        ),
+      if (can('HOAN_THANH', order.isConfirmed))
+        AppButton(
+          label: 'Hoàn thành đơn',
+          icon: Icons.task_alt_rounded,
+          expand: true,
+          onPressed: () => _run(() => cubit.setStatus('HOAN_THANH'), success: 'Đã hoàn thành đơn hàng'),
+        ),
+      if (!order.isPaid && !order.isCompleted)
+        AppButton.secondary(
+          label: 'Ghi nhận đã thanh toán',
+          icon: Icons.payments_outlined,
+          expand: true,
+          onPressed: () => _run(
+            () => cubit.setPayment('DA_THANH_TOAN'),
+            success: 'Đã ghi nhận thanh toán',
+            confirmTitle: 'Xác nhận đã thu tiền?',
+            confirmMessage: 'Đơn đã thanh toán sẽ không thể huỷ.',
+          ),
+        ),
+      if (can('DA_HUY', !order.isCompleted && !order.isPaid))
+        AppButton(
+          label: 'Huỷ đơn',
+          variant: AppButtonVariant.dangerOutline,
+          expand: true,
+          onPressed: () => _run(
+            () => cubit.setStatus('DA_HUY'),
+            success: 'Đã huỷ đơn hàng',
+            confirmTitle: 'Huỷ đơn hàng?',
+            confirmMessage: 'Khách sẽ nhận được thông báo đơn bị huỷ.',
+            destructive: true,
+          ),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<OrderDetailCubit>();
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.router.maybePop(_changed);
+      },
+      child: BlocBuilder<OrderDetailCubit, LoadState<OrderResponse>>(
+        builder: (context, state) {
+          final order = state.data;
+          final canDelete = order != null && _role.canDelete;
+          return AppPage(
+            title: order?.code ?? 'Đơn hàng',
+            actions: [
+              if (canDelete)
+                IconButton(
+                  tooltip: AppStrings.delete,
+                  onPressed: _delete,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+            ],
+            body: LoadStateView<OrderResponse>(
+              state: state,
+              onRetry: cubit.load,
+              builder: (context, order) {
+                final actions = _actions(order);
+                final date = DateTime.tryParse(order.orderDate ?? '');
+                final storeSide = _role.isStoreRole || _role.isAdmin;
+                return RefreshIndicator(
+                  onRefresh: cubit.load,
+                  child: ListView(
+                    padding: AppSpacing.page,
+                    children: [
+                      Row(
+                        children: [
+                          OrderStatusBadge(order),
+                          const Gap(AppSpacing.xs),
+                          PaymentBadge(order),
+                        ],
+                      ),
+                      const Gap(AppSpacing.md),
+                      AppCard(
+                        child: Column(
+                          children: [
+                            InfoRow(label: 'Mã đơn', value: order.code, icon: Icons.tag_rounded),
+                            InfoRow(
+                              label: 'Thời gian',
+                              value: date == null ? null : Fmt.dateTime(date),
+                              icon: Icons.schedule_rounded,
+                            ),
+                            InfoRow(label: 'Cửa hàng', value: order.storeName, icon: Icons.storefront_outlined),
+                            if (order.paymentMethod != null)
+                              InfoRow(
+                                label: CheckoutStrings.paymentMethod,
+                                value: order.isOnlinePayment ? CheckoutStrings.vnpay : CheckoutStrings.cod,
+                                icon: Icons.account_balance_wallet_outlined,
+                              ),
+                            if (storeSide) ...[
+                              InfoRow(
+                                label: 'Khách hàng',
+                                value: (order.customerName ?? '').isEmpty ? 'Khách lẻ' : order.customerName,
+                                icon: Icons.person_outline_rounded,
+                              ),
+                              InfoRow(label: 'Điện thoại', value: order.customerPhone, icon: Icons.phone_outlined),
+                              InfoRow(label: 'Lập bởi', value: order.handledByName, icon: Icons.badge_outlined),
+                            ],
+                          ],
+                        ),
+                      ),
+                      if (order.receiverName != null || order.shippingAddress != null) ...[
+                        const Gap(AppSpacing.md),
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(CheckoutStrings.shippingTo, style: AppTextStyles.subtitle),
+                              const Gap(AppSpacing.xxs),
+                              InfoRow(
+                                label: CheckoutStrings.receiverName,
+                                value: order.receiverName,
+                                icon: Icons.person_outline_rounded,
+                              ),
+                              InfoRow(
+                                label: CheckoutStrings.receiverPhone,
+                                value: order.receiverPhone,
+                                icon: Icons.phone_outlined,
+                              ),
+                              InfoRow(label: 'Địa chỉ', value: order.shippingAddress, icon: Icons.place_outlined),
+                              if (order.note != null)
+                                InfoRow(label: 'Ghi chú', value: order.note, icon: Icons.edit_note_rounded),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const Gap(AppSpacing.md),
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Sản phẩm', style: AppTextStyles.subtitle),
+                            const Gap(AppSpacing.xs),
+                            for (final item in order.items)
+                              _ItemRow(
+                                item: item,
+                                // Khách đã nhận hàng: đánh giá từng sản phẩm ngay trong đơn.
+                                canReview: _role.isCustomer && order.isCompleted && item.productId != null,
+                              ),
+                            const Divider(height: 24),
+                            if (order.hasDiscount) ...[
+                              _MoneyRow(label: CheckoutStrings.subtotalOriginal, value: Fmt.money(order.totalAmount)),
+                              _MoneyRow(
+                                label: order.couponCode != null
+                                    ? 'Giảm giá (mã ${order.couponCode})'
+                                    : 'Giảm giá',
+                                value: '-${Fmt.money(order.discountAmount)}',
+                                color: AppColors.success,
+                              ),
+                              const Gap(AppSpacing.xxs),
+                            ],
+                            Row(
+                              children: [
+                                Text(CheckoutStrings.total, style: AppTextStyles.bodyMedium),
+                                const Spacer(),
+                                Text(Fmt.money(order.finalAmount), style: AppTextStyles.money),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (actions.isNotEmpty) ...[
+                        const Gap(AppSpacing.lg),
+                        for (final action in actions) ...[action, const Gap(AppSpacing.xs)],
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ItemRow extends StatelessWidget {
+  const _ItemRow({required this.item, this.canReview = false});
+
+  final OrderItemResponse item;
+  final bool canReview;
+
+  Future<void> _review(BuildContext context) async {
+    final repository = getIt<ReviewRepository>();
+    final productId = item.productId!;
+    // Đã đánh giá thì mở sẵn đánh giá cũ để sửa.
+    final eligibility = await runAction(() => repository.eligibility(productId));
+    if (!context.mounted) return;
+    final draft = await ReviewFormSheet.show(
+      context,
+      productName: item.productName,
+      existing: eligibility.value?.mine,
+    );
+    if (draft == null || !context.mounted) return;
+    await AppAction.run(
+      context,
+      () => runAction(() => repository.submit(productId, rating: draft.rating, comment: draft.comment)),
+      successMessage: 'Cảm ơn bạn đã đánh giá!',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = AppConfig.resolveImageUrl(item.pathImage);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: AppRadius.smAll,
+            child: Container(
+              width: 48,
+              height: 48,
+              color: AppColors.surfaceSunk,
+              child: image == null
+                  ? const Icon(Icons.image_not_supported_outlined, size: 20, color: AppColors.inkTertiary)
+                  : Image.network(
+                      image,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.broken_image_outlined, size: 20, color: AppColors.inkTertiary),
+                    ),
+            ),
+          ),
+          const Gap(AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.productName ?? '-',
+                  style: AppTextStyles.bodyMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (item.options != null) Text(item.options!, style: AppTextStyles.caption),
+                Row(
+                  children: [
+                    Text('${Fmt.money(item.unitPrice)} × ${item.quantity ?? 0}', style: AppTextStyles.caption),
+                    if (item.hasDiscount) ...[
+                      const Gap(AppSpacing.xxs),
+                      Text(
+                        Fmt.money(item.originalUnitPrice),
+                        style: AppTextStyles.caption.copyWith(decoration: TextDecoration.lineThrough),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(Fmt.money(item.lineTotal), style: AppTextStyles.bodyStrong),
+              if (canReview)
+                AppButton.text(label: 'Đánh giá', icon: Icons.star_outline_rounded, onPressed: () => _review(context)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MoneyRow extends StatelessWidget {
+  const _MoneyRow({required this.label, required this.value, this.color});
+
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: AppTextStyles.bodySmall)),
+          Text(value, style: color == null ? AppTextStyles.bodyMedium : AppTextStyles.bodyMedium.colored(color!)),
+        ],
+      ),
+    );
+  }
+}

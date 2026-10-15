@@ -1,39 +1,26 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:requests_inspector/requests_inspector.dart';
 
-import 'core/config/light_theme.dart';
-import 'core/config_setup.dart';
-import 'core/constants/constant.dart';
-
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
+import 'app.dart';
 import 'core/di/injector.dart';
-import 'core/navigation/app_routes.dart';
+import 'features/notification/services/push_service.dart';
 
 Future<void> main() async {
-  await configSetup();
-
-  // check if access token exists to decide initial route
-  final storage = getIt<FlutterSecureStorage>();
-  final token = await storage.read(key: Constants.accessToken);
-
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('vi');
+  await configureDependencies();
+  // Chưa cấu hình Firebase thì thông báo đẩy tự tắt, app vẫn chạy bình thường.
+  await getIt<PushService>().init();
   runApp(
-    ElsaStoreApp(initialAuthenticated: (token != null && token.isNotEmpty)),
+    // Trình xem request chỉ bật ở bản debug. Điện thoại: lắc máy hoặc nhấn giữ
+    // màn hình; web/desktop: nhấn giữ màn hình. Request được ghi nhờ
+    // `RequestsInspectorInterceptor` gắn trong `AppModule.dio`.
+    const RequestsInspector(
+      enabled: kDebugMode,
+      hideInspectorBanner: true,
+      child: ElsaStoreApp(),
+    ),
   );
-}
-
-class ElsaStoreApp extends StatelessWidget {
-  final bool initialAuthenticated;
-
-  const ElsaStoreApp({super.key, this.initialAuthenticated = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final router = AppRoutes();
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      title: 'Elsa Store',
-      theme: AppTheme.lightTheme,
-      routerConfig: router.config(),
-    );
-  }
 }

@@ -1,0 +1,78 @@
+import 'package:injectable/injectable.dart';
+
+import '../../../../core/enums/app_enums.dart';
+import '../../../../core/network/paged.dart';
+import '../../domain/entities/store.dart';
+import '../../domain/repositories/store_repository.dart';
+import '../datasources/store_api.dart';
+import '../models/store_model.dart';
+
+@LazySingleton(as: StoreRepository)
+class StoreRepositoryImpl implements StoreRepository {
+  StoreRepositoryImpl(this._api);
+
+  final StoreApi _api;
+
+  @override
+  Future<Store> register({
+    required String username,
+    required String password,
+    required StoreDetails details,
+  }) async =>
+      (await _api.register({
+        'username': username.trim(),
+        'password': password,
+        ...details.toJson(),
+      }))
+          .parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> myRegistration() async =>
+      (await _api.myRegistration()).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> resubmit(StoreDetails details) async =>
+      (await _api.resubmit(details.toJson())).parse(StoreModel.fromJson);
+
+  @override
+  Future<Paged<Store>> registrations({
+    ApprovalStatus? status,
+    required int page,
+    required int size,
+  }) async =>
+      (await _api.registrations(status?.value, page, size))
+          .parsePage(StoreModel.fromJson);
+
+  @override
+  Future<Store> registration(int id) async =>
+      (await _api.registration(id)).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> approve(int id) async =>
+      (await _api.approve(id)).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> reject(int id, String reason) async =>
+      (await _api.reject(id, {'reason': reason.trim()})).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> myStore() async =>
+      (await _api.myStore()).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> updateMyStore({
+    required String name,
+    String? description,
+    String? email,
+    String? phone,
+    String? address,
+  }) async =>
+      (await _api.updateMyStore({
+        'name': name.trim(),
+        'description': description?.trim(),
+        'email': email?.trim(),
+        'phone': phone?.trim(),
+        'address': address?.trim(),
+      }))
+          .parse(StoreModel.fromJson);
+}

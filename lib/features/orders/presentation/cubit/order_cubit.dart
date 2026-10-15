@@ -1,198 +1,48 @@
-import 'package:bloc/bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_skeleton/core/enum/role_enum.dart';
-import 'package:flutter_skeleton/core/storage/flutter_store_core.dart';
-import 'package:flutter_skeleton/features/orders/domain/usecases/get_orders_by_user_use_case%20copy.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../data/models/request/create_order_item_request.dart';
-import '../../data/models/response/order_response.dart';
-import '../../domain/usecases/create_order_use_case.dart';
+import '../../../../core/bloc/load_state.dart';
+import '../../data/models/order_response.dart';
 import '../../domain/usecases/get_orders_use_case.dart';
 
-enum OrderStatus { initial, loading, success, failure, creating }
-
-class OrderState {
-  final OrderStatus status;
-  final List<OrderResponse> orders;
-  final OrderResponse? lastOrder;
-  final String? errorMessage;
-
-  const OrderState({
-    this.status = OrderStatus.initial,
-    this.orders = const [],
-    this.lastOrder,
-    this.errorMessage,
-  });
-
-  OrderState copyWith({
-    OrderStatus? status,
-    List<OrderResponse>? orders,
-    OrderResponse? lastOrder,
-    String? errorMessage,
-  }) {
-    return OrderState(
-      status: status ?? this.status,
-      orders: orders ?? this.orders,
-      lastOrder: lastOrder ?? this.lastOrder,
-      errorMessage: errorMessage ?? this.errorMessage,
-    );
-  }
-}
-
+/// Danh sách đơn theo vai trò (BE tự lọc): khách thấy đơn của mình, cửa hàng thấy đơn của cửa hàng, ADMIN thấy tất cả.
 @injectable
-class OrderCubit extends Cubit<OrderState> {
+class OrderCubit extends LoadCubit<List<OrderResponse>> {
+  OrderCubit(this._getOrders);
+
   final GetOrdersUseCase _getOrders;
-  final GetOrdersByUserUseCase _getOrdersByUserUseCase;
-  final CreateOrderUseCase _createOrder;
 
-  OrderCubit(this._getOrders, this._getOrdersByUserUseCase, this._createOrder)
-    : super(const OrderState());
+  @override
+  Future<void> load() => guard(_fetch);
 
-  Future<void> load() async {
-    emit(state.copyWith(status: OrderStatus.loading));
-    final role = await FlutterStoreCore.readRole();
-    late final List<OrderResponse> orders;
-    if (role.isAdmin) {
-      orders = await _getOrders.call();
-    } else {
-      final userId = await FlutterStoreCore.readUserId();
-      orders = await _getOrdersByUserUseCase.call(userId ?? 0);
-    }
-
+  /// Tải lại ngầm (khi có thông báo mới): giữ nguyên danh sách đang hiện, bỏ qua lỗi.
+  Future<void> refresh() async {
     try {
-      final sortedOrders = List<OrderResponse>.from(orders)
-        ..sort(_compareOrderDateDesc);
-      emit(state.copyWith(status: OrderStatus.success, orders: sortedOrders));
-    } on AppException catch (e) {
-      emit(
-        state.copyWith(status: OrderStatus.failure, errorMessage: e.message),
-      );
+      final orders = await _fetch();
+      if (!isClosed) emit(state.toSuccess(orders));
+    } catch (_) {
+      // Lần tải có chủ đích sau đó sẽ báo lỗi nếu cần.
     }
   }
 
-  Future<OrderResponse?> createOrderForItem({
-    required int productVariantId,
-    required int quantity,
-  }) async {
-    emit(state.copyWith(status: OrderStatus.creating));
-    final userId = await FlutterStoreCore.readUserId();
-    if (userId == null) {
-      final error = AppException(
-        message: 'Thiếu thông tin người dùng',
-        code: 0,
-      );
-      emit(
-        state.copyWith(
-          status: OrderStatus.failure,
-          errorMessage: error.message,
-        ),
-      );
-      throw error;
-    }
-
-    try {
-      final order = await _createOrder.call(userId, [
-        CreateOrderItemRequest(
-          productVariantId: productVariantId,
-          quantity: quantity,
-        ),
-      ]);
-      final updatedOrders = order == null
-          ? state.orders
-          : [order, ...state.orders];
-      emit(
-        state.copyWith(
-          status: OrderStatus.success,
-          lastOrder: order,
-          orders: updatedOrders,
-        ),
-      );
-      return order;
-    } on AppException catch (e) {
-      emit(
-        state.copyWith(status: OrderStatus.failure, errorMessage: e.message),
-      );
-      rethrow;
-    }
+  /// Thay một đơn vừa cập nhật (đổi trạng thái…) mà không tải lại cả danh sách.
+  void replace(OrderResponse order) {
+    final current = state.data;
+    if (current == null) return;
+    emit(state.toSuccess([for (final item in current) item.id == order.id ? order : item]));
   }
 
-  Future<OrderResponse?> createOrderForItems(
-    List<CreateOrderItemRequest> items,
-  ) async {
-    if (items.isEmpty) {
-      final error = AppException(message: 'Giỏ hàng đang trống', code: 0);
-      emit(
-        state.copyWith(
-          status: OrderStatus.failure,
-          errorMessage: error.message,
-        ),
-      );
-      throw error;
-    }
-
-    emit(state.copyWith(status: OrderStatus.creating));
-    final userId = await FlutterStoreCore.readUserId();
-    if (userId == null) {
-      final error = AppException(
-        message: 'Thiếu thông tin người dùng',
-        code: 0,
-      );
-      emit(
-        state.copyWith(
-          status: OrderStatus.failure,
-          errorMessage: error.message,
-        ),
-      );
-      throw error;
-    }
-
-    try {
-      final order = await _createOrder.call(userId, items);
-      final updatedOrders = order == null
-          ? state.orders
-          : [order, ...state.orders];
-      emit(
-        state.copyWith(
-          status: OrderStatus.success,
-          lastOrder: order,
-          orders: updatedOrders,
-        ),
-      );
-      return order;
-    } on AppException catch (e) {
-      emit(
-        state.copyWith(status: OrderStatus.failure, errorMessage: e.message),
-      );
-      rethrow;
-    }
+  void remove(int id) {
+    final current = state.data;
+    if (current == null) return;
+    emit(state.toSuccess([for (final item in current) if (item.id != id) item]));
   }
 
-  int _compareOrderDateDesc(OrderResponse a, OrderResponse b) {
-    final aDate = _parseOrderDate(a.orderDate);
-    final bDate = _parseOrderDate(b.orderDate);
-    if (aDate == null && bDate == null) return 0;
-    if (aDate == null) return 1;
-    if (bDate == null) return -1;
-    return bDate.compareTo(aDate);
+  Future<List<OrderResponse>> _fetch() async {
+    final orders = List<OrderResponse>.from(await _getOrders());
+    orders.sort((a, b) => _dateOf(b).compareTo(_dateOf(a)));
+    return orders;
   }
 
-  DateTime? _parseOrderDate(String? value) {
-    if (value == null || value.trim().isEmpty) return null;
-    final parsed = DateTime.tryParse(value);
-    if (parsed != null) return parsed;
-
-    final normalized = value.replaceAll('-', '/');
-    final parts = normalized.split('/');
-    if (parts.length == 3) {
-      final day = int.tryParse(parts[0]);
-      final month = int.tryParse(parts[1]);
-      final year = int.tryParse(parts[2]);
-      if (day != null && month != null && year != null) {
-        return DateTime(year, month, day);
-      }
-    }
-    return null;
-  }
+  static DateTime _dateOf(OrderResponse order) =>
+      DateTime.tryParse(order.orderDate ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
 }

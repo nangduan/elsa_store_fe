@@ -1,0 +1,40 @@
+import '../../../../core/enums/app_enums.dart';
+import '../../../../core/network/paged.dart';
+import '../entities/store.dart';
+
+abstract interface class StoreRepository {
+  /// Đăng ký mở cửa hàng — công khai, chưa cần đăng nhập.
+  Future<Store> register({
+    required String username,
+    required String password,
+    required StoreDetails details,
+  });
+
+  /// Hồ sơ cửa hàng của chủ đang đăng nhập ở mọi trạng thái duyệt.
+  Future<Store> myRegistration();
+
+  Future<Store> resubmit(StoreDetails details);
+
+  Future<Paged<Store>> registrations({
+    ApprovalStatus? status,
+    required int page,
+    required int size,
+  });
+
+  Future<Store> registration(int id);
+
+  Future<Store> approve(int id);
+
+  Future<Store> reject(int id, String reason);
+
+  /// Cửa hàng của chủ / quản lý / nhân viên đang đăng nhập.
+  Future<Store> myStore();
+
+  Future<Store> updateMyStore({
+    required String name,
+    String? description,
+    String? email,
+    String? phone,
+    String? address,
+  });
+}

@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../data/models/request/product_request.dart';
-import '../../data/models/response/product_response.dart';
+import '../../../../core/network/app_exception.dart';
+import '../../data/models/product_request.dart';
+import '../../data/models/product_response.dart';
 import '../../domain/usecases/create_product_use_case.dart';
 import '../../domain/usecases/delete_product_use_case.dart';
 import '../../domain/usecases/get_products_use_case.dart';

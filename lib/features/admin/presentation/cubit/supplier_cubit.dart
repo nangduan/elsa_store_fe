@@ -2,9 +2,9 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/errors/app_exception.dart';
-import '../../data/models/request/supplier_request.dart';
-import '../../data/models/response/supplier_response.dart';
+import '../../../../core/network/app_exception.dart';
+import '../../data/models/supplier_request.dart';
+import '../../data/models/supplier_response.dart';
 import '../../domain/usecases/create_supplier_use_case.dart';
 import '../../domain/usecases/delete_supplier_use_case.dart';
 import '../../domain/usecases/get_suppliers_use_case.dart';

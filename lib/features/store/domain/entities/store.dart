@@ -1,0 +1,90 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/enums/app_enums.dart';
+
+/// Cửa hàng, đồng thời là hồ sơ đăng ký của chủ cửa hàng (chờ ADMIN duyệt).
+class Store extends Equatable {
+  const Store({
+    required this.id,
+    required this.name,
+    this.description,
+    this.imageUrl,
+    this.ownerName,
+    this.email,
+    this.phone,
+    this.address,
+    this.approvalStatus = ApprovalStatus.approved,
+    this.rejectionReason,
+    this.submittedAt,
+    this.reviewedAt,
+    this.ownerUsername,
+  });
+
+  final int id;
+  final String name;
+  final String? description;
+  final String? imageUrl;
+  final String? ownerName;
+  final String? email;
+  final String? phone;
+  final String? address;
+  final ApprovalStatus approvalStatus;
+
+  /// Lý do lần gửi gần nhất bị từ chối.
+  final String? rejectionReason;
+  final DateTime? submittedAt;
+  final DateTime? reviewedAt;
+  final String? ownerUsername;
+
+  bool get isApproved => approvalStatus == ApprovalStatus.approved;
+  bool get isPending => approvalStatus == ApprovalStatus.pending;
+  bool get isRejected => approvalStatus == ApprovalStatus.rejected;
+
+  @override
+  List<Object?> get props => [
+        id,
+        name,
+        description,
+        imageUrl,
+        ownerName,
+        email,
+        phone,
+        address,
+        approvalStatus,
+        rejectionReason,
+        submittedAt,
+        reviewedAt,
+        ownerUsername,
+      ];
+}
+
+/// Thông tin cửa hàng khi đăng ký hoặc gửi lại hồ sơ.
+class StoreDetails extends Equatable {
+  const StoreDetails({
+    required this.storeName,
+    required this.ownerName,
+    required this.email,
+    required this.phone,
+    required this.address,
+    this.description = '',
+  });
+
+  final String storeName;
+  final String ownerName;
+  final String email;
+  final String phone;
+  final String address;
+  final String description;
+
+  Map<String, dynamic> toJson() => {
+        'storeName': storeName.trim(),
+        'ownerName': ownerName.trim(),
+        'email': email.trim(),
+        'phone': phone.trim(),
+        'address': address.trim(),
+        'description': description.trim(),
+      };
+
+  @override
+  List<Object?> get props => [storeName, ownerName, email, phone, address, description];
+}

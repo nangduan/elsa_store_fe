@@ -1,5 +1,5 @@
-import '../../data/models/request/supplier_request.dart';
-import '../../data/models/response/supplier_response.dart';
+import '../../data/models/supplier_request.dart';
+import '../../data/models/supplier_response.dart';
 
 abstract class SupplierRepository {
   Future<List<SupplierResponse>> getSuppliers();

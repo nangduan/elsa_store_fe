@@ -1,5 +1,5 @@
-import '../../data/models/request/category_request.dart';
-import '../../data/models/response/category_response.dart';
+import '../../data/models/category_request.dart';
+import '../../data/models/category_response.dart';
 
 abstract class CategoryRepository {
   Future<List<CategoryResponse>> getCategories();

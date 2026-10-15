@@ -1,0 +1,19 @@
+import '../../../../core/network/json_reader.dart';
+import '../../../chat/data/models/chat_models.dart';
+import '../../domain/entities/ai.dart';
+
+abstract final class AiModels {
+  static AiSuggestion suggestion(Json json) => AiSuggestion(
+        content: json.str('content'),
+        products: json.listOf('products', ChatProductModel.fromJson),
+        needsStaff: json.flag('needsStaff'),
+        handoffReason: json.strOrNull('handoffReason'),
+      );
+
+  static AiStoreSettings settings(Json json) => AiStoreSettings(
+        storeId: json.integer('storeId'),
+        autoReply: json.flag('autoReply'),
+        aiEnabled: json.flag('aiEnabled'),
+        autoReplyDelaySeconds: json.integer('autoReplyDelaySeconds', 60),
+      );
+}

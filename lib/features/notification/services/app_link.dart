@@ -1,0 +1,64 @@
+import 'package:equatable/equatable.dart';
+
+/// Deep link `elsastore://…` — mở app từ email (qua trang `/app-links` của BE)
+/// hoặc khi chạm vào thông báo đẩy.
+sealed class AppLink extends Equatable {
+  const AppLink();
+
+  static const scheme = 'elsastore';
+
+  static AppLink? parse(String? raw) {
+    final text = raw?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final uri = Uri.tryParse(text);
+    if (uri == null || uri.scheme != scheme) return null;
+    // elsastore://orders → host "orders"; elsastore://notifications → host "notifications".
+    final segments = [uri.host, ...uri.pathSegments].where((s) => s.isNotEmpty).toList();
+    return switch (segments) {
+      ['orders'] => const OrdersLink(),
+      ['notifications'] => const NotificationsLink(),
+      ['store-status'] => const StoreStatusLink(),
+      ['chat', final id] when int.tryParse(id) != null => ChatLink(int.parse(id)),
+      ['store-registrations', final id] when int.tryParse(id) != null =>
+        StoreRegistrationLink(int.parse(id)),
+      _ => null,
+    };
+  }
+
+  @override
+  List<Object?> get props => const [];
+}
+
+/// Danh sách đơn hàng: đơn của khách, hoặc toàn bộ đơn với admin.
+final class OrdersLink extends AppLink {
+  const OrdersLink();
+}
+
+final class NotificationsLink extends AppLink {
+  const NotificationsLink();
+}
+
+/// Trạng thái xét duyệt cửa hàng của chủ cửa hàng đang đăng nhập.
+final class StoreStatusLink extends AppLink {
+  const StoreStatusLink();
+}
+
+/// Hồ sơ mở cửa hàng cần ADMIN xét duyệt.
+final class StoreRegistrationLink extends AppLink {
+  const StoreRegistrationLink(this.storeId);
+
+  final int storeId;
+
+  @override
+  List<Object?> get props => [storeId];
+}
+
+/// Một cuộc trò chuyện giữa khách và cửa hàng.
+final class ChatLink extends AppLink {
+  const ChatLink(this.conversationId);
+
+  final int conversationId;
+
+  @override
+  List<Object?> get props => [conversationId];
+}

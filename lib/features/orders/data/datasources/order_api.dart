@@ -1,0 +1,46 @@
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+import 'package:retrofit/retrofit.dart';
+
+import '../../../../core/network/api_response.dart';
+import '../models/create_order_request.dart';
+
+part 'order_api.g.dart';
+
+@RestApi()
+abstract class OrderApi {
+  factory OrderApi(Dio dio, {String? baseUrl}) = _OrderApi;
+
+  /// Khách: đơn của mình; nhân viên / quản lý / chủ: đơn của cửa hàng; ADMIN: mọi đơn.
+  @GET('/orders')
+  Future<ApiResponse> getAllOrder();
+
+  @GET('/orders/by-user/{userId}')
+  Future<ApiResponse> getAllOrderByUser(@Path('userId') int userId);
+
+  @GET('/orders/{id}')
+  Future<ApiResponse> getOrder(@Path('id') int id);
+
+  @POST('/orders')
+  Future<ApiResponse> createOrder(@Body() CreateOrderRequest body);
+
+  /// `status`: CHUA_XAC_NHAN, DA_XAC_NHAN, DA_HUY, HOAN_THANH.
+  @PUT('/orders/{id}/status')
+  Future<ApiResponse> updateStatus(@Path('id') int id, @Query('status') String status);
+
+  /// `paymentStatus`: CHUA_THANH_TOAN, CHO_THANH_TOAN, DA_THANH_TOAN, THAT_BAI.
+  @PUT('/orders/{id}/status')
+  Future<ApiResponse> updatePaymentStatus(
+    @Path('id') int id,
+    @Query('paymentStatus') String paymentStatus,
+  );
+
+  @DELETE('/orders/{id}')
+  Future<ApiResponse> deleteOrder(@Path('id') int id);
+}
+
+@module
+abstract class OrderApiModule {
+  @lazySingleton
+  OrderApi orderApi(Dio dio) => OrderApi(dio);
+}

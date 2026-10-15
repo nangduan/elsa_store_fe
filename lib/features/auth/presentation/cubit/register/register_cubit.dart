@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../../../core/errors/app_exception.dart';
-import '../../../data/models/request/register_request.dart';
+import '../../../../../core/network/app_exception.dart';
+import '../../../data/models/register_request.dart';
 import '../../../domain/usecases/register_use_case.dart';
 
 part 'register_state.dart';

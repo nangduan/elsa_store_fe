@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/color/app_colors.dart';
+import '../../../../core/component/component.dart';
+import '../../../../core/style/style.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../domain/review.dart';
+import 'stars.dart';
+
+/// Một đánh giá: người viết (đã che tên), số sao, phân loại đã mua, nội dung, câu trả lời của cửa hàng.
+class ReviewTile extends StatelessWidget {
+  const ReviewTile({super.key, required this.review, this.showProduct = false, this.trailing});
+
+  final Review review;
+
+  /// Màn của cửa hàng: hiện tên sản phẩm được đánh giá.
+  final bool showProduct;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = review;
+    final meta = [
+      if (r.createdAt != null) Fmt.date(r.createdAt),
+      if ((r.variantLabel ?? '').isNotEmpty) 'Phân loại: ${r.variantLabel}',
+      if (r.edited) 'đã sửa',
+    ].join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showProduct && r.productName != null) ...[
+          Row(
+            children: [
+              NetworkThumb(path: r.productImageUrl, size: 32),
+              const Gap(AppSpacing.xs),
+              Expanded(child: Text(r.productName!, style: AppTextStyles.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          const Gap(AppSpacing.xs),
+        ],
+        Row(
+          children: [
+            AppAvatar(name: r.authorName ?? '?', size: 30),
+            const Gap(AppSpacing.xs),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.mine ? 'Bạn' : (r.authorName ?? 'Khách hàng'), style: AppTextStyles.bodyMedium),
+                  StarRow(rating: r.rating.toDouble(), size: 14),
+                ],
+              ),
+            ),
+            if (trailing != null) trailing!,
+          ],
+        ),
+        if (meta.isNotEmpty) ...[
+          const Gap(2),
+          Text(meta, style: AppTextStyles.caption),
+        ],
+        if ((r.comment ?? '').isNotEmpty) ...[
+          const Gap(AppSpacing.xxs),
+          Text(r.comment!, style: AppTextStyles.body),
+        ],
+        if (r.replied) ...[
+          const Gap(AppSpacing.xs),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(color: AppColors.surfaceSunk, borderRadius: AppRadius.smAll),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Phản hồi của cửa hàng', style: AppTextStyles.caption.colored(AppColors.primary)),
+                const Gap(2),
+                Text(r.storeReply!, style: AppTextStyles.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
