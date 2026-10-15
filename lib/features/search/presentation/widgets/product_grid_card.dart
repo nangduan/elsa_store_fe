@@ -60,7 +60,7 @@ class ProductGridCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          RatingBadge(average: p.ratingAverage, count: p.ratingCount),
+          RatingBadge(average: p.ratingAverage, count: p.ratingCount, sold: p.soldCount),
           const Gap(2),
           PriceText(price: p.effectivePrice, originalPrice: p.basePrice, size: PriceSize.small),
         ],

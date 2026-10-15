@@ -220,7 +220,8 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 - **Trang sản phẩm**: số sao trung bình cạnh giá; phần **Đánh giá** (điểm trung bình, phân bố 1–5 sao, 3 đánh giá mới
   nhất kèm phản hồi của cửa hàng) và **Xem tất cả** mở `ProductReviewsScreen` (lọc theo số sao, cuộn tải thêm). Khách đã
   nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
-  thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
+  thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá) · Đã bán 1,2k;
+  trang sản phẩm ghi "Đã bán N" cạnh số đánh giá.
 - **Trang chủ**: banner tĩnh ("GIẢM GIÁ ĐẾN 50%", ảnh Unsplash) được thay bằng dữ liệu thật từ `GET /home/highlights`:
   dải **Đang giảm giá** (nhãn "Giảm đến X%" theo mức giảm lớn nhất) và **Bán chạy** (`HomeHighlightsSection`); dải trống
   thì ẩn; kéo xuống để tải lại cả trang.

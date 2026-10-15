@@ -380,6 +380,9 @@ void main() {
     // Trang chủ (công khai): đơn vừa hoàn thành có trong "Bán chạy".
     final highlights = await getIt<HomeHighlightsRepository>().highlights(size: 20);
     expect(highlights.bestSellers, isNotEmpty);
+    // "Đã bán" chỉ đếm đơn hoàn thành: đơn online (1 món) có, đơn tại quầy còn chờ xác nhận thì chưa.
+    final detail = await getIt<ProductRepository>().getProductDetail(productId);
+    expect(detail!.soldCount, 1);
   }, skip: !_enabled);
 
   test('Thông báo đánh giá: cửa hàng biết có đánh giá mới, khách biết cửa hàng đã trả lời', () async {

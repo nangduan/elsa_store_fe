@@ -86,6 +86,7 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
       inStock: detail.inStock ?? p.inStock,
       ratingAverage: p.ratingAverage,
       ratingCount: p.ratingCount,
+      soldCount: p.soldCount > 0 ? p.soldCount : detail.soldCount,
     );
   }
 
@@ -363,6 +364,7 @@ class _Info extends StatelessWidget {
     final original = variant != null ? variant!.price : (detail?.basePrice ?? product.basePrice);
     final promotion = variant?.promotionName ?? detail?.promotionName ?? product.promotionName;
     final promotionEndsAt = variant != null ? variant!.promotionEndsAt : detail?.promotionEndsAt;
+    final sold = detail?.soldCount ?? product.soldCount;
     final stock = variant?.stock;
     final maxQuantity = stock ?? 99;
     return Padding(
@@ -373,15 +375,23 @@ class _Info extends StatelessWidget {
           if (category != null) StatusBadge(label: category),
           const Gap(AppSpacing.xs),
           Text(name, style: AppTextStyles.headline),
-          if (product.ratingCount > 0) ...[
+          if (product.ratingCount > 0 || sold > 0) ...[
             const Gap(AppSpacing.xxs),
             Row(
               children: [
-                StarRow(rating: product.ratingAverage ?? 0, size: 16),
-                const Gap(AppSpacing.xxs),
-                Text(
-                  '${product.ratingAverage?.toStringAsFixed(1)} · ${product.ratingCount} đánh giá',
-                  style: AppTextStyles.bodySmall,
+                if (product.ratingCount > 0) ...[
+                  StarRow(rating: product.ratingAverage ?? 0, size: 16),
+                  const Gap(AppSpacing.xxs),
+                ],
+                Flexible(
+                  child: Text(
+                    [
+                      if (product.ratingCount > 0)
+                        '${product.ratingAverage?.toStringAsFixed(1)} · ${product.ratingCount} đánh giá',
+                      if (sold > 0) 'Đã bán ${Fmt.number(sold)}',
+                    ].join(' · '),
+                    style: AppTextStyles.bodySmall,
+                  ),
                 ),
               ],
             ),

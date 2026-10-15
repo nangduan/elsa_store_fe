@@ -28,6 +28,9 @@ class ProductResponse {
   final double? ratingAverage;
   final int ratingCount;
 
+  /// Số món đã bán (đơn hoàn thành).
+  final int soldCount;
+
   ProductResponse({
     this.id,
     this.imageUrl,
@@ -45,6 +48,7 @@ class ProductResponse {
     this.inStock,
     this.ratingAverage,
     this.ratingCount = 0,
+    this.soldCount = 0,
   });
 
   bool get hasDiscount => salePrice != null && basePrice != null && salePrice! < basePrice!;
@@ -72,6 +76,7 @@ class ProductResponse {
       inStock: json.boolOrNull('inStock'),
       ratingAverage: json.doubleOrNull('ratingAverage'),
       ratingCount: json.integer('ratingCount'),
+      soldCount: json.integer('soldCount'),
     );
   }
 }

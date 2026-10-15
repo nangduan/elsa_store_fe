@@ -33,6 +33,13 @@ abstract final class Fmt {
 
   static String number(num? value) => _integer.format(value ?? 0);
 
+  /// Số lượng gọn cho thẻ sản phẩm: 950 → "950", 1234 → "1,2k", 25000 → "25k".
+  static String compactCount(int value) {
+    if (value < 1000) return '$value';
+    final thousands = value / 1000;
+    return '${thousands >= 10 ? thousands.floor() : _oneDecimal.format((thousands * 10).floor() / 10)}k';
+  }
+
   /// 66.67 → "66,7%"
   static String percent(num? value) => '${_oneDecimal.format(value ?? 0)}%';
 

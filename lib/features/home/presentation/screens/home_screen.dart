@@ -217,7 +217,7 @@ class HomeScreen extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            RatingBadge(average: p.ratingAverage, count: p.ratingCount),
+                            RatingBadge(average: p.ratingAverage, count: p.ratingCount, sold: p.soldCount),
                             const SizedBox(height: 4),
                             PriceText(
                               price: p.effectivePrice,

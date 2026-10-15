@@ -28,6 +28,9 @@ class ProductDetailResponse {
   final int? storeId;
   final String? storeName;
 
+  /// Số món đã bán (đơn hoàn thành).
+  final int soldCount;
+
   ProductDetailResponse({
     this.id,
     this.imageUrl,
@@ -48,6 +51,7 @@ class ProductDetailResponse {
     this.storePauseNote,
     this.storeId,
     this.storeName,
+    this.soldCount = 0,
   });
 
   factory ProductDetailResponse.fromJson(Map<String, dynamic> json) {
@@ -71,6 +75,7 @@ class ProductDetailResponse {
       storePauseNote: json.strOrNull('storePauseNote'),
       storeId: json.intOrNull('storeId'),
       storeName: json.strOrNull('storeName'),
+      soldCount: json.integer('soldCount'),
     );
   }
 }
