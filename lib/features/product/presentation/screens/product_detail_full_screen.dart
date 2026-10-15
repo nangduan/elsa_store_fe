@@ -26,6 +26,7 @@ import '../cubit/product_detail_cubit.dart';
 import '../../../review/presentation/product_reviews_section.dart';
 import '../../../review/presentation/widgets/stars.dart';
 import '../../../wishlist/favorite_button.dart';
+import '../../../recent/recently_viewed.dart';
 
 /// Chi tiết sản phẩm: ảnh, giá (kèm giá gốc khi đang giảm), chọn biến thể (biến thể hết hàng không chọn được), số
 /// lượng không vượt tồn kho, thêm vào giỏ / mua ngay (sang màn Đặt hàng), nhắn tin với cửa hàng.
@@ -46,6 +47,12 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
   ProductVariantResponse? _variant;
   int _quantity = 1;
   bool _adding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    getIt<RecentlyViewedCubit>().record(widget.product);
+  }
 
   @override
   void dispose() {

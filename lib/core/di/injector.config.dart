@@ -268,6 +268,7 @@ import 'package:flutter_skeleton/features/promotion/domain/repositories/promotio
     as _i663;
 import 'package:flutter_skeleton/features/promotion/presentation/promotion_cubits.dart'
     as _i107;
+import 'package:flutter_skeleton/features/recent/recently_viewed.dart' as _i674;
 import 'package:flutter_skeleton/features/report/data/datasources/report_api.dart'
     as _i283;
 import 'package:flutter_skeleton/features/report/data/repositories/report_repository_impl.dart'
@@ -369,6 +370,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i629.NetworkStatus>(
       () => _i629.NetworkStatus(gh<_i895.Connectivity>()),
     );
+    gh.lazySingleton<_i674.RecentlyViewedStore>(
+      () => _i674.RecentlyViewedStore(gh<_i860.AppPreferences>()),
+    );
     gh.lazySingleton<_i896.SearchHistory>(
       () => _i954.SearchHistoryStore(gh<_i860.AppPreferences>()),
     );
@@ -455,6 +459,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i981.CheckoutRepository>(
       () => _i681.CheckoutRepositoryImpl(gh<_i458.CheckoutApi>()),
+    );
+    gh.lazySingleton<_i674.RecentlyViewedCubit>(
+      () => _i674.RecentlyViewedCubit(gh<_i674.RecentlyViewedStore>()),
     );
     gh.lazySingleton<_i413.SupplierRepository>(
       () => _i593.SupplierRepositoryImpl(

@@ -173,8 +173,12 @@ xoá từng mục hoặc tất cả) và danh mục gợi ý; đã tìm thì lư
 (mới nhất, giá, tên), bộ lọc danh mục / khoảng giá và tự tải trang sau khi cuộn. "Xem tất cả" ở trang chủ mở
 `SearchRoute(showAll: true)`. Tìm "giày" hay "giay" như nhau nhờ collation không phân biệt dấu của MySQL.
 
-Các màn mẫu không nối với BE (flash sale, live, story, xem gần đây, tìm bằng ảnh, nút đăng nhập Google / Facebook /
-Apple…) đã được gỡ khỏi app; đánh giá và yêu thích nay là tính năng thật (mục dưới).
+**Đã xem gần đây** (`features/recent`): mỗi lần mở trang sản phẩm, sản phẩm được ghi vào danh sách trên máy (tối đa 20,
+mới nhất trước, không trùng, không cần đăng nhập); trang chủ hiện dải "Đã xem gần đây" với nút xoá lịch sử. Giá và tồn
+kho mới nhất do trang chi tiết tải lại từ BE.
+
+Các màn mẫu không nối với BE (flash sale, live, story, tìm bằng ảnh, nút đăng nhập Google / Facebook / Apple…) đã được gỡ
+khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năng thật.
 
 ## Đánh giá và yêu thích
 

@@ -13,6 +13,7 @@ import '../../../notification/presentation/notification_bell.dart';
 import '../cubit/home_cubit.dart';
 import '../../../wishlist/favorite_button.dart';
 import '../../../review/presentation/widgets/stars.dart';
+import '../../../recent/recently_viewed_strip.dart';
 
 @RoutePage()
 class HomeScreen extends StatelessWidget {
@@ -113,6 +114,7 @@ class HomeScreen extends StatelessWidget {
                   ),
 
                   const AiAssistantEntry(margin: EdgeInsets.only(top: 12)),
+                  const RecentlyViewedStrip(padding: EdgeInsets.only(top: 24)),
                   const SizedBox(height: 30),
                   _buildSectionTitle('Danh mục', showSeeAll: false),
                   const SizedBox(height: 16),
