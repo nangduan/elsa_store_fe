@@ -13,6 +13,9 @@ class ProductDetailResponse {
   final double? salePrice;
   final int? discountPercent;
   final String? promotionName;
+
+  /// Lúc khuyến mãi kết thúc; null = không giới hạn.
+  final DateTime? promotionEndsAt;
   final bool? inStock;
 
   /// Chính sách giao hàng của cửa hàng (0 = miễn phí); `null` khi BE cũ chưa gửi.
@@ -37,6 +40,7 @@ class ProductDetailResponse {
     this.salePrice,
     this.discountPercent,
     this.promotionName,
+    this.promotionEndsAt,
     this.inStock,
     this.shippingFee,
     this.freeShippingThreshold,
@@ -59,6 +63,7 @@ class ProductDetailResponse {
       salePrice: json.doubleOrNull('salePrice'),
       discountPercent: json.intOrNull('discountPercent'),
       promotionName: json.strOrNull('promotionName'),
+      promotionEndsAt: json.dateTime('promotionEndsAt'),
       inStock: json.boolOrNull('inStock'),
       shippingFee: json.doubleOrNull('shippingFee'),
       freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),

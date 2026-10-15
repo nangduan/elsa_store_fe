@@ -23,6 +23,7 @@ import '../../../notification/services/notification_events.dart';
 import '../../data/models/product_detail_response.dart';
 import '../../data/models/product_variant_response.dart';
 import '../cubit/product_detail_cubit.dart';
+import '../widgets/promotion_countdown.dart';
 import '../widgets/related_products.dart';
 import '../../../review/presentation/product_reviews_section.dart';
 import '../../../review/presentation/widgets/stars.dart';
@@ -360,6 +361,7 @@ class _Info extends StatelessWidget {
     final price = variant != null ? variant!.effectivePrice : (detail?.salePrice ?? detail?.basePrice ?? product.effectivePrice);
     final original = variant != null ? variant!.price : (detail?.basePrice ?? product.basePrice);
     final promotion = variant?.promotionName ?? detail?.promotionName ?? product.promotionName;
+    final promotionEndsAt = variant != null ? variant!.promotionEndsAt : detail?.promotionEndsAt;
     final stock = variant?.stock;
     final maxQuantity = stock ?? 99;
     return Padding(
@@ -394,6 +396,10 @@ class _Info extends StatelessWidget {
                 Expanded(child: Text(promotion, style: AppTextStyles.bodySmall.colored(AppColors.primary))),
               ],
             ),
+            if (promotionEndsAt != null) ...[
+              const Gap(AppSpacing.xxs),
+              PromotionCountdown(endsAt: promotionEndsAt),
+            ],
           ],
           if (product.storeName != null) ...[
             const Gap(AppSpacing.sm),

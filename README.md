@@ -217,6 +217,9 @@ khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năn
   nhất kèm phản hồi của cửa hàng) và **Xem tất cả** mở `ProductReviewsScreen` (lọc theo số sao, cuộn tải thêm). Khách đã
   nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
   thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
+- **Đếm ngược khuyến mãi**: dưới giá ở trang sản phẩm, khuyến mãi có hạn (`promotionEndsAt` từ BE, theo phân loại đang
+  chọn) hiện "Kết thúc sau 05:12:30" đếm từng giây khi còn ≤ 3 ngày, xa hơn thì "Áp dụng đến hết 30/10/2026"
+  (`PromotionCountdown`).
 - **Sản phẩm tương tự**: cuối trang sản phẩm có dải cuộn ngang (`RelatedProducts`, lấy từ `GET /products/{id}/related`);
   ẩn khi không có hoặc lỗi. Thẻ nhỏ `ProductMiniCard` dùng chung với dải "Đã xem gần đây". Chạm ảnh sản phẩm để xem
   toàn màn hình.

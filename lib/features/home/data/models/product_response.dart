@@ -18,6 +18,9 @@ class ProductResponse {
   final int? discountPercent;
   final String? promotionName;
 
+  /// Lúc khuyến mãi kết thúc; null = không giới hạn.
+  final DateTime? promotionEndsAt;
+
   /// `false` = mọi biến thể đều hết hàng; `null` = cửa hàng chưa theo dõi kho.
   final bool? inStock;
 
@@ -38,6 +41,7 @@ class ProductResponse {
     this.salePrice,
     this.discountPercent,
     this.promotionName,
+    this.promotionEndsAt,
     this.inStock,
     this.ratingAverage,
     this.ratingCount = 0,
@@ -64,6 +68,7 @@ class ProductResponse {
       salePrice: json.doubleOrNull('salePrice'),
       discountPercent: json.intOrNull('discountPercent'),
       promotionName: json.strOrNull('promotionName'),
+      promotionEndsAt: json.dateTime('promotionEndsAt'),
       inStock: json.boolOrNull('inStock'),
       ratingAverage: json.doubleOrNull('ratingAverage'),
       ratingCount: json.integer('ratingCount'),

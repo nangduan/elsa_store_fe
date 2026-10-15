@@ -100,11 +100,15 @@ void main() {
       'basePrice': 500000,
       'shippingFee': 30000,
       'freeShippingThreshold': 500000,
+      'salePrice': 450000,
+      'promotionName': 'Giảm 10%',
+      'promotionEndsAt': DateTime.now().add(const Duration(hours: 5)).toIso8601String(),
       'productVariants': [
         {'id': 11, 'color': 'Đen', 'size': '42', 'price': 500000, 'status': 1},
       ],
     });
     expect(find.textContaining('Phí giao 30.000'), findsOneWidget);
+    expect(find.textContaining('Kết thúc sau 0'), findsOneWidget, reason: 'khuyến mãi còn vài giờ thì đếm ngược');
     expect(find.textContaining('miễn phí cho đơn từ 500.000'), findsOneWidget);
     expect(find.text('Xem cửa hàng'), findsOneWidget);
     expect(find.text('Mua ngay'), findsOneWidget);

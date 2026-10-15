@@ -15,6 +15,9 @@ class ProductVariantResponse {
   final double? salePrice;
   final String? promotionName;
 
+  /// Lúc khuyến mãi kết thúc; null = không giới hạn.
+  final DateTime? promotionEndsAt;
+
   /// Tồn kho hiện tại; `null` = cửa hàng không theo dõi kho biến thể này (vẫn mua được).
   final int? stock;
 
@@ -30,6 +33,7 @@ class ProductVariantResponse {
     this.status,
     this.salePrice,
     this.promotionName,
+    this.promotionEndsAt,
     this.stock,
   });
 
@@ -52,6 +56,7 @@ class ProductVariantResponse {
       status: json.intOrNull('status'),
       salePrice: json.doubleOrNull('salePrice'),
       promotionName: json.strOrNull('promotionName'),
+      promotionEndsAt: json.dateTime('promotionEndsAt'),
       stock: json.intOrNull('stock'),
     );
   }
