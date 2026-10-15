@@ -114,6 +114,8 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
 - **Giỏ hàng → `CheckoutScreen` (`/checkout`):** gọi `POST /orders/quote` để hiện giá gốc / giá sau khuyến mãi từng dòng,
   giảm cả đơn, mã giảm giá đang áp và cảnh báo vượt tồn kho; đổi địa chỉ hay mã thì báo giá lại. Mã sai giữ nguyên báo giá
   cũ và hiện lý do. Không đặt được khi chưa có địa chỉ hoặc còn dòng vượt tồn kho.
+  Nút **Chọn mã** liệt kê mã của cửa hàng: mã dùng được lên đầu, mã chưa dùng được làm mờ kèm lý do ("Không áp dụng cho
+  sản phẩm trong đơn", "Mua thêm … để dùng mã") theo đúng quy tắc của BE.
 - **Sổ địa chỉ** (`AddressBookScreen`, `AddressFormScreen`): địa chỉ mặc định được chọn sẵn khi thanh toán.
 - **Phí giao hàng:** màn thanh toán có dòng "Phí giao hàng" (hoặc "Miễn phí") và gợi ý "Mua thêm … để được miễn phí giao
   hàng" theo báo giá của BE; tổng thanh toán (và số tiền VNPay) đã gồm phí giao. Trang sản phẩm ghi chính sách giao của

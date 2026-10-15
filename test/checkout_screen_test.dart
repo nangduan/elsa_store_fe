@@ -21,12 +21,20 @@ class _Checkout implements CheckoutRepository {
       const [ShippingAddress(id: 1, fullName: 'Nguyễn Văn A', phone: '0901234567', detail: '12 Lê Lợi', isDefault: true)];
 
   @override
+  Future<List<Coupon>> coupons(int storeId) async => const [
+        Coupon(code: 'CHIDEP', name: 'Chỉ cho dép', isPercent: true, value: 10, productIds: [99]),
+        Coupon(code: 'DON500', name: 'Đơn lớn', isPercent: false, value: 50000, minOrderValue: 500000),
+        Coupon(code: 'GIAY20', name: 'Giày giảm 20K', isPercent: false, value: 20000, productIds: [1]),
+      ];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 Future<void> _pump(WidgetTester tester, Map<String, dynamic> quote) async {
   final repo = _Checkout(quote);
   getIt.registerFactory<CheckoutCubit>(() => CheckoutCubit(QuoteCheckout(repo), GetAddresses(repo), PlaceOrder(repo)));
+  getIt.registerFactory<GetCoupons>(() => GetCoupons(repo));
   addTearDown(() async => getIt.reset());
   await tester.binding.setSurfaceSize(const Size(400, 1800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -72,6 +80,21 @@ void main() {
     expect(find.textContaining('Mua thêm 200.000'), findsOneWidget);
     expect(find.textContaining('330.000'), findsWidgets);
     expect(find.text('12 Lê Lợi'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chọn mã: mã dùng được lên đầu; mã chưa dùng được làm mờ kèm lý do', (tester) async {
+    await _pump(tester, _quote(shipping: 0));
+    await tester.tap(find.text('Chọn mã'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không áp dụng cho sản phẩm trong đơn'), findsOneWidget);
+    expect(find.textContaining('Mua thêm 200.000'), findsOneWidget);
+    final top = tester.getTopLeft(find.text('GIAY20')).dy;
+    expect(top, lessThan(tester.getTopLeft(find.text('CHIDEP')).dy));
+    expect(top, lessThan(tester.getTopLeft(find.text('DON500')).dy));
+    await tester.tap(find.text('CHIDEP'));
+    await tester.pumpAndSettle();
+    expect(find.text('CHIDEP'), findsOneWidget, reason: 'mã bị khoá không chọn được, sheet vẫn mở');
     expect(tester.takeException(), isNull);
   });
 

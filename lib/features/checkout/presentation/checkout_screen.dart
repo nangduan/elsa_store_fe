@@ -92,6 +92,10 @@ class _CheckoutViewState extends State<_CheckoutView> {
     );
     final coupons = result.value;
     if (coupons == null || !mounted) return;
+    final quote = _cubit.state.quote.data;
+    // Mã dùng được lên trước; mã chưa dùng được vẫn hiện kèm lý do để khách biết cần mua thêm gì.
+    final reasons = {for (final c in coupons) c.code: quote == null ? null : c.blockReason(quote)};
+    final sorted = [...coupons]..sort((a, b) => (reasons[a.code] == null ? 0 : 1) - (reasons[b.code] == null ? 0 : 1));
     final picked = await AppDialogs.sheet<String>(
       context,
       title: CheckoutStrings.chooseCoupon,
@@ -103,8 +107,12 @@ class _CheckoutViewState extends State<_CheckoutView> {
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final coupon in coupons)
-                  _CouponTile(coupon: coupon, onTap: () => Navigator.of(sheetContext).pop(coupon.code)),
+                for (final coupon in sorted)
+                  _CouponTile(
+                    coupon: coupon,
+                    blockedReason: reasons[coupon.code],
+                    onTap: () => Navigator.of(sheetContext).pop(coupon.code),
+                  ),
               ],
             ),
     );
@@ -397,39 +405,47 @@ class _QuoteLineRow extends StatelessWidget {
 }
 
 class _CouponTile extends StatelessWidget {
-  const _CouponTile({required this.coupon, required this.onTap});
+  const _CouponTile({required this.coupon, required this.onTap, this.blockedReason});
 
   final Coupon coupon;
   final VoidCallback onTap;
+
+  /// Chưa dùng được cho đơn này: làm mờ, không chọn được, ghi lý do.
+  final String? blockedReason;
 
   @override
   Widget build(BuildContext context) {
     final value = coupon.valueLabel;
     final conditions = coupon.conditionsLabel;
+    final blocked = blockedReason != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: AppCard(
-        onTap: onTap,
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: AppRadius.smAll),
-              child: Text(value, style: AppTextStyles.bodyStrong.colored(AppColors.primary)),
-            ),
-            const Gap(AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(coupon.code, style: AppTextStyles.bodyStrong),
-                  Text(coupon.name, style: AppTextStyles.bodySmall),
-                  if (conditions.isNotEmpty) Text(conditions, style: AppTextStyles.caption),
-                ],
+      child: Opacity(
+        opacity: blocked ? 0.55 : 1,
+        child: AppCard(
+          onTap: blocked ? null : onTap,
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: AppRadius.smAll),
+                child: Text(value, style: AppTextStyles.bodyStrong.colored(AppColors.primary)),
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
-          ],
+              const Gap(AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(coupon.code, style: AppTextStyles.bodyStrong),
+                    Text(coupon.name, style: AppTextStyles.bodySmall),
+                    if (conditions.isNotEmpty) Text(conditions, style: AppTextStyles.caption),
+                    if (blocked) Text(blockedReason!, style: AppTextStyles.caption.colored(AppColors.danger)),
+                  ],
+                ),
+              ),
+              if (!blocked) const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
+            ],
+          ),
         ),
       ),
     );
