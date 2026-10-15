@@ -295,12 +295,10 @@ class _DetailViewState extends State<_DetailView> {
                   child: ListView(
                     padding: AppSpacing.page,
                     children: [
-                      Row(
-                        children: [
-                          OrderStatusBadge(order),
-                          const Gap(AppSpacing.xs),
-                          PaymentBadge(order),
-                        ],
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [OrderStatusBadge(order), PaymentBadge(order)],
                       ),
                       if (order.isCancelled && order.cancelReason != null) ...[
                         const Gap(AppSpacing.sm),
@@ -419,8 +417,7 @@ class _DetailViewState extends State<_DetailView> {
                             if (order.hasDiscount || order.shippingFee != null) const Gap(AppSpacing.xxs),
                             Row(
                               children: [
-                                Text(CheckoutStrings.total, style: AppTextStyles.bodyMedium),
-                                const Spacer(),
+                                Expanded(child: Text(CheckoutStrings.total, style: AppTextStyles.bodyMedium)),
                                 Text(Fmt.money(order.finalAmount), style: AppTextStyles.money),
                               ],
                             ),
@@ -503,16 +500,15 @@ class _ItemRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (item.options != null) Text(item.options!, style: AppTextStyles.caption),
-                Row(
+                Wrap(
+                  spacing: AppSpacing.xxs,
                   children: [
                     Text('${Fmt.money(item.unitPrice)} × ${item.quantity ?? 0}', style: AppTextStyles.caption),
-                    if (item.hasDiscount) ...[
-                      const Gap(AppSpacing.xxs),
+                    if (item.hasDiscount)
                       Text(
                         Fmt.money(item.originalUnitPrice),
                         style: AppTextStyles.caption.copyWith(decoration: TextDecoration.lineThrough),
                       ),
-                    ],
                   ],
                 ),
               ],
