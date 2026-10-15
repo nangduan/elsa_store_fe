@@ -95,6 +95,9 @@ enum NotificationType {
 
   /// Đơn đã giao cho đơn vị vận chuyển.
   orderShipping('ORDER_SHIPPING'),
+
+  /// Cho chủ / quản lý: sản phẩm vừa bán xuống dưới mức cảnh báo tồn kho hoặc hết hàng.
+  lowStock('LOW_STOCK'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

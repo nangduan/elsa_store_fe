@@ -6,6 +6,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../auth/domain/entities/session.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import '../../chat/presentation/chat_hub.dart';
+import '../../inventory/domain/entities/inventory.dart';
 import '../../auth/presentation/session/session_navigator.dart';
 import '../services/app_link.dart';
 
@@ -30,6 +31,11 @@ class AppLinkNavigator {
       case OrdersLink():
         if (!_router.isRouteActive(OrdersRoute.name)) {
           await _router.push(OrdersRoute());
+        }
+      case InventoryLink():
+        // Chỉ chủ / quản lý xem được kho.
+        if (session.role.isStoreManager && !_router.isRouteActive(InventoryRoute.name)) {
+          await _router.push(InventoryRoute(initialFilter: StockFilter.low));
         }
       case NotificationsLink():
         if (!_router.isRouteActive(NotificationsRoute.name)) {

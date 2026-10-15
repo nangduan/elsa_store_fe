@@ -233,7 +233,9 @@ Apple…) đã được gỡ khỏi app; đánh giá và yêu thích nay là tí
 |---|---|---|
 | Khách đặt đơn | Khách | Trong app + push + email xác nhận |
 | Khách đặt đơn | Chủ, quản lý, nhân viên của cửa hàng | Trong app + push ("Có đơn hàng mới") |
-| Đơn được xác nhận / huỷ / hoàn thành | Khách | Trong app + push + email |
+| Đơn được xác nhận / đang giao / huỷ (kèm lý do) / hoàn thành | Khách | Trong app + push + email |
+| Khách tự huỷ đơn / bấm đã nhận hàng | Chủ, quản lý, nhân viên của cửa hàng | Trong app + push |
+| Sản phẩm vừa sắp hết / hết hàng sau một đơn | Chủ, quản lý | Trong app + push, chạm mở **Kho hàng** lọc "Sắp hết" (`elsastore://inventory`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

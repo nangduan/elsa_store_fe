@@ -18,6 +18,7 @@ sealed class AppLink extends Equatable {
       ['orders'] => const OrdersLink(),
       ['notifications'] => const NotificationsLink(),
       ['store-status'] => const StoreStatusLink(),
+      ['inventory'] => const InventoryLink(),
       ['chat', final id] when int.tryParse(id) != null => ChatLink(int.parse(id)),
       ['store-registrations', final id] when int.tryParse(id) != null =>
         StoreRegistrationLink(int.parse(id)),
@@ -36,6 +37,11 @@ final class OrdersLink extends AppLink {
 
 final class NotificationsLink extends AppLink {
   const NotificationsLink();
+}
+
+/// Kho hàng của cửa hàng, lọc sẵn sản phẩm sắp hết (cảnh báo tồn kho).
+final class InventoryLink extends AppLink {
+  const InventoryLink();
 }
 
 /// Trạng thái xét duyệt cửa hàng của chủ cửa hàng đang đăng nhập.
