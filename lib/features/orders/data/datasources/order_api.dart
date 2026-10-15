@@ -11,9 +11,19 @@ part 'order_api.g.dart';
 abstract class OrderApi {
   factory OrderApi(Dio dio, {String? baseUrl}) = _OrderApi;
 
-  /// Khách: đơn của mình; nhân viên / quản lý / chủ: đơn của cửa hàng; ADMIN: mọi đơn.
-  @GET('/orders')
-  Future<ApiResponse> getAllOrder();
+  /// Khách: đơn của mình; nhân viên / quản lý / chủ: đơn của cửa hàng; ADMIN: mọi đơn. Có phân trang, lọc theo
+  /// [status] (tên trạng thái) và [keyword] (mã đơn, tên / SĐT người nhận hoặc khách).
+  @GET('/orders/page')
+  Future<ApiResponse> page({
+    @Query('status') String? status,
+    @Query('keyword') String? keyword,
+    @Query('page') required int page,
+    @Query('size') required int size,
+  });
+
+  /// Số đơn theo từng trạng thái, kèm `ALL`.
+  @GET('/orders/counts')
+  Future<ApiResponse> counts();
 
   @GET('/orders/by-user/{userId}')
   Future<ApiResponse> getAllOrderByUser(@Path('userId') int userId);

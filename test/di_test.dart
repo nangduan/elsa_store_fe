@@ -45,7 +45,7 @@ void main() {
     // Các feature cũ vẫn còn được đăng ký sau khi đổi cấu trúc thư mục
     getIt<CartCubit>();
     getIt<HomeCubit>();
-    getIt<OrderCubit>();
+    getIt<OrdersCubit>();
     getIt<AdminProductApi>();
   });
 }

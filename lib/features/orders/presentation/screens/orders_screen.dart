@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_state.dart';
+import '../../../../core/bloc/paged_cubit.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/enums/app_enums.dart';
@@ -18,7 +19,8 @@ import '../cubit/order_cubit.dart';
 import '../widgets/order_widgets.dart';
 
 /// Đơn hàng. Khách thấy đơn của mình; người của cửa hàng thấy đơn của cửa hàng (và lập đơn tại quầy);
-/// ADMIN chỉ xem. [embedded]: nằm trong một tab nên không có nút quay lại.
+/// ADMIN chỉ xem. [embedded]: nằm trong một tab nên không có nút quay lại. Danh sách tải theo trang từ BE, lọc theo
+/// trạng thái và tìm theo mã đơn / tên / số điện thoại ngay trên BE.
 @RoutePage()
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key, this.embedded = false, this.initialFilter = 0});
@@ -31,13 +33,19 @@ class OrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = getIt<SessionCubit>().session?.role ?? Role.user;
-    return BlocProvider(
-      create: (_) => getIt<OrderCubit>()..load(),
+    final filter = initialFilter.clamp(0, _OrdersViewState.filters.length - 1);
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => getIt<OrdersCubit>()..filter(status: () => _OrdersViewState.filters[filter].$2),
+        ),
+        BlocProvider(create: (_) => getIt<OrderCountsCubit>()..load()),
+      ],
       child: _OrdersView(
         embedded: embedded,
         storeSide: role.isStoreRole || role.isAdmin,
         canCreate: role.isStoreRole,
-        initialFilter: initialFilter,
+        initialFilter: filter,
       ),
     );
   }
@@ -61,23 +69,19 @@ class _OrdersView extends StatefulWidget {
 }
 
 class _OrdersViewState extends State<_OrdersView> {
-  static const _filters = <(String, bool Function(OrderResponse))>[
-    ('Tất cả', _all),
-    ('Chờ xác nhận', _isNew),
-    ('Đã xác nhận', _isConfirmed),
-    ('Đang giao', _isShipping),
-    ('Hoàn thành', _isCompleted),
-    ('Đã huỷ', _isCancelled),
+  /// Nhãn và tên trạng thái của BE (`null` = tất cả).
+  static const filters = <(String, String?)>[
+    ('Tất cả', null),
+    ('Chờ xác nhận', 'CHUA_XAC_NHAN'),
+    ('Đã xác nhận', 'DA_XAC_NHAN'),
+    ('Đang giao', 'DANG_GIAO'),
+    ('Hoàn thành', 'HOAN_THANH'),
+    ('Đã huỷ', 'DA_HUY'),
   ];
 
-  static bool _all(OrderResponse o) => true;
-  static bool _isNew(OrderResponse o) => o.isNew;
-  static bool _isConfirmed(OrderResponse o) => o.isConfirmed;
-  static bool _isShipping(OrderResponse o) => o.isShipping;
-  static bool _isCompleted(OrderResponse o) => o.isCompleted;
-  static bool _isCancelled(OrderResponse o) => o.isCancelled;
-
-  late int _selected = widget.initialFilter.clamp(0, _filters.length - 1);
+  late int _selected = widget.initialFilter;
+  final _search = TextEditingController();
+  Timer? _debounce;
   StreamSubscription<void>? _events;
 
   @override
@@ -85,31 +89,63 @@ class _OrdersViewState extends State<_OrdersView> {
     super.initState();
     // Có thông báo mới (đơn mới, đơn được xác nhận…) thì tải lại danh sách ngầm.
     _events = getIt<NotificationEvents>().onChanged.listen((_) {
-      if (mounted) context.read<OrderCubit>().refresh();
+      if (mounted) _refresh();
     });
   }
 
   @override
   void dispose() {
     _events?.cancel();
+    _debounce?.cancel();
+    _search.dispose();
     super.dispose();
+  }
+
+  void _refresh() {
+    context.read<OrdersCubit>().refresh();
+    context.read<OrderCountsCubit>().load();
+  }
+
+  void _select(int index) {
+    if (index == _selected) return;
+    setState(() => _selected = index);
+    context.read<OrdersCubit>().filter(status: () => filters[index].$2);
+  }
+
+  void _onSearch(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) context.read<OrdersCubit>().filter(keyword: text);
+    });
+    setState(() {});
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    _debounce?.cancel();
+    context.read<OrdersCubit>().filter(keyword: '');
+    setState(() {});
   }
 
   Future<void> _open(OrderResponse order) async {
     final id = order.id;
     if (id == null) return;
     await context.router.root.push<bool>(OrderDetailRoute(orderId: id));
-    if (mounted) context.read<OrderCubit>().refresh();
+    if (mounted) _refresh();
   }
 
   Future<void> _create() async {
     final created = await context.router.root.push<bool>(const CreateOrderRoute());
-    if (created == true && mounted) context.read<OrderCubit>().load();
+    if (created == true && mounted) {
+      context.read<OrdersCubit>().load();
+      context.read<OrderCountsCubit>().load();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<OrderCubit>();
+    final cubit = context.read<OrdersCubit>();
+    final searching = _search.text.trim().isNotEmpty;
     return AppPage(
       title: widget.storeSide ? 'Đơn hàng cửa hàng' : 'Đơn hàng',
       automaticallyImplyLeading: !widget.embedded,
@@ -124,23 +160,44 @@ class _OrdersViewState extends State<_OrdersView> {
           : null,
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
+            child: TextField(
+              controller: _search,
+              onChanged: _onSearch,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                isDense: true,
+                prefixIcon: const Icon(Icons.search_rounded),
+                hintText: widget.storeSide ? 'Mã đơn, tên hoặc số điện thoại khách' : 'Tìm theo mã đơn',
+                suffixIcon: searching
+                    ? IconButton(
+                        tooltip: 'Xoá',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: _clearSearch,
+                      )
+                    : null,
+              ),
+            ),
+          ),
           SizedBox(
             height: 52,
-            child: BlocBuilder<OrderCubit, LoadState<List<OrderResponse>>>(
+            child: BlocBuilder<OrderCountsCubit, LoadState<Map<String, int>>>(
               builder: (context, state) {
-                final orders = state.data;
+                final counts = state.data;
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8),
-                  itemCount: _filters.length,
+                  itemCount: filters.length,
                   separatorBuilder: (_, __) => const Gap(AppSpacing.xs),
                   itemBuilder: (context, index) {
+                    final (label, status) = filters[index];
                     // Đếm theo trạng thái (trừ "Tất cả") để thấy ngay còn bao nhiêu đơn cần xử lý.
-                    final count = index == 0 || orders == null ? null : orders.where(_filters[index].$2).length;
+                    final count = status == null ? null : counts?[status];
                     return ChoiceChip(
-                      label: Text(count == null || count == 0 ? _filters[index].$1 : '${_filters[index].$1} ($count)'),
+                      label: Text(count == null || count == 0 ? label : '$label ($count)'),
                       selected: _selected == index,
-                      onSelected: (_) => setState(() => _selected = index),
+                      onSelected: (_) => _select(index),
                     );
                   },
                 );
@@ -148,33 +205,23 @@ class _OrdersViewState extends State<_OrdersView> {
             ),
           ),
           Expanded(
-            child: BlocBuilder<OrderCubit, LoadState<List<OrderResponse>>>(
-              builder: (context, state) => LoadStateView<List<OrderResponse>>(
+            child: BlocBuilder<OrdersCubit, PagedState<OrderResponse>>(
+              builder: (context, state) => PagedListView<OrderResponse>(
                 state: state,
-                onRetry: cubit.load,
-                builder: (context, orders) {
-                  final visible = orders.where(_filters[_selected].$2).toList();
-                  return RefreshIndicator(
-                    onRefresh: cubit.load,
-                    child: visible.isEmpty
-                        ? ListView(
-                            children: const [
-                              Gap(AppSpacing.xxl),
-                              AppEmptyView(title: 'Chưa có đơn hàng nào'),
-                            ],
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, AppSpacing.bottomBarClearance),
-                            itemCount: visible.length,
-                            separatorBuilder: (_, __) => const Gap(AppSpacing.xs),
-                            itemBuilder: (context, index) => OrderTile(
-                              order: visible[index],
-                              storeSide: widget.storeSide,
-                              onTap: () => _open(visible[index]),
-                            ),
-                          ),
-                  );
+                onRefresh: () async {
+                  context.read<OrderCountsCubit>().load();
+                  await cubit.load();
                 },
+                onLoadMore: cubit.loadMore,
+                empty: AppEmptyView(
+                  title: searching ? 'Không tìm thấy đơn phù hợp' : 'Chưa có đơn hàng nào',
+                  showButton: false,
+                ),
+                itemBuilder: (context, order) => OrderTile(
+                  order: order,
+                  storeSide: widget.storeSide,
+                  onTap: () => _open(order),
+                ),
               ),
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/network/paged.dart';
 import '../../domain/repositories/order_repository.dart';
 import '../datasources/order_api.dart';
 import '../models/create_order_item_request.dart';
@@ -13,8 +14,12 @@ class OrderRepositoryImpl implements OrderRepository {
   final OrderApi _api;
 
   @override
-  Future<List<OrderResponse>> getAllOrder() async =>
-      (await _api.getAllOrder()).parseList(OrderResponse.fromJson);
+  Future<Paged<OrderResponse>> page({String? status, String? keyword, required int page, required int size}) async =>
+      (await _api.page(status: status, keyword: keyword, page: page, size: size)).parsePage(OrderResponse.fromJson);
+
+  @override
+  Future<Map<String, int>> counts() async =>
+      (await _api.counts()).json.map((key, value) => MapEntry(key, value is num ? value.toInt() : 0));
 
   @override
   Future<OrderResponse> getOrder(int id) async =>

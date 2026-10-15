@@ -1,48 +1,43 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/bloc/load_state.dart';
+import '../../../../core/bloc/paged_cubit.dart';
+import '../../../../core/network/paged.dart';
 import '../../data/models/order_response.dart';
-import '../../domain/usecases/get_orders_use_case.dart';
+import '../../domain/repositories/order_repository.dart';
 
-/// Danh sách đơn theo vai trò (BE tự lọc): khách thấy đơn của mình, cửa hàng thấy đơn của cửa hàng, ADMIN thấy tất cả.
+/// Danh sách đơn có phân trang theo vai trò (BE tự lọc): khách thấy đơn của mình, cửa hàng thấy đơn của cửa hàng, ADMIN
+/// thấy tất cả. Lọc theo trạng thái ([status] là tên enum của BE, `null` = tất cả) và từ khoá (mã đơn, tên / SĐT).
 @injectable
-class OrderCubit extends LoadCubit<List<OrderResponse>> {
-  OrderCubit(this._getOrders);
+class OrdersCubit extends PagedCubit<OrderResponse> {
+  OrdersCubit(this._repository) : super(pageSize: 20);
 
-  final GetOrdersUseCase _getOrders;
+  final OrderRepository _repository;
+
+  String? status;
+  String keyword = '';
 
   @override
-  Future<void> load() => guard(_fetch);
-
-  /// Tải lại ngầm (khi có thông báo mới): giữ nguyên danh sách đang hiện, bỏ qua lỗi.
-  Future<void> refresh() async {
-    try {
-      final orders = await _fetch();
-      if (!isClosed) emit(state.toSuccess(orders));
-    } catch (_) {
-      // Lần tải có chủ đích sau đó sẽ báo lỗi nếu cần.
-    }
+  Future<Paged<OrderResponse>> fetch({required int page, required int size}) {
+    final text = keyword.trim();
+    return _repository.page(status: status, keyword: text.isEmpty ? null : text, page: page, size: size);
   }
 
-  /// Thay một đơn vừa cập nhật (đổi trạng thái…) mà không tải lại cả danh sách.
-  void replace(OrderResponse order) {
-    final current = state.data;
-    if (current == null) return;
-    emit(state.toSuccess([for (final item in current) item.id == order.id ? order : item]));
+  /// [status] bọc trong hàm để phân biệt "không đổi" với "bỏ lọc" (`() => null`).
+  Future<void> filter({String? Function()? status, String? keyword}) {
+    if (status != null) this.status = status();
+    if (keyword != null) this.keyword = keyword;
+    return load();
   }
+}
 
-  void remove(int id) {
-    final current = state.data;
-    if (current == null) return;
-    emit(state.toSuccess([for (final item in current) if (item.id != id) item]));
-  }
+/// Số đơn theo trạng thái (khoá là tên enum của BE, `ALL` = tổng) để hiện trên các bộ lọc.
+@injectable
+class OrderCountsCubit extends LoadCubit<Map<String, int>> {
+  OrderCountsCubit(this._repository);
 
-  Future<List<OrderResponse>> _fetch() async {
-    final orders = List<OrderResponse>.from(await _getOrders());
-    orders.sort((a, b) => _dateOf(b).compareTo(_dateOf(a)));
-    return orders;
-  }
+  final OrderRepository _repository;
 
-  static DateTime _dateOf(OrderResponse order) =>
-      DateTime.tryParse(order.orderDate ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
+  @override
+  Future<void> load() => guard(_repository.counts);
 }

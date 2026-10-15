@@ -238,8 +238,6 @@ import 'package:flutter_skeleton/features/orders/data/repositories/order_reposit
     as _i72;
 import 'package:flutter_skeleton/features/orders/domain/repositories/order_repository.dart'
     as _i825;
-import 'package:flutter_skeleton/features/orders/domain/usecases/get_orders_use_case.dart'
-    as _i371;
 import 'package:flutter_skeleton/features/orders/domain/usecases/order_usecases.dart'
     as _i466;
 import 'package:flutter_skeleton/features/orders/presentation/cubit/order_cubit.dart'
@@ -999,9 +997,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i617.CustomerPickerCubit>(
       () => _i617.CustomerPickerCubit(gh<_i937.GetCustomers>()),
     );
-    gh.factory<_i371.GetOrdersUseCase>(
-      () => _i371.GetOrdersUseCase(gh<_i825.OrderRepository>()),
-    );
     gh.factory<_i466.GetOrderUseCase>(
       () => _i466.GetOrderUseCase(gh<_i825.OrderRepository>()),
     );
@@ -1016,6 +1011,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i466.DeleteOrderUseCase>(
       () => _i466.DeleteOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i513.OrdersCubit>(
+      () => _i513.OrdersCubit(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i513.OrderCountsCubit>(
+      () => _i513.OrderCountsCubit(gh<_i825.OrderRepository>()),
     );
     gh.factory<_i701.ProductDetailCubit>(
       () => _i701.ProductDetailCubit(gh<_i481.GetProductDetailUseCase>()),
@@ -1064,9 +1065,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i702.DashboardCubit>(
       () => _i702.DashboardCubit(gh<_i76.GetDashboard>()),
-    );
-    gh.factory<_i513.OrderCubit>(
-      () => _i513.OrderCubit(gh<_i371.GetOrdersUseCase>()),
     );
     gh.factory<_i678.ConversationsCubit>(
       () => _i678.ConversationsCubit(

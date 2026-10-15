@@ -146,9 +146,11 @@ Chỉ chủ và quản lý thấy; doanh thu tính trên đơn đã hoàn thành
 | `PurchaseOrderEditorScreen` | Nút **Tạo phiếu nhập**, nút **Sửa** của phiếu nháp | Chọn nhà cung cấp, thêm sản phẩm từ kho (giá nhập gợi ý = giá vốn hiện tại), sửa số lượng / giá nhập; lưu là phiếu **nháp** |
 | `PurchaseOrderDetailScreen` | Danh sách phiếu, thẻ kho | Phiếu nháp: **Nhập kho** (cộng kho, tính lại giá vốn bình quân, khoá phiếu), sửa, huỷ, xoá; phiếu đã nhập chỉ xem |
 
-Biến thể **chưa theo dõi kho** bán không giới hạn; lần kiểm kê hoặc nhập hàng đầu tiên bắt đầu theo dõi. Tab Đơn hàng của
-cửa hàng hiện số đơn trên từng bộ lọc trạng thái ("Chờ xác nhận (3)") và mở được với bộ lọc chọn sẵn
-(`OrdersRoute(initialFilter: 1)`).
+Biến thể **chưa theo dõi kho** bán không giới hạn; lần kiểm kê hoặc nhập hàng đầu tiên bắt đầu theo dõi. Màn Đơn hàng
+(khách và cửa hàng) tải **theo trang** từ `GET /orders/page` (`OrdersCubit`), có ô tìm theo mã đơn / tên / số điện thoại
+(tìm trên BE, chờ 0,4 giây sau khi gõ), bộ lọc trạng thái kèm số đơn từ `GET /orders/counts` ("Chờ xác nhận (3)") và mở
+được với bộ lọc chọn sẵn (`OrdersRoute(initialFilter: 1)`); có thông báo mới hoặc quay về từ chi tiết đơn thì tải lại
+ngầm (`PagedCubit.refresh`).
 
 **Khuyến mãi** (`PromotionManagementScreen`, `PromotionFormScreen`): lọc theo Đang chạy / Sắp diễn ra / Đã kết thúc / Tạm
 dừng; form chọn mức giảm (tiền / %), **kiểu áp dụng** (giảm giá sản phẩm — chọn sản phẩm bằng bảng chọn nhiều, tìm không

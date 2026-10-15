@@ -1,8 +1,12 @@
+import '../../../../core/network/paged.dart';
 import '../../data/models/create_order_item_request.dart';
 import '../../data/models/order_response.dart';
 
 abstract class OrderRepository {
-  Future<List<OrderResponse>> getAllOrder();
+  Future<Paged<OrderResponse>> page({String? status, String? keyword, required int page, required int size});
+
+  /// Khoá là tên trạng thái của BE, `ALL` = tổng.
+  Future<Map<String, int>> counts();
 
   Future<OrderResponse> getOrder(int id);
 

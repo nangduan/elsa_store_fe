@@ -88,6 +88,24 @@ abstract class PagedCubit<T> extends Cubit<PagedState<T>> {
     }
   }
 
+  /// Tải lại ngầm trang đầu (khi có thông báo mới, quay về từ màn chi tiết): giữ danh sách đang hiện, bỏ qua lỗi.
+  Future<void> refresh() async {
+    if (state.status == ViewStatus.loading) return;
+    try {
+      final result = await fetch(page: 0, size: pageSize);
+      if (isClosed) return;
+      emit(PagedState<T>(
+        items: result.items,
+        status: ViewStatus.success,
+        page: result.page,
+        total: result.totalElements,
+        hasMore: result.hasMore,
+      ));
+    } catch (_) {
+      // Lần tải có chủ đích sau đó sẽ báo lỗi nếu cần.
+    }
+  }
+
   Future<void> loadMore() async {
     if (!state.hasMore || state.loadingMore || state.status != ViewStatus.success) return;
     emit(state.copyWith(loadingMore: true));
