@@ -14,6 +14,8 @@ enum CoinEntryType {
   redeem('REDEEM', 'Dùng xu'),
   refund('REFUND', 'Hoàn xu'),
   revoke('REVOKE', 'Thu lại xu'),
+  reviewReward('REVIEW_REWARD', 'Thưởng đánh giá'),
+  photoReward('PHOTO_REWARD', 'Thưởng đánh giá có ảnh'),
   other('', 'Biến động xu');
 
   const CoinEntryType(this.value, this.label);

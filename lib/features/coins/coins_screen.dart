@@ -133,6 +133,8 @@ class _EntryTile extends StatelessWidget {
               CoinEntryType.redeem => Icons.shopping_bag_outlined,
               CoinEntryType.refund => Icons.undo_rounded,
               CoinEntryType.revoke => Icons.assignment_return_outlined,
+              CoinEntryType.reviewReward => Icons.rate_review_outlined,
+              CoinEntryType.photoReward => Icons.add_a_photo_outlined,
               CoinEntryType.other => Icons.monetization_on_outlined,
             },
             color: plus ? AppColors.success : AppColors.danger,

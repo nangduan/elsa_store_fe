@@ -35,6 +35,7 @@ void main() {
   test('đọc ví xu và loại biến động', () {
     expect(CoinEntryType.parse('EARN'), CoinEntryType.earn);
     expect(CoinEntryType.parse('NEW_TYPE'), CoinEntryType.other);
+    expect(CoinEntryType.parse('PHOTO_REWARD').label, 'Thưởng đánh giá có ảnh');
     final w = CoinRepositoryImpl.walletFromJson({'balance': 3});
     expect(w.balance, 3);
     expect(w.history.items, isEmpty);
