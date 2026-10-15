@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/network/app_exception.dart';
+import '../../../../core/utils/text_search.dart';
 import '../../data/models/product_request.dart';
 import '../../data/models/product_response.dart';
 import '../../domain/usecases/create_product_use_case.dart';
@@ -23,21 +24,31 @@ class ProductState {
   final List<ProductResponse> products;
   final String? errorMessage;
 
+  /// Từ khoá ô tìm kiếm (lọc trên máy theo tên, danh mục, mô tả; không phân biệt dấu).
+  final String query;
+
   const ProductState({
     this.status = ProductStatus.initial,
     this.products = const [],
     this.errorMessage,
+    this.query = '',
   });
+
+  List<ProductResponse> get visible => query.trim().isEmpty
+      ? products
+      : products.where((p) => TextSearch.matches(query, [p.name, p.categoryName, p.description])).toList();
 
   ProductState copyWith({
     ProductStatus? status,
     List<ProductResponse>? products,
     String? errorMessage,
+    String? query,
   }) {
     return ProductState(
       status: status ?? this.status,
       products: products ?? this.products,
       errorMessage: errorMessage ?? this.errorMessage,
+      query: query ?? this.query,
     );
   }
 }
@@ -55,6 +66,8 @@ class ProductCubit extends Cubit<ProductState> {
     this._updateProduct,
     this._deleteProduct,
   ) : super(const ProductState());
+
+  void search(String query) => emit(state.copyWith(query: query));
 
   Future<void> load() async {
     emit(state.copyWith(status: ProductStatus.loading));

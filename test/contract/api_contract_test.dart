@@ -13,6 +13,7 @@ import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/enums/app_enums.dart';
 import 'package:flutter_skeleton/features/admin/data/models/category_request.dart';
 import 'package:flutter_skeleton/features/admin/data/models/product_request.dart';
+import 'package:flutter_skeleton/features/admin/data/models/product_response.dart';
 import 'package:flutter_skeleton/features/admin/data/models/product_variant_request.dart';
 import 'package:flutter_skeleton/features/admin/data/models/supplier_request.dart';
 import 'package:flutter_skeleton/features/admin/domain/repositories/category_repository.dart';
@@ -49,7 +50,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _enabled = bool.fromEnvironment('ELSA_CONTRACT');
 
 /// PNG 1x1 hợp lệ.
-final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -78,7 +81,10 @@ void main() {
     await loginAs('admin123', 'admin123');
     final category = await getIt<CategoryRepository>().createCategory(CategoryRequest(name: 'Contract $suffix'));
     categoryId = category!.id!;
-    final renamed = await getIt<CategoryRepository>().updateCategory(categoryId, CategoryRequest(name: 'Contract2 $suffix'));
+    final renamed = await getIt<CategoryRepository>().updateCategory(
+      categoryId,
+      CategoryRequest(name: 'Contract2 $suffix'),
+    );
     expect(renamed?.name, 'Contract2 $suffix');
 
     final registered = await getIt<StoreRepository>().register(
@@ -111,18 +117,73 @@ void main() {
     productId = product!.id!;
     final updated = await getIt<admin.ProductRepository>().updateProduct(
       productId,
-      ProductRequest(name: 'Giày contract $suffix', description: 'Mô tả mới', basePrice: 320000, categoryId: categoryId),
+      ProductRequest(
+        name: 'Giày contract $suffix',
+        description: 'Mô tả mới',
+        basePrice: 320000,
+        categoryId: categoryId,
+      ),
     );
     expect(updated?.basePrice, 320000);
     expect((await getIt<admin.ProductRepository>().getProducts()).any((p) => p.id == productId), isTrue);
+    // Ẩn rồi mở bán lại; bỏ trống status thì BE giữ nguyên.
+    Future<ProductResponse> mine() async =>
+        (await getIt<admin.ProductRepository>().getProducts()).firstWhere((p) => p.id == productId);
+    await getIt<admin.ProductRepository>().updateProduct(
+      productId,
+      ProductRequest(
+        name: 'Giày contract $suffix',
+        description: 'Mô tả mới',
+        basePrice: 320000,
+        categoryId: categoryId,
+        status: 0,
+      ),
+    );
+    expect((await mine()).hidden, isTrue);
+    await getIt<admin.ProductRepository>().updateProduct(
+      productId,
+      ProductRequest(
+        name: 'Giày contract $suffix',
+        description: 'Mô tả mới',
+        basePrice: 320000,
+        categoryId: categoryId,
+      ),
+    );
+    expect((await mine()).hidden, isTrue);
+    await getIt<admin.ProductRepository>().updateProduct(
+      productId,
+      ProductRequest(
+        name: 'Giày contract $suffix',
+        description: 'Mô tả mới',
+        basePrice: 320000,
+        categoryId: categoryId,
+        status: 1,
+      ),
+    );
+    expect((await mine()).hidden, isFalse);
+    expect((await mine()).categoryId, categoryId);
 
     final variant = await getIt<ProductVariantRepository>().createProductVariant(
-      ProductVariantRequest(productId: productId, color: 'Đen', size: '42', sku: 'CT-$suffix', price: 320000, status: 1),
+      ProductVariantRequest(
+        productId: productId,
+        color: 'Đen',
+        size: '42',
+        sku: 'CT-$suffix',
+        price: 320000,
+        status: 1,
+      ),
     );
     variantId = variant!.id!;
     await getIt<ProductVariantRepository>().updateProductVariant(
       variantId,
-      ProductVariantRequest(productId: productId, color: 'Đen', size: '42', sku: 'CT-$suffix', price: 300000, status: 1),
+      ProductVariantRequest(
+        productId: productId,
+        color: 'Đen',
+        size: '42',
+        sku: 'CT-$suffix',
+        price: 300000,
+        status: 1,
+      ),
     );
     final variants = await getIt<ProductVariantRepository>().getProductVariants(productId);
     expect(variants.single.price, 300000);
@@ -157,14 +218,16 @@ void main() {
     expect(received.status, PurchaseStatus.received);
     expect((await getIt<InventoryRepository>().movements(variantId, page: 0, size: 10)).items, isNotEmpty);
 
-    final coupon = await getIt<PromotionRepository>().save(PromotionDraft(
-      name: 'Mã 20K',
-      kind: PromotionKind.amount,
-      value: 20000,
-      scope: PromotionScope.coupon,
-      couponCode: 'CT$suffix',
-      minOrderValue: 100000,
-    ));
+    final coupon = await getIt<PromotionRepository>().save(
+      PromotionDraft(
+        name: 'Mã 20K',
+        kind: PromotionKind.amount,
+        value: 20000,
+        scope: PromotionScope.coupon,
+        couponCode: 'CT$suffix',
+        minOrderValue: 100000,
+      ),
+    );
     expect(coupon.couponCode, 'CT$suffix');
 
     final shipping = await getIt<StoreRepository>().updateShipping(shippingFee: 25000, freeShippingThreshold: 1000000);
@@ -174,13 +237,15 @@ void main() {
   }, skip: !_enabled);
 
   test('Khách: đăng ký, giỏ hàng, sổ địa chỉ, báo giá có mã + phí giao, đặt hàng, yêu thích', () async {
-    await getIt<AuthRepository>().register(RegisterRequest(
-      username: 'ck$suffix',
-      password: '123456',
-      email: 'ck$suffix@example.com',
-      phone: '0933$suffix',
-      fullName: 'Khách Contract',
-    ));
+    await getIt<AuthRepository>().register(
+      RegisterRequest(
+        username: 'ck$suffix',
+        password: '123456',
+        email: 'ck$suffix@example.com',
+        phone: '0933$suffix',
+        fullName: 'Khách Contract',
+      ),
+    );
     final auth = await getIt<AuthRepository>().login(LoginRequest(username: 'ck$suffix', password: '123456'));
     customerUserId = auth.user!.id!;
 

@@ -162,6 +162,10 @@ dừng; form chọn mức giảm (tiền / %), **kiểu áp dụng** (giảm gi�
 phân biệt dấu; giảm cả đơn — đơn tối thiểu; mã giảm giá — tuỳ chọn giới hạn sản phẩm), ngày bắt đầu / kết thúc (để trống =
 không giới hạn), bật / tạm dừng. Sản phẩm được lưu cùng lúc với khuyến mãi.
 
+**Quản lý sản phẩm** (`ProductManagementScreen`): ô tìm lọc ngay trên máy theo tên / danh mục / mô tả, không phân biệt
+dấu ("giay" ra "Giày"); form sửa có công tắc **Đang bán** — tắt thì sản phẩm bị ẩn với khách (thẻ có nhãn ĐANG ẨN), BE
+giữ nguyên trạng thái khi app không gửi `status`.
+
 **Ảnh sản phẩm** (`ProductImagesScreen`, mở từ nút ảnh trên thẻ sản phẩm, khung ảnh trống "chạm để thêm" hoặc nút ảnh ở
 màn chi tiết sản phẩm): lưới bộ ảnh (tối đa 10), nhãn **Ảnh đại diện**; chạm ảnh để đặt làm ảnh đại diện hoặc gỡ (gỡ ảnh
 đại diện thì ảnh còn lại đầu tiên thay vào). **Thêm ảnh** chọn nhiều ảnh bằng `file_picker` (thư viện ảnh trên điện thoại,

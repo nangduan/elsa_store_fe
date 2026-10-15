@@ -5,6 +5,12 @@ class ProductResponse {
   final String? description;
   final double? basePrice;
   final String? categoryName;
+  final int? categoryId;
+
+  /// 1: đang bán, 0: ẩn (khách không thấy); null coi như đang bán.
+  final int? status;
+
+  bool get hidden => status == 0;
 
   ProductResponse({
     this.id,
@@ -13,6 +19,8 @@ class ProductResponse {
     this.description,
     this.basePrice,
     this.categoryName,
+    this.categoryId,
+    this.status,
   });
 
   factory ProductResponse.fromJson(Map<String, dynamic> json) {
@@ -23,6 +31,8 @@ class ProductResponse {
       description: json['description'] as String?,
       basePrice: (json['basePrice'] as num?)?.toDouble(),
       categoryName: json['categoryName'] as String?,
+      categoryId: (json['categoryId'] as num?)?.toInt(),
+      status: (json['status'] as num?)?.toInt(),
     );
   }
 }

@@ -56,7 +56,7 @@ class ProductManagementScreen extends StatelessWidget {
                   },
                 ),
                 _buildSearchBar(context),
-                if (state.status.isLoading)
+                if (state.status.isLoading && state.products.isEmpty)
                   const SliverFillRemaining(
                     child: Center(
                       child: CircularProgressIndicator(color: Colors.black),
@@ -64,6 +64,10 @@ class ProductManagementScreen extends StatelessWidget {
                   )
                 else if (state.products.isEmpty)
                   SliverFillRemaining(child: _buildEmptyState())
+                else if (state.visible.isEmpty)
+                  SliverFillRemaining(
+                    child: _buildEmptyState(message: 'Không có sản phẩm khớp "${state.query.trim()}"'),
+                  )
                 else
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
@@ -73,8 +77,8 @@ class ProductManagementScreen extends StatelessWidget {
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
                         (context, index) =>
-                            _buildProductCard(context, state.products[index]),
-                        childCount: state.products.length,
+                            _buildProductCard(context, state.visible[index]),
+                        childCount: state.visible.length,
                       ),
                     ),
                   ),
@@ -86,6 +90,9 @@ class ProductManagementScreen extends StatelessWidget {
     );
   }
 
+  /// Nhúng làm tab của khung làm việc (không có router riêng) thì không có màn trước để quay lại.
+  static bool _canPop(BuildContext context) => StackRouterScope.of(context)?.controller.canPop() ?? false;
+
   Widget _buildAppBar(BuildContext context) {
     return SliverAppBar(
       expandedHeight: 120.0,
@@ -95,7 +102,7 @@ class ProductManagementScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       // Nhúng làm tab của khung làm việc thì không có màn trước để quay lại.
       automaticallyImplyLeading: false,
-      leading: context.router.canPop()
+      leading: _canPop(context)
           ? IconButton(
               icon: const Icon(
                 Icons.arrow_back_ios_new,
@@ -107,7 +114,7 @@ class ProductManagementScreen extends StatelessWidget {
           : null,
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: EdgeInsetsDirectional.only(
-          start: context.router.canPop() ? 56 : 16,
+          start: _canPop(context) ? 56 : 16,
           bottom: 16,
         ),
         title: const Text(
@@ -140,8 +147,9 @@ class ProductManagementScreen extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
         child: TextField(
+          onChanged: context.read<ProductCubit>().search,
           decoration: InputDecoration(
-            hintText: 'Tìm kiếm hàng tồn...',
+            hintText: 'Tìm theo tên, danh mục, mô tả...',
             hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black54),
             filled: true,
@@ -219,6 +227,20 @@ class ProductManagementScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (item.hidden)
+                        Container(
+                          margin: const EdgeInsets.only(left: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade200,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'ĐANG ẨN',
+                            style: TextStyle(color: Colors.black54, fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      const Spacer(),
                       Row(
                         children: [
                           Tooltip(
@@ -412,7 +434,7 @@ class ProductManagementScreen extends StatelessWidget {
     return baseUrl;
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState({String message = 'Kho hàng trống'}) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -424,7 +446,8 @@ class ProductManagementScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Kho hàng trống',
+            message,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.grey.shade400,
               fontWeight: FontWeight.w500,
@@ -454,10 +477,10 @@ class ProductManagementScreen extends StatelessWidget {
     final selectableCategories = availableCategories.isEmpty
         ? categories
         : availableCategories;
-    int? selectedCategoryId = _matchCategoryId(
-      selectableCategories,
-      item?.categoryName,
-    );
+    int? selectedCategoryId = selectableCategories.any((c) => c.id == item?.categoryId)
+        ? item?.categoryId
+        : _matchCategoryId(selectableCategories, item?.categoryName);
+    var onSale = !(item?.hidden ?? false);
 
     showModalBottomSheet(
       context: context,
@@ -520,7 +543,19 @@ class ProductManagementScreen extends StatelessWidget {
                     .toList(),
                 onChanged: (val) => selectedCategoryId = val,
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 12),
+              StatefulBuilder(
+                builder: (context, setSheetState) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Đang bán'),
+                  subtitle: Text(
+                    onSale ? 'Khách tìm thấy và đặt mua được' : 'Đang ẩn: khách không thấy sản phẩm này',
+                  ),
+                  value: onSale,
+                  onChanged: (value) => setSheetState(() => onSale = value),
+                ),
+              ),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 height: 60,
@@ -543,6 +578,7 @@ class ProductManagementScreen extends StatelessWidget {
                         description: descriptionController.text,
                         basePrice: price,
                         categoryId: selectedCategoryId!,
+                        status: onSale ? 1 : 0,
                       );
                       if (item?.id != null) {
                         productCubit.update(item!.id!, req);

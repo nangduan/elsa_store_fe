@@ -4,6 +4,7 @@ import '../../../../core/color/app_colors.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/style/style.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/text_search.dart';
 import '../../domain/entities/promotion.dart';
 
 /// Chọn nhiều sản phẩm của cửa hàng (tìm theo tên, chọn / bỏ chọn tất cả kết quả đang lọc).
@@ -33,25 +34,8 @@ class _ProductMultiPickerState extends State<ProductMultiPicker> {
   late final Set<int> _selected = {...widget.selected};
   String _query = '';
 
-  /// So khớp không phân biệt hoa thường và dấu ("giay" tìm được "Giày").
-  static String _fold(String value) {
-    const from = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
-    const to = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
-    final lower = value.toLowerCase();
-    final buffer = StringBuffer();
-    for (final rune in lower.runes) {
-      final char = String.fromCharCode(rune);
-      final index = from.indexOf(char);
-      buffer.write(index < 0 ? char : to[index]);
-    }
-    return buffer.toString();
-  }
-
-  List<ProductOption> get _visible {
-    final q = _fold(_query.trim());
-    if (q.isEmpty) return widget.products;
-    return widget.products.where((p) => _fold(p.name).contains(q)).toList();
-  }
+  List<ProductOption> get _visible =>
+      widget.products.where((p) => TextSearch.matches(_query, [p.name])).toList();
 
   @override
   Widget build(BuildContext context) {
