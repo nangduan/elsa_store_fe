@@ -8,6 +8,9 @@ abstract class OrderRepository {
   /// Khoá là tên trạng thái của BE, `ALL` = tổng.
   Future<Map<String, int>> counts();
 
+  /// Tệp Excel các đơn khớp bộ lọc ([from], [to] là ngày đặt, `null` = không giới hạn) — chủ / quản lý, ADMIN.
+  Future<List<int>> exportExcel({String? status, String? keyword, DateTime? from, DateTime? to});
+
   Future<OrderResponse> getOrder(int id);
 
   /// Nhân viên lập đơn tại quầy; [customerId] trống = khách lẻ.

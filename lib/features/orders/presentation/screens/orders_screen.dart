@@ -10,11 +10,15 @@ import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/enums/app_enums.dart';
 import '../../../../core/navigation/app_router.dart';
+import '../../../../core/network/app_exception.dart';
 import '../../../../core/style/style.dart';
+import '../../../../core/utils/file_saver.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../auth/presentation/session/session_cubit.dart';
 import '../../../chat/presentation/chat_entry.dart';
 import '../../../notification/services/notification_events.dart';
 import '../../data/models/order_response.dart';
+import '../../domain/repositories/order_repository.dart';
 import '../cubit/order_cubit.dart';
 import '../widgets/order_widgets.dart';
 
@@ -45,6 +49,7 @@ class OrdersScreen extends StatelessWidget {
         embedded: embedded,
         storeSide: role.isStoreRole || role.isAdmin,
         canCreate: role.isStoreRole,
+        canExport: role.canViewReports,
         initialFilter: filter,
       ),
     );
@@ -56,12 +61,16 @@ class _OrdersView extends StatefulWidget {
     required this.embedded,
     required this.storeSide,
     required this.canCreate,
+    this.canExport = false,
     this.initialFilter = 0,
   });
 
   final bool embedded;
   final bool storeSide;
   final bool canCreate;
+
+  /// Chủ / quản lý / ADMIN tải danh sách đơn ra Excel (có SĐT, địa chỉ khách nên nhân viên không có).
+  final bool canExport;
   final int initialFilter;
 
   @override
@@ -80,6 +89,7 @@ class _OrdersViewState extends State<_OrdersView> {
   ];
 
   late int _selected = widget.initialFilter;
+  bool _exporting = false;
   final _search = TextEditingController();
   Timer? _debounce;
   StreamSubscription<void>? _events;
@@ -134,6 +144,63 @@ class _OrdersViewState extends State<_OrdersView> {
     if (mounted) _refresh();
   }
 
+  /// Xuất Excel theo trạng thái và từ khoá đang chọn, trong khoảng thời gian người dùng chọn.
+  Future<void> _export() async {
+    if (_exporting) return;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final range = await AppDialogs.choose<(DateTime?, DateTime?)>(
+      context,
+      title: 'Xuất Excel theo bộ lọc đang chọn',
+      choices: [
+        AppChoice(value: (today, today), label: 'Hôm nay', icon: Icons.today_outlined),
+        AppChoice(
+          value: (today.subtract(const Duration(days: 6)), today),
+          label: '7 ngày qua',
+          icon: Icons.date_range_outlined,
+        ),
+        AppChoice(value: (DateTime(now.year, now.month), today), label: 'Tháng này', icon: Icons.calendar_month_outlined),
+        AppChoice(
+          value: (DateTime(now.year, now.month - 1), DateTime(now.year, now.month, 0)),
+          label: 'Tháng trước',
+          icon: Icons.history_rounded,
+        ),
+        const AppChoice(
+          value: (null, null),
+          label: 'Tất cả thời gian',
+          description: 'Tối đa 5.000 đơn mới nhất',
+          icon: Icons.all_inclusive_rounded,
+        ),
+      ],
+    );
+    if (range == null || !mounted) return;
+    final cubit = context.read<OrdersCubit>();
+    setState(() => _exporting = true);
+    try {
+      final bytes = await getIt<OrderRepository>().exportExcel(
+        status: cubit.status,
+        keyword: cubit.keyword,
+        from: range.$1,
+        to: range.$2,
+      );
+      final (from, to) = range;
+      final name = from == null || to == null
+          ? 'don-hang.xlsx'
+          : 'don-hang-${Fmt.apiDate(from)}_${Fmt.apiDate(to)}.xlsx';
+      final saved = await FileSaver.save(bytes: bytes, fileName: name);
+      if (!mounted) return;
+      if (saved) {
+        AppToast.success(context, 'Đã lưu $name');
+      } else {
+        AppToast.info(context, 'Đã huỷ lưu tệp');
+      }
+    } catch (error) {
+      if (mounted) AppToast.error(context, AppException.from(error).message);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   Future<void> _create() async {
     final created = await context.router.root.push<bool>(const CreateOrderRoute());
     if (created == true && mounted) {
@@ -150,7 +217,17 @@ class _OrdersViewState extends State<_OrdersView> {
       title: widget.storeSide ? 'Đơn hàng cửa hàng' : 'Đơn hàng',
       automaticallyImplyLeading: !widget.embedded,
       // Nhân viên vào thẳng tab Đơn hàng nên hộp thư chat nằm ở đây.
-      actions: [if (widget.embedded && widget.canCreate) const ChatInboxButton()],
+      actions: [
+        if (widget.canExport)
+          IconButton(
+            tooltip: 'Xuất Excel',
+            onPressed: _exporting ? null : _export,
+            icon: _exporting
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.file_download_outlined),
+          ),
+        if (widget.embedded && widget.canCreate) const ChatInboxButton(),
+      ],
       floatingActionButton: widget.canCreate
           ? FloatingActionButton.extended(
               onPressed: _create,

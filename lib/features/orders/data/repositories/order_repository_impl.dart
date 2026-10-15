@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/network/app_exception.dart';
 import '../../../../core/network/paged.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../domain/repositories/order_repository.dart';
 import '../datasources/order_api.dart';
 import '../models/create_order_item_request.dart';
@@ -9,9 +12,10 @@ import '../models/order_response.dart';
 
 @LazySingleton(as: OrderRepository)
 class OrderRepositoryImpl implements OrderRepository {
-  OrderRepositoryImpl(this._api);
+  OrderRepositoryImpl(this._api, this._dio);
 
   final OrderApi _api;
+  final Dio _dio;
 
   @override
   Future<Paged<OrderResponse>> page({String? status, String? keyword, required int page, required int size}) async =>
@@ -20,6 +24,29 @@ class OrderRepositoryImpl implements OrderRepository {
   @override
   Future<Map<String, int>> counts() async =>
       (await _api.counts()).json.map((key, value) => MapEntry(key, value is num ? value.toInt() : 0));
+
+  @override
+  Future<List<int>> exportExcel({String? status, String? keyword, DateTime? from, DateTime? to}) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        '/orders/export',
+        queryParameters: {
+          if (status != null) 'status': status,
+          if (keyword != null && keyword.trim().isNotEmpty) 'keyword': keyword.trim(),
+          if (from != null) 'from': Fmt.apiDate(from),
+          if (to != null) 'to': Fmt.apiDate(to),
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const AppException('Không tạo được tệp Excel');
+      }
+      return bytes;
+    } on DioException catch (error) {
+      throw AppException.from(error);
+    }
+  }
 
   @override
   Future<OrderResponse> getOrder(int id) async =>

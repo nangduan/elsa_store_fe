@@ -150,7 +150,8 @@ Biến thể **chưa theo dõi kho** bán không giới hạn; lần kiểm kê 
 (khách và cửa hàng) tải **theo trang** từ `GET /orders/page` (`OrdersCubit`), có ô tìm theo mã đơn / tên / số điện thoại
 (tìm trên BE, chờ 0,4 giây sau khi gõ), bộ lọc trạng thái kèm số đơn từ `GET /orders/counts` ("Chờ xác nhận (3)") và mở
 được với bộ lọc chọn sẵn (`OrdersRoute(initialFilter: 1)`); có thông báo mới hoặc quay về từ chi tiết đơn thì tải lại
-ngầm (`PagedCubit.refresh`).
+ngầm (`PagedCubit.refresh`). Chủ / quản lý / ADMIN có nút **Xuất Excel** trên màn Đơn hàng: chọn hôm nay / 7 ngày / tháng
+này / tháng trước / tất cả, tệp lấy đúng trạng thái và từ khoá đang lọc.
 
 **Khuyến mãi** (`PromotionManagementScreen`, `PromotionFormScreen`): lọc theo Đang chạy / Sắp diễn ra / Đã kết thúc / Tạm
 dừng; form chọn mức giảm (tiền / %), **kiểu áp dụng** (giảm giá sản phẩm — chọn sản phẩm bằng bảng chọn nhiều, tìm không

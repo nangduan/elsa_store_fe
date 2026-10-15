@@ -548,6 +548,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i425.GetSupplierOptions>(
       () => _i425.GetSupplierOptions(gh<_i571.InventoryRepository>()),
     );
+    gh.lazySingleton<_i825.OrderRepository>(
+      () => _i72.OrderRepositoryImpl(gh<_i958.OrderApi>(), gh<_i361.Dio>()),
+    );
     gh.factory<_i15.PurchaseOrderDetailCubit>(
       () => _i15.PurchaseOrderDetailCubit(
         gh<_i425.GetPurchaseOrder>(),
@@ -640,6 +643,27 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1002.UpdateCartItemQuantityUseCase>(
       () => _i1002.UpdateCartItemQuantityUseCase(gh<_i207.CartRepository>()),
     );
+    gh.factory<_i466.GetOrderUseCase>(
+      () => _i466.GetOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.CreateCounterOrderUseCase>(
+      () => _i466.CreateCounterOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.UpdateOrderStatusUseCase>(
+      () => _i466.UpdateOrderStatusUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.UpdateOrderPaymentUseCase>(
+      () => _i466.UpdateOrderPaymentUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.DeleteOrderUseCase>(
+      () => _i466.DeleteOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i513.OrdersCubit>(
+      () => _i513.OrdersCubit(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i513.OrderCountsCubit>(
+      () => _i513.OrderCountsCubit(gh<_i825.OrderRepository>()),
+    );
     gh.factory<_i1059.CheckoutCubit>(
       () => _i1059.CheckoutCubit(
         gh<_i176.QuoteCheckout>(),
@@ -661,9 +685,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i973.UpdateProductUseCase>(
       () => _i973.UpdateProductUseCase(gh<_i195.ProductRepository>()),
-    );
-    gh.lazySingleton<_i825.OrderRepository>(
-      () => _i72.OrderRepositoryImpl(gh<_i958.OrderApi>()),
     );
     gh.factory<_i1025.StockListCubit>(
       () => _i1025.StockListCubit(
@@ -995,6 +1016,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i167.GetChatUnreadCount>(
       () => _i167.GetChatUnreadCount(gh<_i998.ChatRepository>()),
     );
+    gh.factory<_i260.OrderDetailCubit>(
+      () => _i260.OrderDetailCubit(
+        gh<_i466.GetOrderUseCase>(),
+        gh<_i466.UpdateOrderStatusUseCase>(),
+        gh<_i466.UpdateOrderPaymentUseCase>(),
+        gh<_i466.DeleteOrderUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i838.NotificationBadgeCubit>(
       () => _i838.NotificationBadgeCubit(
         gh<_i106.GetUnreadNotificationCount>(),
@@ -1003,27 +1032,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i617.CustomerPickerCubit>(
       () => _i617.CustomerPickerCubit(gh<_i937.GetCustomers>()),
-    );
-    gh.factory<_i466.GetOrderUseCase>(
-      () => _i466.GetOrderUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.CreateCounterOrderUseCase>(
-      () => _i466.CreateCounterOrderUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.UpdateOrderStatusUseCase>(
-      () => _i466.UpdateOrderStatusUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.UpdateOrderPaymentUseCase>(
-      () => _i466.UpdateOrderPaymentUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.DeleteOrderUseCase>(
-      () => _i466.DeleteOrderUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i513.OrdersCubit>(
-      () => _i513.OrdersCubit(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i513.OrderCountsCubit>(
-      () => _i513.OrderCountsCubit(gh<_i825.OrderRepository>()),
     );
     gh.factory<_i701.ProductDetailCubit>(
       () => _i701.ProductDetailCubit(gh<_i481.GetProductDetailUseCase>()),
@@ -1077,14 +1085,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i678.ConversationsCubit(
         gh<_i167.GetConversations>(),
         gh<_i139.ChatSocket>(),
-      ),
-    );
-    gh.factory<_i260.OrderDetailCubit>(
-      () => _i260.OrderDetailCubit(
-        gh<_i466.GetOrderUseCase>(),
-        gh<_i466.UpdateOrderStatusUseCase>(),
-        gh<_i466.UpdateOrderPaymentUseCase>(),
-        gh<_i466.DeleteOrderUseCase>(),
       ),
     );
     gh.lazySingleton<_i1003.ChatHub>(
