@@ -106,10 +106,15 @@ class OrderTile extends StatelessWidget {
           const Gap(AppSpacing.xs),
           Row(
             children: [
-              Text('$count sản phẩm', style: AppTextStyles.bodySmall),
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [Text('$count sản phẩm', style: AppTextStyles.bodySmall), PaymentBadge(order)],
+                ),
+              ),
               const Gap(AppSpacing.xs),
-              PaymentBadge(order),
-              const Spacer(),
               Text(Format.formatCurrency(order.finalAmount), style: AppTextStyles.money),
             ],
           ),

@@ -33,7 +33,15 @@ class StatusBadge extends StatelessWidget {
             Icon(icon, size: 14, color: colors.foreground),
             const SizedBox(width: 4),
           ],
-          Text(label, style: AppTextStyles.chip.copyWith(color: colors.foreground)),
+          // Chỗ hẹp (thẻ đơn, chữ to) thì cắt bớt thay vì tràn ra ngoài.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.chip.copyWith(color: colors.foreground),
+            ),
+          ),
         ],
       ),
     );
