@@ -20,6 +20,7 @@ class Review {
     this.repliedAt,
     this.mine = false,
     this.images = const [],
+    this.rewardCoins = 0,
   });
 
   final int id;
@@ -40,6 +41,27 @@ class Review {
 
   /// Ảnh khách đính kèm (đường dẫn `/uploads/reviews/...`).
   final List<String> images;
+
+  /// Xu vừa được thưởng khi gửi đánh giá / thêm ảnh (chỉ có ngay sau khi gửi).
+  final int rewardCoins;
+
+  Review withReward(int coins) => Review(
+        id: id,
+        productId: productId,
+        rating: rating,
+        productName: productName,
+        productImageUrl: productImageUrl,
+        comment: comment,
+        variantLabel: variantLabel,
+        authorName: authorName,
+        createdAt: createdAt,
+        edited: edited,
+        storeReply: storeReply,
+        repliedAt: repliedAt,
+        mine: mine,
+        images: images,
+        rewardCoins: coins,
+      );
 
   bool get replied => (storeReply ?? '').isNotEmpty;
 }
@@ -64,13 +86,16 @@ class ReviewSummary {
 enum ReviewBlock { none, notSignedIn, notCustomer, notPurchased }
 
 class ReviewEligibility {
-  const ReviewEligibility({required this.canReview, this.block = ReviewBlock.none, this.mine});
+  const ReviewEligibility({required this.canReview, this.block = ReviewBlock.none, this.mine, this.rewardCoins = 0});
 
   final bool canReview;
   final ReviewBlock block;
 
   /// Đánh giá khách đã viết (viết lại = sửa).
   final Review? mine;
+
+  /// Xu còn nhận được nếu đánh giá (và thêm ảnh).
+  final int rewardCoins;
 }
 
 abstract interface class ReviewRepository {

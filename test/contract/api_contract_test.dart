@@ -339,7 +339,9 @@ void main() {
     expect((await getIt<CoinRepository>().wallet(page: 0, size: 10)).balance, 2800);
 
     final reviews = getIt<ReviewRepository>();
-    expect((await reviews.eligibility(productId)).canReview, isTrue);
+    final eligibility = await reviews.eligibility(productId);
+    expect(eligibility.canReview, isTrue);
+    expect(eligibility.rewardCoins, 300, reason: '100 xu đánh giá + 200 xu kèm ảnh');
     final review = await reviews.submit(
       productId,
       rating: 5,
@@ -348,8 +350,10 @@ void main() {
     );
     expect(review.rating, 5);
     expect(review.images, hasLength(2));
+    expect(review.rewardCoins, 300);
     final edited = await reviews.submit(productId, rating: 4, comment: 'Êm chân', removeImages: [review.images.first]);
     expect(edited.images, [review.images.last]);
+    expect(edited.rewardCoins, 0, reason: 'sửa đánh giá không thưởng lại');
     final public = await reviews.productReviews(productId, page: 0, size: 5);
     expect(public.items.single.images, [review.images.last]);
     expect((await reviews.productReviews(productId, withImages: true, page: 0, size: 5)).items, hasLength(1));
@@ -421,9 +425,9 @@ void main() {
     expect(back, hasLength(1));
     expect(AppLink.parse(back.single.link), ProductLink(productId));
 
-    // Hoàn tiền trả hàng toàn bộ tiền hàng → thu lại hết 2.800 xu.
+    // Hoàn tiền trả hàng toàn bộ tiền hàng → thu lại hết 2.800 xu của đơn; còn 300 xu thưởng đánh giá.
     final wallet = await getIt<CoinRepository>().wallet(page: 0, size: 10);
-    expect(wallet.balance, 0);
+    expect(wallet.balance, 300);
     expect(wallet.history.items.first.type, CoinEntryType.revoke);
 
     // Chat: khách gửi ảnh kèm chú thích cho cửa hàng (multipart thật).

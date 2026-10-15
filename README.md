@@ -241,6 +241,8 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
   ẩn khi không có hoặc lỗi. Thẻ nhỏ `ProductMiniCard` dùng chung với dải "Đã xem gần đây". Chạm ảnh sản phẩm để xem
   toàn màn hình.
 - **Chi tiết đơn đã hoàn thành** (khách): mỗi món có nút **Đánh giá** mở thẳng form.
+- **Thưởng xu đánh giá**: form đánh giá hiện lời mời "+N xu" khi BE còn thưởng cho sản phẩm (100 xu viết đánh giá, 200
+  xu lần đầu kèm ảnh); gửi xong báo "Cảm ơn bạn đã đánh giá! +300 xu" (cộng cả lần viết và lần thêm ảnh).
 - **Ảnh trong đánh giá**: form đánh giá cho đính kèm tối đa 5 ảnh (bỏ ảnh quá 5MB, gỡ ảnh cũ bằng nút ×); gửi đánh giá
   xong app gỡ ảnh bị bỏ và tải từng ảnh mới. Ảnh hiện dưới mỗi đánh giá, chạm mở `ImageViewer` (vuốt chuyển ảnh, chụm để
   phóng to). Danh sách đánh giá có chip **Có ảnh**; trang sản phẩm có nút "Xem n đánh giá có ảnh".

@@ -39,13 +39,17 @@ class _Section extends StatelessWidget {
 
   Future<void> _write(BuildContext context, Review? existing) async {
     final cubit = context.read<ProductReviewsCubit>();
-    final draft = await ReviewFormSheet.show(context, productName: productName, existing: existing);
-    if (draft == null || !context.mounted) return;
-    await AppAction.run(
+    final draft = await ReviewFormSheet.show(
       context,
-      () => cubit.submit(draft),
-      successMessage: existing == null ? 'Cảm ơn bạn đã đánh giá!' : 'Đã lưu đánh giá',
+      productName: productName,
+      existing: existing,
+      rewardCoins: cubit.state.eligibility.rewardCoins,
     );
+    if (draft == null || !context.mounted) return;
+    final result = await AppAction.run(context, () => cubit.submit(draft));
+    if (result.isSuccess && context.mounted) {
+      AppToast.success(context, ReviewFormSheet.thanks(result.value!, edited: existing != null));
+    }
   }
 
   Future<void> _delete(BuildContext context, Review review) async {

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/color/app_colors.dart';
+import '../../../../core/color/status_colors.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/style/style.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/image_file_picker.dart';
 import '../../domain/review.dart';
 import 'stars.dart';
@@ -37,17 +39,26 @@ class ReviewDraft {
 
 /// Chấm sao, viết nhận xét, đính kèm tối đa 5 ảnh; [existing] = đánh giá cũ của khách (viết lại là sửa).
 class ReviewFormSheet extends StatefulWidget {
-  const ReviewFormSheet({super.key, this.productName, this.existing});
+  const ReviewFormSheet({super.key, this.productName, this.existing, this.rewardCoins = 0});
 
   final String? productName;
   final Review? existing;
 
-  static Future<ReviewDraft?> show(BuildContext context, {String? productName, Review? existing}) =>
+  /// Xu còn nhận được (BE tính): hiện lời mời "Đánh giá nhận +N xu".
+  final int rewardCoins;
+
+  static Future<ReviewDraft?> show(BuildContext context, {String? productName, Review? existing, int rewardCoins = 0}) =>
       AppDialogs.sheet<ReviewDraft>(
         context,
         title: existing == null ? 'Đánh giá sản phẩm' : 'Sửa đánh giá',
-        builder: (_) => ReviewFormSheet(productName: productName, existing: existing),
+        builder: (_) => ReviewFormSheet(productName: productName, existing: existing, rewardCoins: rewardCoins),
       );
+
+  /// Lời cảm ơn sau khi gửi, kèm số xu vừa nhận.
+  static String thanks(Review review, {required bool edited}) {
+    final base = edited ? 'Đã lưu đánh giá' : 'Cảm ơn bạn đã đánh giá!';
+    return review.rewardCoins > 0 ? '$base +${Fmt.number(review.rewardCoins)} xu' : base;
+  }
 
   @override
   State<ReviewFormSheet> createState() => _ReviewFormSheetState();
@@ -97,6 +108,14 @@ class _ReviewFormSheetState extends State<ReviewFormSheet> {
       children: [
         if (widget.productName != null)
           Text(widget.productName!, style: AppTextStyles.bodyStrong, textAlign: TextAlign.center),
+        if (widget.rewardCoins > 0) ...[
+          const Gap(AppSpacing.xs),
+          NoticeBanner(
+            text: 'Đánh giá nhận thêm xu: tổng cộng +${Fmt.number(widget.rewardCoins)} xu khi đánh giá kèm ảnh thực tế',
+            icon: Icons.monetization_on_outlined,
+            tone: StatusTone.warning,
+          ),
+        ],
         const Gap(AppSpacing.xs),
         StarPicker(value: _rating, onChanged: (v) => setState(() => _rating = v)),
         const Gap(AppSpacing.md),

@@ -475,13 +475,13 @@ class _ItemRow extends StatelessWidget {
       context,
       productName: item.productName,
       existing: eligibility.value?.mine,
+      rewardCoins: eligibility.value?.rewardCoins ?? 0,
     );
     if (draft == null || !context.mounted) return;
-    await AppAction.run(
-      context,
-      () => runAction(() => draft.submitTo(repository, productId)),
-      successMessage: 'Cảm ơn bạn đã đánh giá!',
-    );
+    final result = await AppAction.run(context, () => runAction(() => draft.submitTo(repository, productId)));
+    if (result.isSuccess && context.mounted) {
+      AppToast.success(context, ReviewFormSheet.thanks(result.value!, edited: eligibility.value?.mine != null));
+    }
   }
 
   @override

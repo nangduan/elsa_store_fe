@@ -41,7 +41,7 @@ void main() {
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () async => draft = await ReviewFormSheet.show(context, existing: existing),
+              onPressed: () async => draft = await ReviewFormSheet.show(context, existing: existing, rewardCoins: 200),
               child: const Text('mở'),
             ),
           ),
@@ -51,6 +51,7 @@ void main() {
     await tester.tap(find.text('mở'));
     await tester.pumpAndSettle();
     expect(find.text('Ảnh thực tế (2/5)'), findsOneWidget);
+    expect(find.textContaining('+200 xu'), findsOneWidget, reason: 'mời đánh giá kèm ảnh để nhận xu');
 
     await tester.tap(find.bySemanticsLabel('Bỏ ảnh').first);
     await tester.pumpAndSettle();

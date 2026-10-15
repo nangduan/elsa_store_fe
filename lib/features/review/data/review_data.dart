@@ -76,6 +76,7 @@ abstract final class ReviewModels {
         repliedAt: json.dateTime('repliedAt'),
         mine: json.flag('mine'),
         images: json.strings('images'),
+        rewardCoins: json.integer('rewardCoins'),
       );
 
   static ReviewSummary summary(Json json) {
@@ -99,6 +100,7 @@ abstract final class ReviewModels {
         _ => ReviewBlock.none,
       },
       mine: mine == null ? null : review(mine),
+      rewardCoins: json.integer('rewardCoins'),
     );
   }
 }
@@ -140,6 +142,8 @@ class ReviewRepositoryImpl implements ReviewRepository {
       'comment': text == null || text.isEmpty ? null : text,
     }))
         .parse(ReviewModels.review);
+    // Xu thưởng có thể đến từ lần viết và lần thêm ảnh: cộng lại để báo một lần.
+    var reward = review.rewardCoins;
     for (final url in removeImages) {
       review = (await _api.removeImage(productId, url)).parse(ReviewModels.review);
     }
@@ -147,8 +151,9 @@ class ReviewRepositoryImpl implements ReviewRepository {
     for (final image in addImages) {
       review = (await _api.addImages(productId, [MultipartFile.fromBytes(image.bytes, filename: image.name)]))
           .parse(ReviewModels.review);
+      reward += review.rewardCoins;
     }
-    return review;
+    return review.withReward(reward);
   }
 
   @override

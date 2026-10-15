@@ -82,6 +82,10 @@ void main() {
     expect(r.rating, 5, reason: 'kẹp về 1–5');
     expect(r.images, ['/uploads/reviews/a.png']);
     expect(ReviewModels.review({'id': 2, 'productId': 10, 'rating': 3}).images, isEmpty);
+    final rewarded = ReviewModels.review({'id': 3, 'productId': 10, 'rating': 5, 'rewardCoins': 100});
+    expect(ReviewFormSheet.thanks(rewarded, edited: false), 'Cảm ơn bạn đã đánh giá! +100 xu');
+    expect(ReviewFormSheet.thanks(rewarded.withReward(0), edited: true), 'Đã lưu đánh giá');
+    expect(ReviewModels.eligibility({'canReview': true, 'rewardCoins': 300}).rewardCoins, 300);
     expect(r.replied, isTrue);
     expect(r.edited, isTrue);
 
