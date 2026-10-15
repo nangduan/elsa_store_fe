@@ -255,16 +255,21 @@ class _Gallery extends StatelessWidget {
           onPageChanged: onPage,
           itemBuilder: (_, i) {
             final url = AppConfig.resolveImageUrl(images[i]);
-            return Container(
-              color: AppColors.surfaceSunk,
-              child: url == null
-                  ? null
-                  : Image.network(
-                      url,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) =>
-                          const Center(child: Icon(Icons.broken_image_outlined, color: AppColors.inkTertiary)),
-                    ),
+            // Chạm ảnh để xem toàn màn hình, phóng to được.
+            return GestureDetector(
+              onTap: () => ImageViewer.show(context, images, initial: i),
+              child: Container(
+                color: AppColors.surfaceSunk,
+                child: url == null
+                    ? null
+                    : Image.network(
+                        url,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Ảnh sản phẩm ${i + 1}',
+                        errorBuilder: (_, __, ___) =>
+                            const Center(child: Icon(Icons.broken_image_outlined, color: AppColors.inkTertiary)),
+                      ),
+              ),
             );
           },
         ),

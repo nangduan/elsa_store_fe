@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_skeleton/core/component/component.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
 import 'package:flutter_skeleton/core/storage/app_preferences.dart';
@@ -97,6 +98,25 @@ void main() {
     expect(find.text('Xem cửa hàng'), findsOneWidget);
     expect(find.text('Mua ngay'), findsOneWidget);
     expect(getIt<RecentlyViewedCubit>().state.single.id, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chạm ảnh sản phẩm mở trình xem toàn màn hình đúng ảnh đang xem', (tester) async {
+    await _pump(tester, {
+      'id': 1,
+      'name': 'Giày chạy bộ',
+      'basePrice': 500000,
+      'images': ['/uploads/products/a.png', '/uploads/products/b.png'],
+      'productVariants': [
+        {'id': 11, 'color': 'Đen', 'size': '42', 'price': 500000, 'status': 1},
+      ],
+    });
+    await tester.fling(find.byType(PageView).first, const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PageView).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ImageViewer), findsOneWidget);
+    expect(find.text('2/2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
