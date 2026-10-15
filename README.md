@@ -123,6 +123,8 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   `/payment/vn-pay-callback` và gửi nguyên tham số cho BE kiểm chữ ký — app không tự báo "đã trả". Trên web mở tab mới rồi
   đọc trạng thái đơn từ BE. Kết quả hiện ở `OrderResultScreen`; đơn VNPay chưa trả có nút trả lại ở chi tiết đơn.
 - Chi tiết đơn chỉ hiện các nút chuyển trạng thái BE cho phép (`allowedNextStatuses`).
+- **Mua lại**: đơn đã hoàn thành hoặc đã huỷ có nút mở thẳng màn thanh toán với đúng các món cũ (giá, khuyến mãi, tồn kho
+  được báo giá lại; sản phẩm đã ngừng bán thì BE báo lỗi rõ ràng).
 - **Trạng thái đơn:** Chờ xác nhận → Đã xác nhận → **Đang giao** (tím) → Hoàn thành, hoặc Đã huỷ. Cửa hàng bấm **Giao cho
   đơn vị vận chuyển** (đơn tại quầy không có bước này), rồi **Đã giao xong**; giao không thành thì huỷ để hàng về kho.
   Khách thấy nút **Đã nhận được hàng** khi đơn đang giao. Danh sách đơn có thêm bộ lọc "Đang giao", tổng quan có dòng

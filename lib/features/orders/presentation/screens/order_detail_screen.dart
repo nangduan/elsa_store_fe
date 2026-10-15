@@ -15,6 +15,7 @@ import '../../../../core/style/style.dart';
 import '../../../../core/text/text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../auth/presentation/session/session_cubit.dart';
+import '../../../checkout/domain/entities/checkout.dart';
 import '../../../checkout/presentation/payment/vnpay_flow.dart';
 import '../../data/models/order_item_response.dart';
 import '../../data/models/order_response.dart';
@@ -148,11 +149,24 @@ class _DetailViewState extends State<_DetailView> {
   List<Widget> _actions(OrderResponse order) {
     final cubit = context.read<OrderDetailCubit>();
     final role = _role;
-    if (order.isCancelled || role.isAdmin) return const [];
+    if (role.isAdmin) return const [];
     // BE gửi sẵn các bước được phép theo vai trò / trạng thái / thanh toán; BE cũ thì tự suy như trước.
     bool can(String status, bool fallback) => order.allows(status) ?? fallback;
     if (role.isCustomer) {
+      final reorder = [
+        for (final item in order.items)
+          if (item.productVariantId != null && (item.quantity ?? 0) > 0)
+            CheckoutLine(variantId: item.productVariantId!, quantity: item.quantity!),
+      ];
       return [
+        // Mua lại: mở màn thanh toán với đúng các món cũ; giá, khuyến mãi, tồn kho được báo giá lại từ BE.
+        if ((order.isCompleted || order.isCancelled) && reorder.isNotEmpty)
+          AppButton(
+            label: 'Mua lại',
+            icon: Icons.replay_rounded,
+            expand: true,
+            onPressed: () => context.router.push(CheckoutRoute(lines: reorder)),
+          ),
         if (order.canRequestReturn(DateTime.now()) && order.id != null)
           AppButton.secondary(
             label: 'Yêu cầu trả hàng',
@@ -196,6 +210,7 @@ class _DetailViewState extends State<_DetailView> {
           ),
       ];
     }
+    if (order.isCancelled) return const [];
     return [
       if (can('DA_XAC_NHAN', order.isNew))
         AppButton(
