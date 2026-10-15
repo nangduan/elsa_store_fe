@@ -43,7 +43,7 @@ class _Section extends StatelessWidget {
     if (draft == null || !context.mounted) return;
     await AppAction.run(
       context,
-      () => cubit.submit(rating: draft.rating, comment: draft.comment),
+      () => cubit.submit(draft),
       successMessage: existing == null ? 'Cảm ơn bạn đã đánh giá!' : 'Đã lưu đánh giá',
     );
   }
@@ -99,6 +99,17 @@ class _Section extends StatelessWidget {
               else ...[
                 const Gap(AppSpacing.xs),
                 _SummaryCard(summary: summary),
+                if (summary.withImages > 0)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => context.router.push(
+                        ProductReviewsRoute(productId: productId, productName: productName, onlyWithImages: true),
+                      ),
+                      icon: const Icon(Icons.photo_library_outlined, size: 18),
+                      label: Text('Xem ${summary.withImages} đánh giá có ảnh'),
+                    ),
+                  ),
               ],
               const Gap(AppSpacing.sm),
               if (state.eligibility.canReview)

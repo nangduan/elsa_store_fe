@@ -7,6 +7,7 @@ import '../../../core/bloc/paged_cubit.dart';
 import '../../../core/network/app_exception.dart';
 import '../../../core/network/paged.dart';
 import '../domain/review.dart';
+import 'widgets/review_form_sheet.dart';
 
 class ProductReviewsState extends Equatable {
   const ProductReviewsState({
@@ -78,8 +79,8 @@ class ProductReviewsCubit extends Cubit<ProductReviewsState> {
     }
   }
 
-  Future<ActionResult<Review>> submit({required int rating, String? comment}) async {
-    final result = await runAction(() => _repository.submit(productId, rating: rating, comment: comment));
+  Future<ActionResult<Review>> submit(ReviewDraft draft) async {
+    final result = await runAction(() => draft.submitTo(_repository, productId));
     if (result.isSuccess) await load();
     return result;
   }
@@ -99,18 +100,28 @@ class ReviewListCubit extends PagedCubit<Review> {
   final ReviewRepository _repository;
   late int productId;
   int? rating;
+  bool withImages = false;
 
-  ReviewListCubit init(int productId) {
+  ReviewListCubit init(int productId, {bool withImages = false}) {
     this.productId = productId;
+    this.withImages = withImages;
     return this;
   }
 
   @override
   Future<Paged<Review>> fetch({required int page, required int size}) =>
-      _repository.productReviews(productId, rating: rating, page: page, size: size);
+      _repository.productReviews(productId, rating: rating, withImages: withImages, page: page, size: size);
 
+  /// Các bộ lọc loại trừ nhau: tất cả / có ảnh / theo số sao.
   Future<void> filter(int? stars) {
     rating = stars;
+    withImages = false;
+    return load();
+  }
+
+  Future<void> onlyWithImages() {
+    rating = null;
+    withImages = true;
     return load();
   }
 }

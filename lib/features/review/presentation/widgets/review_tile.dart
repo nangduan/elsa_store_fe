@@ -62,6 +62,25 @@ class ReviewTile extends StatelessWidget {
           const Gap(AppSpacing.xxs),
           Text(r.comment!, style: AppTextStyles.body),
         ],
+        if (r.images.isNotEmpty) ...[
+          const Gap(AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (var i = 0; i < r.images.length; i++)
+                Semantics(
+                  button: true,
+                  label: 'Ảnh đánh giá ${i + 1}',
+                  child: InkWell(
+                    borderRadius: AppRadius.smAll,
+                    onTap: () => ImageViewer.show(context, r.images, initial: i),
+                    child: NetworkThumb(path: r.images[i], size: 64),
+                  ),
+                ),
+            ],
+          ),
+        ],
         if (r.replied) ...[
           const Gap(AppSpacing.xs),
           Container(

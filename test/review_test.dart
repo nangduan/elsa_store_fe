@@ -1,10 +1,12 @@
 import 'package:flutter_skeleton/core/bloc/load_state.dart';
 import 'package:flutter_skeleton/core/network/app_exception.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
+import 'package:flutter_skeleton/core/utils/image_file_picker.dart';
 import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
 import 'package:flutter_skeleton/features/review/data/review_data.dart';
 import 'package:flutter_skeleton/features/review/domain/review.dart';
 import 'package:flutter_skeleton/features/review/presentation/review_cubits.dart';
+import 'package:flutter_skeleton/features/review/presentation/widgets/review_form_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Review _review(int id, {bool replied = false}) =>
@@ -12,12 +14,21 @@ Review _review(int id, {bool replied = false}) =>
 
 class _FakeRepository implements ReviewRepository {
   bool eligibilityFails = false;
-  final submitted = <(int, String?)>[];
+  final submitted = <(int, String?, List<String>, List<String>)>[];
   final replies = <(int, String)>[];
+  final listed = <(int?, bool)>[];
 
   @override
-  Future<Paged<Review>> productReviews(int productId, {int? rating, required int page, required int size}) async =>
-      Paged(items: [_review(1), _review(2)], page: 0, size: size, totalElements: 2, totalPages: 1);
+  Future<Paged<Review>> productReviews(
+    int productId, {
+    int? rating,
+    bool withImages = false,
+    required int page,
+    required int size,
+  }) async {
+    listed.add((rating, withImages));
+    return Paged(items: [_review(1), _review(2)], page: 0, size: size, totalElements: 2, totalPages: 1);
+  }
 
   @override
   Future<ReviewSummary> summary(int productId) async =>
@@ -30,8 +41,14 @@ class _FakeRepository implements ReviewRepository {
   }
 
   @override
-  Future<Review> submit(int productId, {required int rating, String? comment}) async {
-    submitted.add((rating, comment));
+  Future<Review> submit(
+    int productId, {
+    required int rating,
+    String? comment,
+    List<String> removeImages = const [],
+    List<PickedImage> addImages = const [],
+  }) async {
+    submitted.add((rating, comment, removeImages, [for (final i in addImages) i.name]));
     return Review(id: 9, productId: productId, rating: rating, comment: comment, mine: true);
   }
 
@@ -60,8 +77,11 @@ void main() {
       'storeReply': 'Cam on ban',
       'mine': true,
       'createdAt': '2026-10-15T09:00:00',
+      'images': ['/uploads/reviews/a.png'],
     });
     expect(r.rating, 5, reason: 'kẹp về 1–5');
+    expect(r.images, ['/uploads/reviews/a.png']);
+    expect(ReviewModels.review({'id': 2, 'productId': 10, 'rating': 3}).images, isEmpty);
     expect(r.replied, isTrue);
     expect(r.edited, isTrue);
 
@@ -95,10 +115,24 @@ void main() {
     expect(cubit.state.eligibility.canReview, isFalse);
 
     repo.eligibilityFails = false;
-    final result = await cubit.submit(rating: 5, comment: 'Dep');
+    final result = await cubit.submit(const ReviewDraft(rating: 5, comment: 'Dep'));
     expect(result.isSuccess, isTrue);
-    expect(repo.submitted.single, (5, 'Dep'));
+    final (rating, comment, removed, added) = repo.submitted.single;
+    expect((rating, comment), (5, 'Dep'));
+    expect([...removed, ...added], isEmpty);
     expect(cubit.state.eligibility.canReview, isTrue, reason: 'tải lại sau khi gửi');
+    await cubit.close();
+  });
+
+  test('lọc đánh giá: có ảnh / theo số sao loại trừ nhau', () async {
+    final repo = _FakeRepository();
+    final cubit = ReviewListCubit(repo).init(10, withImages: true);
+    await cubit.load();
+    await cubit.filter(5);
+    await cubit.onlyWithImages();
+    await cubit.filter(null);
+    expect(repo.listed, [(null, true), (5, false), (null, true), (null, false)]);
+    expect(ReviewModels.summary({'count': 3, 'withImages': 2}).withImages, 2);
     await cubit.close();
   });
 

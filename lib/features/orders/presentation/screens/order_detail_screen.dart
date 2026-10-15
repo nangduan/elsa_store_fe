@@ -460,7 +460,7 @@ class _ItemRow extends StatelessWidget {
     if (draft == null || !context.mounted) return;
     await AppAction.run(
       context,
-      () => runAction(() => repository.submit(productId, rating: draft.rating, comment: draft.comment)),
+      () => runAction(() => draft.submitTo(repository, productId)),
       successMessage: 'Cảm ơn bạn đã đánh giá!',
     );
   }

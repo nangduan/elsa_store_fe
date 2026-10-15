@@ -47,7 +47,13 @@ class _Reviews implements ReviewRepository {
   Future<ReviewSummary> summary(int productId) async => const ReviewSummary();
 
   @override
-  Future<Paged<Review>> productReviews(int productId, {int? rating, required int page, required int size}) async =>
+  Future<Paged<Review>> productReviews(
+    int productId, {
+    int? rating,
+    bool withImages = false,
+    required int page,
+    required int size,
+  }) async =>
       const Paged.empty();
 
   @override

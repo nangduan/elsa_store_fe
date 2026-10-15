@@ -10,18 +10,21 @@ import '../domain/review.dart';
 import 'review_cubits.dart';
 import 'widgets/review_tile.dart';
 
-/// Mọi đánh giá của một sản phẩm, lọc theo số sao.
+/// Mọi đánh giá của một sản phẩm, lọc theo số sao hoặc chỉ đánh giá có ảnh.
 @RoutePage()
 class ProductReviewsScreen extends StatelessWidget {
-  const ProductReviewsScreen({super.key, required this.productId, this.productName});
+  const ProductReviewsScreen({super.key, required this.productId, this.productName, this.onlyWithImages = false});
 
   final int productId;
   final String? productName;
 
+  /// Mở sẵn bộ lọc "Có ảnh".
+  final bool onlyWithImages;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<ReviewListCubit>().init(productId)..load(),
+      create: (_) => getIt<ReviewListCubit>().init(productId, withImages: onlyWithImages)..load(),
       child: Builder(
         builder: (context) {
           final cubit = context.read<ReviewListCubit>();
@@ -38,11 +41,28 @@ class ProductReviewsScreen extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       children: [
-                        for (final stars in <int?>[null, 5, 4, 3, 2, 1])
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: ChoiceChip(
+                            label: const Text('Tất cả'),
+                            selected: cubit.rating == null && !cubit.withImages,
+                            onSelected: (_) => cubit.filter(null),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: ChoiceChip(
+                            avatar: const Icon(Icons.photo_outlined, size: 16),
+                            label: const Text('Có ảnh'),
+                            selected: cubit.withImages,
+                            onSelected: (_) => cubit.onlyWithImages(),
+                          ),
+                        ),
+                        for (final stars in const [5, 4, 3, 2, 1])
                           Padding(
                             padding: const EdgeInsets.only(right: AppSpacing.xs),
                             child: ChoiceChip(
-                              label: Text(stars == null ? 'Tất cả' : '$stars sao'),
+                              label: Text('$stars sao'),
                               selected: cubit.rating == stars,
                               onSelected: (_) => cubit.filter(stars),
                             ),

@@ -5,6 +5,7 @@ export 'app_text_field.dart';
 export 'display_widgets.dart';
 export 'feedback.dart';
 export 'gap.dart';
+export 'image_viewer.dart';
 export 'paged_list_view.dart';
 export 'price_text.dart';
 export 'state_illustration.dart';

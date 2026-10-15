@@ -218,6 +218,9 @@ khỏi app; đánh giá, yêu thích và đã xem gần đây nay là tính năn
   nhận hàng thấy nút **Viết đánh giá** / **Sửa đánh giá của bạn** và nút xoá (`ReviewFormSheet`: chọn sao, nhận xét ≤ 1000 ký tự); chưa mua
   thì có dòng nhắc. Thẻ sản phẩm ở trang chủ và kết quả tìm kiếm có huy hiệu ★ điểm (số đánh giá).
 - **Chi tiết đơn đã hoàn thành** (khách): mỗi món có nút **Đánh giá** mở thẳng form.
+- **Ảnh trong đánh giá**: form đánh giá cho đính kèm tối đa 5 ảnh (bỏ ảnh quá 5MB, gỡ ảnh cũ bằng nút ×); gửi đánh giá
+  xong app gỡ ảnh bị bỏ và tải từng ảnh mới. Ảnh hiện dưới mỗi đánh giá, chạm mở `ImageViewer` (vuốt chuyển ảnh, chụm để
+  phóng to). Danh sách đánh giá có chip **Có ảnh**; trang sản phẩm có nút "Xem n đánh giá có ảnh".
 - **Cửa hàng**: mục **Đánh giá của khách** (`StoreReviewsScreen`, trong menu của chủ / quản lý / nhân viên) — lọc **Chưa trả
   lời** và số sao; chạm một đánh giá để trả lời hoặc sửa phản hồi (khách và mọi người đều thấy).
 - **Yêu thích**: nút trái tim (`FavoriteButton`) trên thẻ sản phẩm và trang sản phẩm; khách chưa đăng nhập bấm thì được

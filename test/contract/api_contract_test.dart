@@ -319,8 +319,20 @@ void main() {
 
     final reviews = getIt<ReviewRepository>();
     expect((await reviews.eligibility(productId)).canReview, isTrue);
-    final review = await reviews.submit(productId, rating: 5, comment: 'Êm chân');
+    final review = await reviews.submit(
+      productId,
+      rating: 5,
+      comment: 'Êm chân',
+      addImages: [PickedImage(name: 'r1.png', bytes: _png), PickedImage(name: 'r2.png', bytes: _png)],
+    );
     expect(review.rating, 5);
+    expect(review.images, hasLength(2));
+    final edited = await reviews.submit(productId, rating: 4, comment: 'Êm chân', removeImages: [review.images.first]);
+    expect(edited.images, [review.images.last]);
+    final public = await reviews.productReviews(productId, page: 0, size: 5);
+    expect(public.items.single.images, [review.images.last]);
+    expect((await reviews.productReviews(productId, withImages: true, page: 0, size: 5)).items, hasLength(1));
+    expect((await reviews.summary(productId)).withImages, 1);
 
     final request = await getIt<ReturnRepository>().create(
       orderId: orderId,

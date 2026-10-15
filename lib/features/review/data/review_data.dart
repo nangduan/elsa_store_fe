@@ -5,6 +5,7 @@ import 'package:retrofit/retrofit.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/network/json_reader.dart';
 import '../../../core/network/paged.dart';
+import '../../../core/utils/image_file_picker.dart';
 import '../domain/review.dart';
 
 part 'review_data.g.dart';
@@ -17,6 +18,7 @@ abstract class ReviewApi {
   Future<ApiResponse> productReviews(
     @Path('id') int productId,
     @Query('rating') int? rating,
+    @Query('withImages') bool withImages,
     @Query('page') int page,
     @Query('size') int size,
   );
@@ -29,6 +31,13 @@ abstract class ReviewApi {
 
   @POST('/products/{id}/reviews')
   Future<ApiResponse> submit(@Path('id') int productId, @Body() Map<String, dynamic> body);
+
+  @POST('/products/{id}/reviews/me/images')
+  @MultiPart()
+  Future<ApiResponse> addImages(@Path('id') int productId, @Part(name: 'files') List<MultipartFile> files);
+
+  @DELETE('/products/{id}/reviews/me/images')
+  Future<ApiResponse> removeImage(@Path('id') int productId, @Query('url') String url);
 
   @DELETE('/reviews/{id}')
   Future<ApiResponse> delete(@Path('id') int reviewId);
@@ -66,6 +75,7 @@ abstract final class ReviewModels {
         storeReply: json.strOrNull('storeReply'),
         repliedAt: json.dateTime('repliedAt'),
         mine: json.flag('mine'),
+        images: json.strings('images'),
       );
 
   static ReviewSummary summary(Json json) {
@@ -74,6 +84,7 @@ abstract final class ReviewModels {
       average: json.doubleOrNull('average'),
       count: json.integer('count'),
       distribution: {for (var stars = 1; stars <= 5; stars++) stars: raw.integer('$stars')},
+      withImages: json.integer('withImages'),
     );
   }
 
@@ -99,8 +110,14 @@ class ReviewRepositoryImpl implements ReviewRepository {
   final ReviewApi _api;
 
   @override
-  Future<Paged<Review>> productReviews(int productId, {int? rating, required int page, required int size}) async =>
-      (await _api.productReviews(productId, rating, page, size)).parsePage(ReviewModels.review);
+  Future<Paged<Review>> productReviews(
+    int productId, {
+    int? rating,
+    bool withImages = false,
+    required int page,
+    required int size,
+  }) async =>
+      (await _api.productReviews(productId, rating, withImages, page, size)).parsePage(ReviewModels.review);
 
   @override
   Future<ReviewSummary> summary(int productId) async => (await _api.summary(productId)).parse(ReviewModels.summary);
@@ -110,13 +127,28 @@ class ReviewRepositoryImpl implements ReviewRepository {
       (await _api.eligibility(productId)).parse(ReviewModels.eligibility);
 
   @override
-  Future<Review> submit(int productId, {required int rating, String? comment}) async {
+  Future<Review> submit(
+    int productId, {
+    required int rating,
+    String? comment,
+    List<String> removeImages = const [],
+    List<PickedImage> addImages = const [],
+  }) async {
     final text = comment?.trim();
-    return (await _api.submit(productId, {
+    var review = (await _api.submit(productId, {
       'rating': rating,
       'comment': text == null || text.isEmpty ? null : text,
     }))
         .parse(ReviewModels.review);
+    for (final url in removeImages) {
+      review = (await _api.removeImage(productId, url)).parse(ReviewModels.review);
+    }
+    // Từng ảnh một: ảnh điện thoại vài MB, gửi chung dễ vượt giới hạn request của BE.
+    for (final image in addImages) {
+      review = (await _api.addImages(productId, [MultipartFile.fromBytes(image.bytes, filename: image.name)]))
+          .parse(ReviewModels.review);
+    }
+    return review;
   }
 
   @override

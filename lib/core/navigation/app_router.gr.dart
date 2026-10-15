@@ -1176,6 +1176,7 @@ class ProductReviewsRoute extends PageRouteInfo<ProductReviewsRouteArgs> {
     Key? key,
     required int productId,
     String? productName,
+    bool onlyWithImages = false,
     List<PageRouteInfo>? children,
   }) : super(
          ProductReviewsRoute.name,
@@ -1183,6 +1184,7 @@ class ProductReviewsRoute extends PageRouteInfo<ProductReviewsRouteArgs> {
            key: key,
            productId: productId,
            productName: productName,
+           onlyWithImages: onlyWithImages,
          ),
          initialChildren: children,
        );
@@ -1197,6 +1199,7 @@ class ProductReviewsRoute extends PageRouteInfo<ProductReviewsRouteArgs> {
         key: args.key,
         productId: args.productId,
         productName: args.productName,
+        onlyWithImages: args.onlyWithImages,
       );
     },
   );
@@ -1207,6 +1210,7 @@ class ProductReviewsRouteArgs {
     this.key,
     required this.productId,
     this.productName,
+    this.onlyWithImages = false,
   });
 
   final Key? key;
@@ -1215,9 +1219,11 @@ class ProductReviewsRouteArgs {
 
   final String? productName;
 
+  final bool onlyWithImages;
+
   @override
   String toString() {
-    return 'ProductReviewsRouteArgs{key: $key, productId: $productId, productName: $productName}';
+    return 'ProductReviewsRouteArgs{key: $key, productId: $productId, productName: $productName, onlyWithImages: $onlyWithImages}';
   }
 
   @override
@@ -1226,11 +1232,16 @@ class ProductReviewsRouteArgs {
     if (other is! ProductReviewsRouteArgs) return false;
     return key == other.key &&
         productId == other.productId &&
-        productName == other.productName;
+        productName == other.productName &&
+        onlyWithImages == other.onlyWithImages;
   }
 
   @override
-  int get hashCode => key.hashCode ^ productId.hashCode ^ productName.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      productId.hashCode ^
+      productName.hashCode ^
+      onlyWithImages.hashCode;
 }
 
 /// generated route for

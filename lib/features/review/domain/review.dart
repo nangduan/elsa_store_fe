@@ -1,4 +1,8 @@
 import '../../../core/network/paged.dart';
+import '../../../core/utils/image_file_picker.dart';
+
+/// Số ảnh tối đa khách đính kèm một đánh giá (BE chặn cùng giới hạn).
+const maxReviewImages = 5;
 
 class Review {
   const Review({
@@ -15,6 +19,7 @@ class Review {
     this.storeReply,
     this.repliedAt,
     this.mine = false,
+    this.images = const [],
   });
 
   final int id;
@@ -33,11 +38,14 @@ class Review {
   final DateTime? repliedAt;
   final bool mine;
 
+  /// Ảnh khách đính kèm (đường dẫn `/uploads/reviews/...`).
+  final List<String> images;
+
   bool get replied => (storeReply ?? '').isNotEmpty;
 }
 
 class ReviewSummary {
-  const ReviewSummary({this.average, this.count = 0, this.distribution = const {}});
+  const ReviewSummary({this.average, this.count = 0, this.distribution = const {}, this.withImages = 0});
 
   /// `null` khi chưa có đánh giá.
   final double? average;
@@ -45,6 +53,9 @@ class ReviewSummary {
 
   /// Số lượt theo số sao 1..5.
   final Map<int, int> distribution;
+
+  /// Số đánh giá có ảnh.
+  final int withImages;
 
   /// Tỷ lệ 0–1 của một mức sao — để vẽ thanh phân bố.
   double share(int stars) => count == 0 ? 0 : (distribution[stars] ?? 0) / count;
@@ -63,13 +74,27 @@ class ReviewEligibility {
 }
 
 abstract interface class ReviewRepository {
-  Future<Paged<Review>> productReviews(int productId, {int? rating, required int page, required int size});
+  /// [withImages] = chỉ đánh giá có ảnh.
+  Future<Paged<Review>> productReviews(
+    int productId, {
+    int? rating,
+    bool withImages = false,
+    required int page,
+    required int size,
+  });
 
   Future<ReviewSummary> summary(int productId);
 
   Future<ReviewEligibility> eligibility(int productId);
 
-  Future<Review> submit(int productId, {required int rating, String? comment});
+  /// Viết / sửa đánh giá rồi gỡ [removeImages] và tải [addImages] (từng ảnh một); trả đánh giá sau cùng.
+  Future<Review> submit(
+    int productId, {
+    required int rating,
+    String? comment,
+    List<String> removeImages = const [],
+    List<PickedImage> addImages = const [],
+  });
 
   Future<void> delete(int reviewId);
 
