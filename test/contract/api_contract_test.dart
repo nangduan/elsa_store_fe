@@ -1,0 +1,261 @@
+// Test hợp đồng app <-> BE: dựng đồ thị DI thật của app, gọi BE đang chạy qua đúng các repository / API mà màn hình dùng.
+// Bắt các lỗi mà test đơn vị không thấy: gửi sai định dạng (JSON / multipart), sai tên trường, đọc sai phản hồi.
+//
+// Mặc định bỏ qua. Chạy với một BE thử (CSDL rỗng, có tài khoản admin123 / admin123):
+//   flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/elsa-store/api
+// Mỗi lần chạy tạo cửa hàng, khách, đơn mới (tên có hậu tố thời gian) nên chạy lại nhiều lần được.
+
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_skeleton/core/di/injector.dart';
+import 'package:flutter_skeleton/core/enums/app_enums.dart';
+import 'package:flutter_skeleton/features/admin/data/models/category_request.dart';
+import 'package:flutter_skeleton/features/admin/data/models/product_request.dart';
+import 'package:flutter_skeleton/features/admin/data/models/product_variant_request.dart';
+import 'package:flutter_skeleton/features/admin/data/models/supplier_request.dart';
+import 'package:flutter_skeleton/features/admin/domain/repositories/category_repository.dart';
+import 'package:flutter_skeleton/features/admin/domain/repositories/product_repository.dart' as admin;
+import 'package:flutter_skeleton/features/admin/domain/repositories/product_variant_repository.dart';
+import 'package:flutter_skeleton/features/admin/domain/repositories/supplier_repository.dart';
+import 'package:flutter_skeleton/features/auth/data/models/login_request.dart';
+import 'package:flutter_skeleton/features/auth/data/models/register_request.dart';
+import 'package:flutter_skeleton/features/auth/domain/repositories/auth_repository.dart';
+import 'package:flutter_skeleton/features/cart/domain/repositories/cart_repository.dart';
+import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
+import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
+import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
+import 'package:flutter_skeleton/features/inventory/domain/entities/inventory.dart';
+import 'package:flutter_skeleton/features/inventory/domain/repositories/inventory_repository.dart';
+import 'package:flutter_skeleton/features/member/domain/entities/member.dart';
+import 'package:flutter_skeleton/features/member/domain/repositories/member_repository.dart';
+import 'package:flutter_skeleton/features/orders/data/models/create_order_item_request.dart';
+import 'package:flutter_skeleton/features/orders/domain/repositories/order_repository.dart';
+import 'package:flutter_skeleton/features/promotion/domain/entities/promotion.dart';
+import 'package:flutter_skeleton/features/promotion/domain/repositories/promotion_repository.dart';
+import 'package:flutter_skeleton/features/report/domain/entities/report.dart';
+import 'package:flutter_skeleton/features/report/domain/repositories/report_repository.dart';
+import 'package:flutter_skeleton/features/returns/domain/return_request.dart';
+import 'package:flutter_skeleton/features/review/domain/review.dart';
+import 'package:flutter_skeleton/features/store/domain/entities/store.dart';
+import 'package:flutter_skeleton/features/store/domain/repositories/store_repository.dart';
+import 'package:flutter_skeleton/features/wishlist/wishlist.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _enabled = bool.fromEnvironment('ELSA_CONTRACT');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // Test widget mặc định chặn mọi request HTTP; test này cần gọi BE thật.
+  HttpOverrides.global = null;
+
+  final suffix = DateTime.now().millisecondsSinceEpoch.toString().substring(7);
+  late int categoryId;
+  late int storeId;
+  late int productId;
+  late int variantId;
+  late int customerUserId;
+  late int orderId;
+
+  Future<void> loginAs(String username, [String password = '123456']) =>
+      getIt<AuthRepository>().login(LoginRequest(username: username, password: password));
+
+  setUpAll(() async {
+    if (!_enabled) return;
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    await configureDependencies();
+  });
+
+  test('ADMIN: danh mục; mở và duyệt cửa hàng', () async {
+    await loginAs('admin123', 'admin123');
+    final category = await getIt<CategoryRepository>().createCategory(CategoryRequest(name: 'Contract $suffix'));
+    categoryId = category!.id!;
+    final renamed = await getIt<CategoryRepository>().updateCategory(categoryId, CategoryRequest(name: 'Contract2 $suffix'));
+    expect(renamed?.name, 'Contract2 $suffix');
+
+    final registered = await getIt<StoreRepository>().register(
+      username: 'ct$suffix',
+      password: '123456',
+      details: StoreDetails(
+        storeName: 'Contract $suffix',
+        ownerName: 'Chủ Contract',
+        email: 'ct$suffix@example.com',
+        phone: '0911000000',
+        address: '1 Nguyễn Huệ',
+      ),
+    );
+    storeId = registered.id;
+    expect(registered.isPending, isTrue);
+    final approved = await getIt<StoreRepository>().approve(storeId);
+    expect(approved.isApproved, isTrue);
+  }, skip: !_enabled);
+
+  test('Chủ cửa hàng: nhân sự, sản phẩm, phân loại, kho, nhà cung cấp, phiếu nhập, khuyến mãi, cài đặt', () async {
+    await loginAs('ct$suffix');
+    final staff = await getIt<MemberRepository>().create(
+      NewMember(username: 'cs$suffix', password: '123456', fullName: 'NV Contract', role: Role.staff),
+    );
+    expect(staff.role, Role.staff);
+
+    final product = await getIt<admin.ProductRepository>().createProduct(
+      ProductRequest(name: 'Giày contract $suffix', description: 'Mô tả', basePrice: 300000, categoryId: categoryId),
+    );
+    productId = product!.id!;
+    final updated = await getIt<admin.ProductRepository>().updateProduct(
+      productId,
+      ProductRequest(name: 'Giày contract $suffix', description: 'Mô tả mới', basePrice: 320000, categoryId: categoryId),
+    );
+    expect(updated?.basePrice, 320000);
+    expect((await getIt<admin.ProductRepository>().getProducts()).any((p) => p.id == productId), isTrue);
+
+    final variant = await getIt<ProductVariantRepository>().createProductVariant(
+      ProductVariantRequest(productId: productId, color: 'Đen', size: '42', sku: 'CT-$suffix', price: 320000, status: 1),
+    );
+    variantId = variant!.id!;
+    await getIt<ProductVariantRepository>().updateProductVariant(
+      variantId,
+      ProductVariantRequest(productId: productId, color: 'Đen', size: '42', sku: 'CT-$suffix', price: 300000, status: 1),
+    );
+    final variants = await getIt<ProductVariantRepository>().getProductVariants(productId);
+    expect(variants.single.price, 300000);
+
+    final stock = await getIt<InventoryRepository>().adjust(variantId, quantity: 20, minQuantity: 3, costPrice: 180000);
+    expect(stock.quantity, 20);
+
+    final supplier = await getIt<SupplierRepository>().createSupplier(
+      SupplierRequest(name: 'NCC $suffix', phone: '0281234567', address: '2 Lê Lợi', email: 'ncc$suffix@example.com'),
+    );
+    final draft = PurchaseDraft(
+      supplierId: supplier!.id,
+      note: 'Đợt 1',
+      lines: [PurchaseLine(variantId: variantId, productName: 'Giày', quantity: 5, unitPrice: 200000)],
+    );
+    final purchase = await getIt<InventoryRepository>().savePurchaseOrder(draft);
+    final received = await getIt<InventoryRepository>().receivePurchaseOrder(purchase.id);
+    expect(received.status, PurchaseStatus.received);
+    expect((await getIt<InventoryRepository>().movements(variantId, page: 0, size: 10)).items, isNotEmpty);
+
+    final coupon = await getIt<PromotionRepository>().save(PromotionDraft(
+      name: 'Mã 20K',
+      kind: PromotionKind.amount,
+      value: 20000,
+      scope: PromotionScope.coupon,
+      couponCode: 'CT$suffix',
+      minOrderValue: 100000,
+    ));
+    expect(coupon.couponCode, 'CT$suffix');
+
+    final shipping = await getIt<StoreRepository>().updateShipping(shippingFee: 25000, freeShippingThreshold: 1000000);
+    expect(shipping.shippingFee, 25000);
+    expect((await getIt<StoreRepository>().updatePause(paused: true, note: 'Thử')).paused, isTrue);
+    expect((await getIt<StoreRepository>().updatePause(paused: false)).paused, isFalse);
+  }, skip: !_enabled);
+
+  test('Khách: đăng ký, giỏ hàng, sổ địa chỉ, báo giá có mã + phí giao, đặt hàng, yêu thích', () async {
+    await getIt<AuthRepository>().register(RegisterRequest(
+      username: 'ck$suffix',
+      password: '123456',
+      email: 'ck$suffix@example.com',
+      phone: '0933$suffix',
+      fullName: 'Khách Contract',
+    ));
+    final auth = await getIt<AuthRepository>().login(LoginRequest(username: 'ck$suffix', password: '123456'));
+    customerUserId = auth.user!.id!;
+
+    final cart = getIt<CartRepository>();
+    final added = await cart.addItem(customerUserId, variantId, 2);
+    final item = added!.items.firstWhere((i) => i.productVariantId == variantId);
+    await cart.updateItemQuantity(customerUserId, item.id!, 1);
+    final emptied = await cart.deleteItem(customerUserId, item.id!);
+    expect(emptied?.items.where((i) => i.productVariantId == variantId), isEmpty);
+
+    final checkout = getIt<CheckoutRepository>();
+    final address = await checkout.saveAddress(
+      const ShippingAddress(fullName: 'Khách Contract', phone: '0901234567', detail: '12 Lê Lợi', province: 'TP HCM'),
+    );
+    expect((await checkout.addresses()).any((a) => a.id == address.id), isTrue);
+    final lines = [CheckoutLine(variantId: variantId, quantity: 1)];
+    final quote = await checkout.quote(lines, couponCode: 'CT$suffix');
+    expect(quote.orderDiscount, 20000);
+    expect(quote.shippingFee, 25000);
+    expect(quote.total, 300000 - 20000 + 25000);
+    expect((await checkout.coupons(storeId)).any((c) => c.code == 'CT$suffix'), isTrue);
+
+    final order = await checkout.placeOrder(
+      lines: lines,
+      address: address,
+      method: PaymentMethod.cod,
+      couponCode: 'CT$suffix',
+      note: 'Contract',
+    );
+    orderId = order.id!;
+    expect(order.finalAmount, 305000);
+    expect(order.shippingFee, 25000);
+
+    final wishlist = getIt<WishlistRepository>();
+    expect(await wishlist.add(productId), contains(productId));
+    expect((await wishlist.products()).any((p) => p.id == productId), isTrue);
+    expect(await wishlist.remove(productId), isNot(contains(productId)));
+  }, skip: !_enabled);
+
+  test('Nhân viên: danh sách đơn phân trang, xác nhận, giao; khách nhận hàng, đánh giá, trả hàng', () async {
+    await loginAs('cs$suffix');
+    final orders = getIt<OrderRepository>();
+    final page = await orders.page(status: 'CHUA_XAC_NHAN', keyword: '0901234567', page: 0, size: 20);
+    expect(page.items.any((o) => o.id == orderId), isTrue);
+    expect((await orders.counts())['CHUA_XAC_NHAN'], greaterThanOrEqualTo(1));
+    await orders.updateStatus(orderId, 'DA_XAC_NHAN');
+    final shipping = await orders.updateStatus(orderId, 'DANG_GIAO');
+    expect(shipping.isShipping, isTrue);
+
+    final customers = getIt<CustomerRepository>();
+    final walkIn = await customers.create(CustomerInput(fullName: 'Khách lẻ $suffix', phone: '0944$suffix'));
+    expect((await customers.search('0944$suffix')).any((c) => c.id == walkIn.id), isTrue);
+    // Đơn tại quầy: không tính phí giao.
+    final counter = await orders.createCounterOrder(
+      customerId: walkIn.id,
+      items: [CreateOrderItemRequest(productVariantId: variantId, quantity: 1)],
+    );
+    expect(counter.finalAmount, 300000);
+
+    await loginAs('ck$suffix');
+    final done = await orders.updateStatus(orderId, 'HOAN_THANH');
+    expect(done.isCompleted, isTrue);
+    expect(done.returnDeadline, isNotNull);
+
+    final reviews = getIt<ReviewRepository>();
+    expect((await reviews.eligibility(productId)).canReview, isTrue);
+    final review = await reviews.submit(productId, rating: 5, comment: 'Êm chân');
+    expect(review.rating, 5);
+
+    final request = await getIt<ReturnRepository>().create(
+      orderId: orderId,
+      items: [(productVariantId: variantId, quantity: 1)],
+      reason: 'Sai kích cỡ',
+    );
+    expect(request.status, ReturnStatus.pending);
+    expect(request.suggestedRefund, 280000, reason: 'giá đã trả sau mã giảm, không gồm phí giao');
+  }, skip: !_enabled);
+
+  test('Chủ: duyệt và hoàn tiền trả hàng, báo cáo, xuất Excel', () async {
+    await loginAs('ct$suffix');
+    final returns = getIt<ReturnRepository>();
+    final pending = await returns.forStore(status: ReturnStatus.pending, page: 0, size: 20);
+    final request = pending.items.firstWhere((r) => r.orderId == orderId);
+    expect(request.can(ReturnAction.refund), isTrue);
+    final refunded = await returns.refund(request.id, note: 'Đã chuyển khoản');
+    expect(refunded.status, ReturnStatus.refunded);
+
+    final reports = getIt<ReportRepository>();
+    final dashboard = await reports.dashboard();
+    expect(dashboard.todayOrders, greaterThanOrEqualTo(2));
+    final today = DateTime.now();
+    final bundle = await reports.bundle(from: today, to: today, groupBy: ReportGroupBy.day);
+    expect(bundle.summary.refundTotal, 280000);
+    expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
+    expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));
+  }, skip: !_enabled);
+}

@@ -314,6 +314,21 @@ chạy `flutter analyze` (phải sạch, kể cả mức info) và `flutter test
 `*.gr.dart`, `injector.config.dart`) được commit sẵn nên CI không chạy build_runner — sửa route / DI / Retrofit thì nhớ
 chạy build_runner và commit kèm.
 
+## Test hợp đồng với BE
+
+`test/contract/api_contract_test.dart` dựng đồ thị DI thật của app rồi gọi một BE đang chạy qua đúng các repository mà màn
+hình dùng: ADMIN mở danh mục và duyệt cửa hàng → chủ cửa hàng thêm nhân viên, sản phẩm, phân loại, tồn kho, nhà cung
+cấp, phiếu nhập, mã giảm giá, phí giao, tạm nghỉ → khách đăng ký, thao tác giỏ, sổ địa chỉ, báo giá, đặt hàng, yêu thích →
+nhân viên xử lý đơn, bán tại quầy → khách nhận hàng, đánh giá, yêu cầu trả → chủ hoàn tiền, xem báo cáo, xuất Excel.
+Test này bắt những lỗi test đơn vị không thấy (gửi JSON tới API chỉ nhận multipart, sai tên trường, đọc sai phản hồi).
+
+Mặc định bị bỏ qua (CI không cần BE). Chạy với một BE dùng CSDL thử (có tài khoản `admin123` / `admin123`), không chạy
+với CSDL thật vì test tạo dữ liệu mới mỗi lần:
+
+```bash
+flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/elsa-store/api
+```
+
 ## Xem log request
 
 Bản debug có trình xem request (`requests_inspector`, gắn vào Dio trong
