@@ -294,6 +294,7 @@ void main() {
         'confirmedOrders': 2,
         'lowStockVariants': 1,
         'outOfStockVariants': null,
+        'unrepliedReviews': 4,
         'last7Days': [
           {'period': '2026-10-08', 'ordersCount': 0, 'netRevenue': 0},
           {'period': '2026-10-14', 'ordersCount': 2, 'netRevenue': 500000},
@@ -301,7 +302,8 @@ void main() {
       });
       expect(stats.todayGrowth, 25);
       expect(stats.monthGrowth, isNull);
-      expect(stats.pendingWork, 6);
+      expect(stats.pendingWork, 10, reason: '3 + 2 đơn, 1 sắp hết, 4 đánh giá chưa trả lời');
+      expect(stats.unrepliedReviews, 4);
       expect(stats.outOfStockVariants, isNull);
       expect(stats.last7Days.last.netRevenue, 500000);
       expect(percentChange(50, -100), 150);
