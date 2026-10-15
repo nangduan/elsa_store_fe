@@ -1,0 +1,117 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_skeleton/core/di/injector.dart';
+import 'package:flutter_skeleton/core/network/paged.dart';
+import 'package:flutter_skeleton/core/storage/app_preferences.dart';
+import 'package:flutter_skeleton/features/auth/domain/entities/session.dart';
+import 'package:flutter_skeleton/features/auth/presentation/session/session_cubit.dart';
+import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
+import 'package:flutter_skeleton/features/product/data/models/product_detail_response.dart';
+import 'package:flutter_skeleton/features/product/domain/repositories/product_repository.dart';
+import 'package:flutter_skeleton/features/product/domain/usecases/get_product_detail_use_case.dart';
+import 'package:flutter_skeleton/features/product/presentation/cubit/product_detail_cubit.dart';
+import 'package:flutter_skeleton/features/product/presentation/screens/product_detail_full_screen.dart';
+import 'package:flutter_skeleton/features/recent/recently_viewed.dart';
+import 'package:flutter_skeleton/features/review/domain/review.dart';
+import 'package:flutter_skeleton/features/review/presentation/review_cubits.dart';
+import 'package:flutter_skeleton/features/wishlist/wishlist.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Guest implements SessionCubit {
+  @override
+  Session? get session => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _NoWishlist implements WishlistRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Products implements ProductRepository {
+  _Products(this.detail);
+
+  final Map<String, dynamic> detail;
+
+  @override
+  Future<ProductDetailResponse?> getProductDetail(int productId) async => ProductDetailResponse.fromJson(detail);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Reviews implements ReviewRepository {
+  @override
+  Future<ReviewSummary> summary(int productId) async => const ReviewSummary();
+
+  @override
+  Future<Paged<Review>> productReviews(int productId, {int? rating, required int page, required int size}) async =>
+      const Paged.empty();
+
+  @override
+  Future<ReviewEligibility> eligibility(int productId) async => const ReviewEligibility(canReview: false);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = AppPreferences(await SharedPreferences.getInstance());
+  getIt.registerFactory<ProductDetailCubit>(() => ProductDetailCubit(GetProductDetailUseCase(_Products(detail))));
+  getIt.registerFactory<ProductReviewsCubit>(() => ProductReviewsCubit(_Reviews()));
+  getIt.registerSingleton<SessionCubit>(_Guest());
+  getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
+  getIt.registerSingleton<RecentlyViewedCubit>(RecentlyViewedCubit(RecentlyViewedStore(prefs)));
+  addTearDown(() async => getIt.reset());
+  await tester.binding.setSurfaceSize(const Size(400, 1800));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(MaterialApp(
+    home: ProductDetailFullScreen(product: ProductResponse(id: 1, name: 'Giày chạy bộ', basePrice: 500000, storeId: 3, storeName: 'Elsa Q1')),
+  ));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('trang sản phẩm hiện chính sách giao hàng lấy từ dữ liệu chi tiết và ghi vào Đã xem gần đây', (tester) async {
+    await _pump(tester, {
+      'id': 1,
+      'name': 'Giày chạy bộ',
+      'basePrice': 500000,
+      'shippingFee': 30000,
+      'freeShippingThreshold': 500000,
+      'productVariants': [
+        {'id': 11, 'color': 'Đen', 'size': '42', 'price': 500000, 'status': 1},
+      ],
+    });
+    expect(find.textContaining('Phí giao 30.000'), findsOneWidget);
+    expect(find.textContaining('miễn phí cho đơn từ 500.000'), findsOneWidget);
+    expect(find.text('Xem cửa hàng'), findsOneWidget);
+    expect(find.text('Mua ngay'), findsOneWidget);
+    expect(getIt<RecentlyViewedCubit>().state.single.id, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cửa hàng tạm nghỉ: hiện lời nhắn và khoá nút mua', (tester) async {
+    await _pump(tester, {
+      'id': 1,
+      'name': 'Giày chạy bộ',
+      'basePrice': 500000,
+      'shippingFee': 0,
+      'storePaused': true,
+      'storePauseNote': 'Nghỉ Tết đến 05/02',
+      'productVariants': [
+        {'id': 11, 'color': 'Đen', 'size': '42', 'price': 500000, 'status': 1},
+      ],
+    });
+    expect(find.textContaining('Miễn phí giao hàng'), findsOneWidget);
+    expect(find.textContaining('tạm nghỉ, chưa nhận đơn mới: Nghỉ Tết đến 05/02'), findsOneWidget);
+    final buy = find.ancestor(of: find.text('Tạm nghỉ'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    expect(tester.widget<ButtonStyleButton>(buy).onPressed, isNull);
+    final add = find.ancestor(of: find.text('Thêm vào giỏ'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    expect(tester.widget<ButtonStyleButton>(add).onPressed, isNull);
+    expect(tester.takeException(), isNull);
+  });
+}
