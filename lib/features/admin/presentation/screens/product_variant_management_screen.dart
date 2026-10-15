@@ -160,7 +160,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -172,7 +172,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
           Text(
             categoryName?.toUpperCase() ?? 'DANH MỤC',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha: 0.5),
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 2,
@@ -191,7 +191,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
           Text(
             description ?? '-',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               fontSize: 14,
             ),
             maxLines: 2,
@@ -309,7 +309,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -411,10 +411,11 @@ class ProductVariantManagementScreen extends StatelessWidget {
                       price: double.tryParse(priceController.text) ?? 0,
                       status: int.tryParse(statusController.text) ?? 1,
                     );
-                    if (item?.id != null)
+                    if (item?.id != null) {
                       variantCubit.update(item!.id!, req);
-                    else
+                    } else {
                       variantCubit.create(req);
+                    }
                     Navigator.pop(ctx);
                   },
                   child: const Text(

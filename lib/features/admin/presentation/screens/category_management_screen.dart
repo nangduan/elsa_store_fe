@@ -117,7 +117,7 @@ class CategoryManagementScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.08),
+                color: Colors.grey.withValues(alpha: 0.08),
                 blurRadius: 15,
                 offset: const Offset(0, 5),
               ),
@@ -156,7 +156,7 @@ class CategoryManagementScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: _primaryBlue.withOpacity(0.06),
+            color: _primaryBlue.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 5),
           ),
@@ -172,7 +172,7 @@ class CategoryManagementScreen extends StatelessWidget {
                 color:
                 isSubCategory
                     ? Colors.grey.shade50
-                    : _primaryBlue.withOpacity(0.1),
+                    : _primaryBlue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Icon(
@@ -205,7 +205,7 @@ class CategoryManagementScreen extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: _primaryBlue.withOpacity(0.08),
+                        color: _primaryBlue.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -271,7 +271,7 @@ class CategoryManagementScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, size: 20, color: color),
@@ -287,13 +287,13 @@ class CategoryManagementScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(30),
             decoration: BoxDecoration(
-              color: _primaryBlue.withOpacity(0.05),
+              color: _primaryBlue.withValues(alpha: 0.05),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.category_outlined,
               size: 60,
-              color: _primaryBlue.withOpacity(0.5),
+              color: _primaryBlue.withValues(alpha: 0.5),
             ),
           ),
           const SizedBox(height: 20),
@@ -378,7 +378,7 @@ class CategoryManagementScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: DropdownButtonFormField<int?>(
-                  value: parentId,
+                  initialValue: parentId,
                   dropdownColor: Colors.white,
                   icon: Icon(
                     Icons.keyboard_arrow_down_rounded,
@@ -421,7 +421,7 @@ class CategoryManagementScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     elevation: 5,
-                    shadowColor: _primaryBlue.withOpacity(0.4),
+                    shadowColor: _primaryBlue.withValues(alpha: 0.4),
                   ),
                   onPressed: () {
                     final request = CategoryRequest(
@@ -463,7 +463,7 @@ class CategoryManagementScreen extends StatelessWidget {
       prefixIcon: Icon(
         icon,
         size: 22,
-        color: _primaryBlue.withOpacity(0.7),
+        color: _primaryBlue.withValues(alpha: 0.7),
       ),
       filled: true,
       fillColor: Colors.grey.shade50,

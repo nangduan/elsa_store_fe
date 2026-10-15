@@ -25,13 +25,13 @@ class User {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['username'] = this.username;
-    data['email'] = this.email;
-    data['phone'] = this.phone;
-    data['fullName'] = this.fullName;
-    data['enabled'] = this.enabled;
+    final data = <String, dynamic>{};
+    data['id'] = id;
+    data['username'] = username;
+    data['email'] = email;
+    data['phone'] = phone;
+    data['fullName'] = fullName;
+    data['enabled'] = enabled;
     return data;
   }
 }

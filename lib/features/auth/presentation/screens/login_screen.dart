@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/models/login_request.dart';
-import 'dart:ui'; // Cần thiết cho BackdropFilter nếu muốn hiệu ứng kính
 
 import '../../../../core/di/injector.dart';
 import '../../../../core/navigation/app_router.dart';
@@ -85,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 300,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _accentColor.withOpacity(0.1),
+                      color: _accentColor.withValues(alpha: 0.1),
                     ),
                   ),
                 ),
@@ -97,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 150,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.blueAccent.withOpacity(0.05),
+                      color: Colors.blueAccent.withValues(alpha: 0.05),
                     ),
                   ),
                 ),
@@ -184,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   backgroundColor: _primaryColor,
                                   foregroundColor: Colors.white,
                                   elevation: 5,
-                                  shadowColor: _primaryColor.withOpacity(0.4),
+                                  shadowColor: _primaryColor.withValues(alpha: 0.4),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(30),
                                   ),
@@ -304,7 +303,7 @@ class _LoginScreenState extends State<LoginScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
