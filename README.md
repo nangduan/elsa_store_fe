@@ -117,6 +117,10 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   Nút **Chọn mã** liệt kê mã của cửa hàng: mã dùng được lên đầu, mã chưa dùng được làm mờ kèm lý do ("Không áp dụng cho
   sản phẩm trong đơn", "Mua thêm … để dùng mã") theo đúng quy tắc của BE.
 - **Sổ địa chỉ** (`AddressBookScreen`, `AddressFormScreen`): địa chỉ mặc định được chọn sẵn khi thanh toán.
+- **Xu thưởng:** màn thanh toán có ô **Dùng xu** khi khách có xu (BE tính số xu dùng được — tối đa một nửa tiền hàng,
+  1 xu = 1đ; đổi mã giảm giá vẫn giữ lựa chọn), dòng "Dùng N xu" trong tổng tiền và dòng "Nhận +N xu khi đơn hoàn thành".
+  Chi tiết đơn tách dòng xu khỏi khoản giảm giá và ghi xu đã / sẽ nhận. Tài khoản → **Xu của tôi** (`CoinsScreen`,
+  `/coins`): số dư, quy tắc, lịch sử nhận / dùng / hoàn / thu lại (cuộn tải thêm).
 - **Phí giao hàng:** màn thanh toán có dòng "Phí giao hàng" (hoặc "Miễn phí") và gợi ý "Mua thêm … để được miễn phí giao
   hàng" theo báo giá của BE; tổng thanh toán (và số tiền VNPay) đã gồm phí giao. Trang sản phẩm ghi chính sách giao của
   cửa hàng (đọc từ dữ liệu chi tiết sản phẩm), chi tiết đơn có dòng phí giao. Chủ / quản lý đặt phí và mức miễn phí ở **Thông tin cửa hàng**

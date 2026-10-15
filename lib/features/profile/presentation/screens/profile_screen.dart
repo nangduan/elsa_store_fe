@@ -122,6 +122,14 @@ class _ProfileView extends StatelessWidget {
                   ),
                   const Divider(height: 1, indent: 56),
                   ListTile(
+                    leading: const Icon(Icons.monetization_on_outlined, color: AppColors.primary),
+                    title: const Text('Xu của tôi'),
+                    subtitle: const Text('Nhận xu khi đơn hoàn thành, dùng xu giảm giá'),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
+                    onTap: () => router.push(const CoinsRoute()),
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  ListTile(
                     leading: const Icon(Icons.assignment_return_outlined, color: AppColors.primary),
                     title: const Text('Trả hàng của tôi'),
                     trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),

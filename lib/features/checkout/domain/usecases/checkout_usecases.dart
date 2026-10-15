@@ -10,8 +10,8 @@ class QuoteCheckout {
 
   final CheckoutRepository _repository;
 
-  Future<Quote> call(List<CheckoutLine> lines, {String? couponCode}) =>
-      _repository.quote(lines, couponCode: couponCode);
+  Future<Quote> call(List<CheckoutLine> lines, {String? couponCode, bool useCoins = false}) =>
+      _repository.quote(lines, couponCode: couponCode, useCoins: useCoins);
 }
 
 @injectable
@@ -27,6 +27,7 @@ class PlaceOrder {
     String? couponCode,
     String? note,
     bool fromCart = false,
+    bool useCoins = false,
   }) =>
       _repository.placeOrder(
         lines: lines,
@@ -35,6 +36,7 @@ class PlaceOrder {
         couponCode: couponCode,
         note: note,
         fromCart: fromCart,
+        useCoins: useCoins,
       );
 }
 

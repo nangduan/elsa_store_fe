@@ -13,10 +13,11 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   final CheckoutApi _api;
 
   @override
-  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode}) async =>
+  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode, bool useCoins = false}) async =>
       (await _api.quote({
         'items': lines.map((line) => line.toJson()).toList(),
         if (couponCode != null && couponCode.trim().isNotEmpty) 'couponCode': couponCode.trim(),
+        if (useCoins) 'useCoins': true,
       }))
           .parse(QuoteModel.fromJson);
 
@@ -28,6 +29,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     String? couponCode,
     String? note,
     bool fromCart = false,
+    bool useCoins = false,
   }) async =>
       (await _api.placeOrder({
         if (address.id != null) 'addressId': address.id,
@@ -38,6 +40,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
         if (couponCode != null && couponCode.trim().isNotEmpty) 'couponCode': couponCode.trim(),
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
         'fromCart': fromCart,
+        if (useCoins) 'useCoins': true,
         'items': lines.map((line) => line.toJson()).toList(),
       }))
           .parse(OrderResponse.fromJson);

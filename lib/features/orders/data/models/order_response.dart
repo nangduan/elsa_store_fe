@@ -54,6 +54,15 @@ class OrderResponse {
   /// Lý do huỷ (khi đơn đã huỷ và người huỷ có nhập).
   final String? cancelReason;
 
+  /// Xu đã dùng cho đơn (đã gồm trong [discountAmount]).
+  final int? coinsUsed;
+
+  /// Xu đã nhận khi đơn hoàn thành.
+  final int? coinsEarned;
+
+  /// Xu sẽ nhận khi đơn hoàn thành (đơn đang xử lý của khách).
+  final int? coinsReward;
+
   /// Hạn cuối gửi yêu cầu trả hàng (đơn đã hoàn thành); `null` = không trả được.
   final DateTime? returnDeadline;
 
@@ -87,6 +96,9 @@ class OrderResponse {
     this.handledByName,
     this.allowedNextStatuses,
     this.cancelReason,
+    this.coinsUsed,
+    this.coinsEarned,
+    this.coinsReward,
     this.returnDeadline,
     this.timeline = const [],
   });
@@ -154,6 +166,9 @@ class OrderResponse {
       handledByName: json.strOrNull('handledByName'),
       allowedNextStatuses: rawAllowed is List ? rawAllowed.map((e) => e.toString()).toList() : null,
       cancelReason: json.strOrNull('cancelReason'),
+      coinsUsed: json.intOrNull('coinsUsed'),
+      coinsEarned: json.intOrNull('coinsEarned'),
+      coinsReward: json.intOrNull('coinsReward'),
       returnDeadline: json.dateTime('returnDeadline'),
       timeline: json.listOf('timeline', OrderTimelineEntry.fromJson),
     );

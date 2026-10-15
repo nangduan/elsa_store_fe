@@ -398,12 +398,19 @@ class _DetailViewState extends State<_DetailView> {
                             const Divider(height: 24),
                             if (order.hasDiscount || order.shippingFee != null)
                               _MoneyRow(label: CheckoutStrings.subtotalOriginal, value: Fmt.money(order.totalAmount)),
-                            if (order.hasDiscount)
+                            // Xu được tính chung vào khoản giảm của đơn: tách ra một dòng riêng cho rõ.
+                            if ((order.discountAmount ?? 0) - (order.coinsUsed ?? 0) > 0)
                               _MoneyRow(
                                 label: order.couponCode != null
                                     ? 'Giảm giá (mã ${order.couponCode})'
                                     : 'Giảm giá',
-                                value: '-${Fmt.money(order.discountAmount)}',
+                                value: '-${Fmt.money((order.discountAmount ?? 0) - (order.coinsUsed ?? 0))}',
+                                color: AppColors.success,
+                              ),
+                            if ((order.coinsUsed ?? 0) > 0)
+                              _MoneyRow(
+                                label: 'Dùng ${Fmt.number(order.coinsUsed)} xu',
+                                value: '-${Fmt.money(order.coinsUsed)}',
                                 color: AppColors.success,
                               ),
                             if (order.shippingFee != null)
@@ -421,6 +428,18 @@ class _DetailViewState extends State<_DetailView> {
                                 Text(Fmt.money(order.finalAmount), style: AppTextStyles.money),
                               ],
                             ),
+                            if ((order.coinsEarned ?? 0) > 0 || (order.coinsReward ?? 0) > 0) ...[
+                              const Gap(AppSpacing.xxs),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  (order.coinsEarned ?? 0) > 0
+                                      ? 'Đã nhận +${Fmt.number(order.coinsEarned)} xu'
+                                      : 'Nhận +${Fmt.number(order.coinsReward)} xu khi hoàn thành',
+                                  style: AppTextStyles.caption.colored(AppColors.warning),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

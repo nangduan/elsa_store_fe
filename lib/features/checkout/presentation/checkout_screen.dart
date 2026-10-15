@@ -303,6 +303,12 @@ class _CheckoutViewState extends State<_CheckoutView> {
                     ],
                   ),
                 ),
+                if (quote.coinBalance > 0)
+                  _CoinsTile(
+                    quote: quote,
+                    value: state.useCoins,
+                    onChanged: quote.coinsUsable > 0 ? _cubit.setUseCoins : null,
+                  ),
                 _Summary(quote: quote),
               ],
             ),
@@ -527,6 +533,12 @@ class _Summary extends StatelessWidget {
               '-${Fmt.money(quote.orderDiscount)}',
               style: AppTextStyles.bodyMedium.colored(AppColors.success),
             ),
+          if (quote.coinsUsed > 0)
+            row(
+              'Dùng ${Fmt.number(quote.coinsUsed)} xu',
+              '-${Fmt.money(quote.coinsUsed)}',
+              style: AppTextStyles.bodyMedium.colored(AppColors.success),
+            ),
           row(
             CheckoutStrings.shippingFee,
             quote.shippingFee > 0 ? Fmt.money(quote.shippingFee) : CheckoutStrings.freeShipping,
@@ -545,7 +557,49 @@ class _Summary extends StatelessWidget {
             Fmt.money(quote.total),
             style: AppTextStyles.money.colored(AppColors.primary),
           ),
+          if (quote.coinsReward > 0) ...[
+            const Gap(AppSpacing.xxs),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Nhận +${Fmt.number(quote.coinsReward)} xu khi đơn hoàn thành',
+                style: AppTextStyles.caption.colored(AppColors.warning),
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Bật dùng xu thưởng: ghi số xu dùng được, hoặc vì sao đơn này chưa dùng được.
+class _CoinsTile extends StatelessWidget {
+  const _CoinsTile({required this.quote, required this.value, required this.onChanged});
+
+  final Quote quote;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final usable = quote.coinsUsable;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.monetization_on_outlined, color: AppColors.warning),
+          title: Text('Dùng xu (có ${Fmt.number(quote.coinBalance)} xu)'),
+          subtitle: Text(
+            usable > 0
+                ? 'Giảm ${Fmt.money(usable)} — dùng tối đa một nửa tiền hàng'
+                : 'Đơn này chưa dùng được xu',
+          ),
+          value: value && usable > 0,
+          onChanged: onChanged,
+        ),
       ),
     );
   }

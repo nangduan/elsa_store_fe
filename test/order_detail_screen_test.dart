@@ -98,6 +98,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('đơn dùng xu: tách dòng xu khỏi giảm giá, ghi xu sẽ nhận', (tester) async {
+    await _pump(tester, Role.user, {
+      ..._order('DANG_GIAO', allowed: const ['HOAN_THANH']),
+      'discountAmount': 120000,
+      'coinsUsed': 20000,
+      'coinsReward': 8000,
+    });
+    expect(find.text('Dùng 20.000 xu'), findsOneWidget);
+    expect(find.textContaining('-100.000'), findsOneWidget, reason: 'giảm giá còn lại sau khi tách xu');
+    expect(find.text('Nhận +8.000 xu khi hoàn thành'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('cửa hàng: đơn đã xác nhận có nút giao cho đơn vị vận chuyển', (tester) async {
     await _pump(tester, Role.staff, _order('DA_XAC_NHAN', allowed: const ['DANG_GIAO', 'HOAN_THANH', 'DA_HUY']));
     expect(find.text('Giao cho đơn vị vận chuyển'), findsOneWidget);

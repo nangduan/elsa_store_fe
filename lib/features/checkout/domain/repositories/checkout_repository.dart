@@ -2,7 +2,8 @@ import '../../../orders/data/models/order_response.dart';
 import '../entities/checkout.dart';
 
 abstract interface class CheckoutRepository {
-  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode});
+  /// [useCoins]: dùng xu thưởng (BE tự tính số xu tối đa được dùng).
+  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode, bool useCoins = false});
 
   Future<OrderResponse> placeOrder({
     required List<CheckoutLine> lines,
@@ -11,6 +12,7 @@ abstract interface class CheckoutRepository {
     String? couponCode,
     String? note,
     bool fromCart = false,
+    bool useCoins = false,
   });
 
   Future<List<ShippingAddress>> addresses();

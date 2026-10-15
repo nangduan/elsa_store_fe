@@ -370,6 +370,22 @@ class CheckoutRouteArgs {
 }
 
 /// generated route for
+/// [CoinsScreen]
+class CoinsRoute extends PageRouteInfo<void> {
+  const CoinsRoute({List<PageRouteInfo>? children})
+    : super(CoinsRoute.name, initialChildren: children);
+
+  static const String name = 'CoinsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CoinsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [CreateOrderScreen]
 class CreateOrderRoute extends PageRouteInfo<void> {
   const CreateOrderRoute({List<PageRouteInfo>? children})

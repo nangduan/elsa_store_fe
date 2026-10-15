@@ -161,6 +161,8 @@ import 'package:flutter_skeleton/features/checkout/presentation/address/address_
     as _i444;
 import 'package:flutter_skeleton/features/checkout/presentation/checkout_cubit.dart'
     as _i1059;
+import 'package:flutter_skeleton/features/coins/coin_wallet.dart' as _i100;
+import 'package:flutter_skeleton/features/coins/coins_screen.dart' as _i144;
 import 'package:flutter_skeleton/features/customer/data/datasources/customer_api.dart'
     as _i177;
 import 'package:flutter_skeleton/features/customer/data/repositories/customer_repository_impl.dart'
@@ -367,6 +369,7 @@ extension GetItInjectableX on _i174.GetIt {
     final returnApiModule = _$ReturnApiModule();
     final productImageApiModule = _$ProductImageApiModule();
     final highlightsApiModule = _$HighlightsApiModule();
+    final coinApiModule = _$CoinApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -490,6 +493,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i220.HighlightsApi>(
       () => highlightsApiModule.highlightsApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i100.CoinApi>(
+      () => coinApiModule.coinApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i661.ProductImageRepository>(
       () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
     );
@@ -607,6 +613,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i425.DeletePurchaseOrder>(),
       ),
     );
+    gh.lazySingleton<_i100.CoinRepository>(
+      () => _i100.CoinRepositoryImpl(gh<_i100.CoinApi>()),
+    );
     gh.lazySingleton<_i896.SearchRepository>(
       () => _i954.SearchRepositoryImpl(gh<_i954.SearchApi>()),
     );
@@ -630,6 +639,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i858.SearchSuggestionsCubit>(
       () =>
           _i858.SearchSuggestionsCubit(gh<_i896.SearchSuggestionRepository>()),
+    );
+    gh.factory<_i144.CoinsCubit>(
+      () => _i144.CoinsCubit(gh<_i100.CoinRepository>()),
     );
     gh.lazySingleton<_i564.ProductRepository>(
       () => _i809.ProductRepositoryImpl(
@@ -1253,3 +1265,5 @@ class _$ReturnApiModule extends _i311.ReturnApiModule {}
 class _$ProductImageApiModule extends _i193.ProductImageApiModule {}
 
 class _$HighlightsApiModule extends _i220.HighlightsApiModule {}
+
+class _$CoinApiModule extends _i100.CoinApiModule {}

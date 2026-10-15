@@ -16,6 +16,7 @@ class CheckoutState extends Equatable {
     this.method = PaymentMethod.cod,
     this.couponError,
     this.applyingCoupon = false,
+    this.useCoins = false,
   });
 
   /// Báo giá hiện tại (BE tính giá, khuyến mãi, mã giảm giá, tồn kho).
@@ -25,6 +26,9 @@ class CheckoutState extends Equatable {
   final PaymentMethod method;
   final String? couponError;
   final bool applyingCoupon;
+
+  /// Khách bật "Dùng xu".
+  final bool useCoins;
 
   /// Mã giảm giá đang áp (lấy từ báo giá — BE đã chấp nhận).
   String? get couponCode => quote.data?.couponCode;
@@ -39,6 +43,7 @@ class CheckoutState extends Equatable {
     String? couponError,
     bool clearCouponError = false,
     bool? applyingCoupon,
+    bool? useCoins,
   }) {
     return CheckoutState(
       quote: quote ?? this.quote,
@@ -47,11 +52,12 @@ class CheckoutState extends Equatable {
       method: method ?? this.method,
       couponError: clearCouponError ? null : couponError ?? this.couponError,
       applyingCoupon: applyingCoupon ?? this.applyingCoupon,
+      useCoins: useCoins ?? this.useCoins,
     );
   }
 
   @override
-  List<Object?> get props => [quote, address, addressesLoaded, method, couponError, applyingCoupon];
+  List<Object?> get props => [quote, address, addressesLoaded, method, couponError, applyingCoupon, useCoins];
 }
 
 @injectable
@@ -79,7 +85,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   Future<void> refreshQuote() async {
     emit(state.copyWith(quote: state.quote.toLoading()));
     try {
-      final quote = await _quote(_lines, couponCode: state.couponCode);
+      final quote = await _quote(_lines, couponCode: state.couponCode, useCoins: state.useCoins);
       if (!isClosed) emit(state.copyWith(quote: state.quote.toSuccess(quote)));
     } catch (error) {
       if (!isClosed) emit(state.copyWith(quote: state.quote.toError(error)));
@@ -105,6 +111,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         method: state.method,
         couponError: state.couponError,
         applyingCoupon: state.applyingCoupon,
+        useCoins: state.useCoins,
       ));
     } catch (_) {
       // Sổ địa chỉ lỗi không chặn màn: khách vẫn thêm được địa chỉ mới.
@@ -116,13 +123,19 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
   void selectMethod(PaymentMethod method) => emit(state.copyWith(method: method));
 
+  /// Bật / tắt dùng xu rồi báo giá lại (BE tính số xu được dùng).
+  Future<void> setUseCoins(bool value) {
+    emit(state.copyWith(useCoins: value));
+    return refreshQuote();
+  }
+
   /// Áp mã; sai / hết hạn / chưa đủ điều kiện thì giữ báo giá cũ và hiện lý do dưới ô nhập.
   Future<bool> applyCoupon(String code) async {
     final trimmed = code.trim();
     if (trimmed.isEmpty) return false;
     emit(state.copyWith(applyingCoupon: true, clearCouponError: true));
     try {
-      final quote = await _quote(_lines, couponCode: trimmed);
+      final quote = await _quote(_lines, couponCode: trimmed, useCoins: state.useCoins);
       if (!isClosed) {
         emit(state.copyWith(quote: state.quote.toSuccess(quote), applyingCoupon: false));
       }
@@ -138,7 +151,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   Future<void> removeCoupon() async {
     emit(state.copyWith(applyingCoupon: true, clearCouponError: true));
     try {
-      final quote = await _quote(_lines);
+      final quote = await _quote(_lines, useCoins: state.useCoins);
       if (!isClosed) emit(state.copyWith(quote: state.quote.toSuccess(quote), applyingCoupon: false));
     } catch (error) {
       if (!isClosed) emit(state.copyWith(applyingCoupon: false, couponError: AppException.from(error).message));
@@ -157,6 +170,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           couponCode: state.couponCode,
           note: note,
           fromCart: _fromCart,
+          useCoins: state.useCoins && (state.quote.data?.coinsUsed ?? 0) > 0,
         ));
   }
 }

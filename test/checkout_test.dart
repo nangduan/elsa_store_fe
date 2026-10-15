@@ -11,7 +11,7 @@ import 'package:flutter_skeleton/features/home/data/models/product_response.dart
 import 'package:flutter_skeleton/features/orders/data/models/order_response.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Quote _quote({String? coupon, double orderDiscount = 0, bool stockProblem = false}) => Quote(
+Quote _quote({String? coupon, double orderDiscount = 0, bool stockProblem = false, int coinsUsed = 0}) => Quote(
       storeId: 1,
       storeName: 'Store A',
       lines: const [
@@ -32,8 +32,12 @@ Quote _quote({String? coupon, double orderDiscount = 0, bool stockProblem = fals
       orderDiscount: orderDiscount,
       couponCode: coupon,
       totalDiscount: 360000 + orderDiscount,
-      total: 1440000 - orderDiscount,
+      total: 1440000 - orderDiscount - coinsUsed,
       stockProblem: stockProblem,
+      coinBalance: 30000,
+      coinsUsable: 30000,
+      coinsUsed: coinsUsed,
+      coinsReward: (1440000 - orderDiscount - coinsUsed) ~/ 100,
     );
 
 const _home = ShippingAddress(id: 5, fullName: 'Nguyen Van A', phone: '0901234567', detail: '12 Le Loi', isDefault: true);
@@ -44,11 +48,12 @@ class _FakeRepository implements CheckoutRepository {
   List<ShippingAddress> addressBook = const [_home];
 
   @override
-  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode}) async {
+  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode, bool useCoins = false}) async {
     couponsTried.add(couponCode);
     if (couponCode == 'NOPE') throw const AppException('Mã giảm giá không tồn tại.');
-    if (couponCode == 'GIAM50K') return _quote(coupon: 'GIAM50K', orderDiscount: 50000);
-    return _quote();
+    final coins = useCoins ? 30000 : 0;
+    if (couponCode == 'GIAM50K') return _quote(coupon: 'GIAM50K', orderDiscount: 50000, coinsUsed: coins);
+    return _quote(coinsUsed: coins);
   }
 
   @override
@@ -59,8 +64,16 @@ class _FakeRepository implements CheckoutRepository {
     String? couponCode,
     String? note,
     bool fromCart = false,
+    bool useCoins = false,
   }) async {
-    placed.add({'address': address.id, 'method': method, 'coupon': couponCode, 'note': note, 'fromCart': fromCart});
+    placed.add({
+      'address': address.id,
+      'method': method,
+      'coupon': couponCode,
+      'note': note,
+      'fromCart': fromCart,
+      if (useCoins) 'useCoins': true,
+    });
     return OrderResponse(id: 900, code: 'ORD-261014-ABCDEF', finalAmount: 1390000, paymentMethod: method.name.toUpperCase());
   }
 
@@ -255,6 +268,27 @@ void main() {
         'note': 'Giao gio hanh chinh',
         'fromCart': true,
       });
+      await cubit.close();
+    });
+
+    test('dùng xu: báo giá lại, giữ khi đổi mã, gửi khi đặt; tắt thì thôi', () async {
+      final repo = _FakeRepository();
+      final cubit = _cubit(repo);
+      await cubit.load();
+      expect(cubit.state.quote.data?.coinsUsed, 0);
+
+      await cubit.setUseCoins(true);
+      expect(cubit.state.quote.data?.total, 1410000);
+      await cubit.applyCoupon('GIAM50K');
+      expect(cubit.state.quote.data?.total, 1360000, reason: 'đổi mã vẫn giữ xu');
+      await cubit.place();
+      expect(repo.placed.last['useCoins'], isTrue);
+
+      await cubit.setUseCoins(false);
+      expect(cubit.state.quote.data?.coinsUsed, 0);
+      await cubit.place();
+      expect(repo.placed.last.containsKey('useCoins'), isFalse);
+      expect(QuoteModel.fromJson({'coinBalance': 5, 'coinsUsable': 3, 'coinsUsed': 3, 'coinsReward': 9}).coinsReward, 9);
       await cubit.close();
     });
 

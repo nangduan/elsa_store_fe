@@ -14,7 +14,8 @@ class _Checkout implements CheckoutRepository {
   final Map<String, dynamic> quoteJson;
 
   @override
-  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode}) async => QuoteModel.fromJson(quoteJson);
+  Future<Quote> quote(List<CheckoutLine> lines, {String? couponCode, bool useCoins = false}) async =>
+      QuoteModel.fromJson({...quoteJson, if (useCoins) 'coinsUsed': 20000, if (useCoins) 'total': quoteJson['total'] - 20000});
 
   @override
   Future<List<ShippingAddress>> addresses() async =>
@@ -96,6 +97,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('CHIDEP'), findsOneWidget, reason: 'mã bị khoá không chọn được, sheet vẫn mở');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('có xu: bật "Dùng xu" thì có dòng giảm và tổng giảm theo; nhắc xu sẽ nhận', (tester) async {
+    await _pump(tester, {..._quote(shipping: 0), 'coinBalance': 25000, 'coinsUsable': 20000, 'coinsReward': 3000});
+    expect(find.text('Dùng xu (có 25.000 xu)'), findsOneWidget);
+    expect(find.textContaining('Nhận +3.000 xu'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('Dùng 20.000 xu'), findsOneWidget);
+    expect(find.textContaining('280.000'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chưa có xu thì không hiện ô dùng xu', (tester) async {
+    await _pump(tester, _quote(shipping: 0));
+    expect(find.textContaining('Dùng xu'), findsNothing);
   });
 
   testWidgets('thanh toán: miễn phí giao thì ghi "Miễn phí", không có gợi ý', (tester) async {

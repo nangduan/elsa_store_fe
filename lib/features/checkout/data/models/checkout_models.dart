@@ -19,6 +19,10 @@ abstract final class QuoteModel {
         shippingFee: json.decimal('shippingFee'),
         freeShippingThreshold: json.doubleOrNull('freeShippingThreshold'),
         amountToFreeShipping: json.doubleOrNull('amountToFreeShipping'),
+        coinBalance: json.integer('coinBalance'),
+        coinsUsable: json.integer('coinsUsable'),
+        coinsUsed: json.integer('coinsUsed'),
+        coinsReward: json.integer('coinsReward'),
       );
 
   static QuoteLine _line(Json json) => QuoteLine(

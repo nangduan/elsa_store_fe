@@ -27,6 +27,7 @@ import 'package:flutter_skeleton/features/auth/domain/repositories/auth_reposito
 import 'package:flutter_skeleton/features/cart/domain/repositories/cart_repository.dart';
 import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
 import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
 import 'package:flutter_skeleton/features/home/data/highlights_data.dart';
@@ -332,6 +333,9 @@ void main() {
     final done = await orders.updateStatus(orderId, 'HOAN_THANH');
     expect(done.isCompleted, isTrue);
     expect(done.returnDeadline, isNotNull);
+    // Xu: 1% tiền hàng thực trả (305.000 - 25.000 phí giao).
+    expect(done.coinsEarned, 2800);
+    expect((await getIt<CoinRepository>().wallet(page: 0, size: 10)).balance, 2800);
 
     final reviews = getIt<ReviewRepository>();
     expect((await reviews.eligibility(productId)).canReview, isTrue);
@@ -415,5 +419,10 @@ void main() {
         .toList();
     expect(back, hasLength(1));
     expect(AppLink.parse(back.single.link), ProductLink(productId));
+
+    // Hoàn tiền trả hàng toàn bộ tiền hàng → thu lại hết 2.800 xu.
+    final wallet = await getIt<CoinRepository>().wallet(page: 0, size: 10);
+    expect(wallet.balance, 0);
+    expect(wallet.history.items.first.type, CoinEntryType.revoke);
   }, skip: !_enabled);
 }
