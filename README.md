@@ -282,6 +282,13 @@ và "BE không phản hồi" hiện hai màn khác nhau.
 
 Cubit báo lỗi bằng `state.toError(error)`; `LoadStateView` tự hiện đúng component.
 
+## CI
+
+`.github/workflows/ci.yml` (GitHub Actions): mỗi lần push lên `main` / `develop` / `nang-cap` hoặc mở pull request thì
+chạy `flutter analyze` (phải sạch, kể cả mức info) và `flutter test` trên Flutter 3.38.5. Các file sinh mã (`*.g.dart`,
+`*.gr.dart`, `injector.config.dart`) được commit sẵn nên CI không chạy build_runner — sửa route / DI / Retrofit thì nhớ
+chạy build_runner và commit kèm.
+
 ## Xem log request
 
 Bản debug có trình xem request (`requests_inspector`, gắn vào Dio trong

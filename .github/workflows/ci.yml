@@ -1,0 +1,25 @@
+# Phân tích mã và chạy test mỗi lần push / mở pull request.
+name: CI
+
+on:
+  push:
+    branches: [main, develop, nang-cap]
+  pull_request:
+
+jobs:
+  test:
+    name: Analyze + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.38.5'
+          cache: true
+      # Các file *.g.dart / *.gr.dart / injector.config.dart được commit sẵn nên không cần chạy build_runner.
+      - run: flutter pub get
+      - name: flutter analyze
+        run: flutter analyze --no-pub
+      - name: flutter test
+        run: flutter test --no-pub
