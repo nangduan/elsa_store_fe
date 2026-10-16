@@ -872,6 +872,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i367.RejectStore>(
       () => _i367.RejectStore(gh<_i815.StoreRepository>()),
     );
+    gh.factory<_i367.SetStoreSuspended>(
+      () => _i367.SetStoreSuspended(gh<_i815.StoreRepository>()),
+    );
     gh.factory<_i367.GetMyStore>(
       () => _i367.GetMyStore(gh<_i815.StoreRepository>()),
     );
@@ -914,6 +917,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i713.StoreApprovalsCubit>(
       () => _i713.StoreApprovalsCubit(gh<_i367.GetStoreRegistrations>()),
+    );
+    gh.factory<_i927.StoreApprovalDetailCubit>(
+      () => _i927.StoreApprovalDetailCubit(
+        gh<_i367.GetStoreRegistration>(),
+        gh<_i367.ApproveStore>(),
+        gh<_i367.RejectStore>(),
+        gh<_i367.SetStoreSuspended>(),
+      ),
     );
     gh.factory<_i1033.HomeHighlightsCubit>(
       () => _i1033.HomeHighlightsCubit(gh<_i220.HomeHighlightsRepository>()),
@@ -1170,13 +1181,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i76.ExportReport>(
       () => _i76.ExportReport(gh<_i1033.ReportRepository>()),
-    );
-    gh.factory<_i927.StoreApprovalDetailCubit>(
-      () => _i927.StoreApprovalDetailCubit(
-        gh<_i367.GetStoreRegistration>(),
-        gh<_i367.ApproveStore>(),
-        gh<_i367.RejectStore>(),
-      ),
     );
     gh.factory<_i184.ShoppingAssistantCubit>(
       () => _i184.ShoppingAssistantCubit(gh<_i760.AskShoppingAssistant>()),

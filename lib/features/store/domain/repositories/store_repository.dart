@@ -28,6 +28,11 @@ abstract interface class StoreRepository {
 
   Future<Store> reject(int id, String reason);
 
+  /// ADMIN đình chỉ cửa hàng đã duyệt kèm lý do / mở lại.
+  Future<Store> suspend(int id, String reason);
+
+  Future<Store> reinstate(int id);
+
   /// Cửa hàng của chủ / quản lý / nhân viên đang đăng nhập.
   Future<Store> myStore();
 

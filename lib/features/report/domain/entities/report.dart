@@ -35,6 +35,7 @@ class DashboardStats {
     this.pendingReturns,
     this.unrepliedReviews,
     this.unansweredQuestions,
+    this.suspendReason,
     this.todayOrders = 0,
     this.lowStockVariants,
     this.outOfStockVariants,
@@ -71,6 +72,9 @@ class DashboardStats {
 
   /// Câu hỏi của khách chưa trả lời (khi xem một cửa hàng).
   final int? unansweredQuestions;
+
+  /// Cửa hàng đang xem bị ADMIN đình chỉ: lý do (null = đang hoạt động).
+  final String? suspendReason;
   final int completedOrders;
   final int todayOrders;
 
@@ -298,6 +302,7 @@ class StoreRanking {
     required this.name,
     this.imageUrl,
     this.paused = false,
+    this.suspended = false,
     this.revenue = 0,
     this.revenueShare = 0,
     this.completedOrders = 0,
@@ -313,6 +318,7 @@ class StoreRanking {
   final String name;
   final String? imageUrl;
   final bool paused;
+  final bool suspended;
   final double revenue;
 
   /// Phần trăm doanh thu toàn sàn trong kỳ.

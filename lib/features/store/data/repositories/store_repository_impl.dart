@@ -58,6 +58,13 @@ class StoreRepositoryImpl implements StoreRepository {
       (await _api.reject(id, {'reason': reason.trim()})).parse(StoreModel.fromJson);
 
   @override
+  Future<Store> suspend(int id, String reason) async =>
+      (await _api.suspend(id, {'reason': reason.trim()})).parse(StoreModel.fromJson);
+
+  @override
+  Future<Store> reinstate(int id) async => (await _api.reinstate(id)).parse(StoreModel.fromJson);
+
+  @override
   Future<Store> myStore() async =>
       (await _api.myStore()).parse(StoreModel.fromJson);
 

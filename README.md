@@ -95,6 +95,10 @@ Khách bấm **Mở cửa hàng** (tab Tài khoản hoặc màn đăng nhập) �
 Xét duyệt. Quyền hiển thị được suy ra từ `Role` (`core/enums/app_enums.dart`: `canDelete`,
 `canViewReports`, `canManageMembers`…) nhưng BE mới là nơi chặn quyền thật.
 
+**Đình chỉ cửa hàng:** ở hồ sơ một cửa hàng đã duyệt (`StoreApprovalDetailScreen`) ADMIN có nút **Đình chỉ cửa hàng**
+(nhập lý do) / **Mở lại cửa hàng**; hồ sơ hiện dải đỏ "Đang bị đình chỉ từ … — lý do". Chủ / quản lý thấy dải đỏ ở đầu
+Tổng quan (vẫn xử lý đơn đang có), nhận thông báo `STORE_SUSPENDED` / `STORE_REINSTATED`. Bảng xếp hạng ghi "bị đình chỉ".
+
 ## Phiên đăng nhập
 
 `SessionCubit` (`features/auth/presentation/session/`) là nguồn sự thật duy nhất về người đang
@@ -336,6 +340,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Lên hạng thành viên | Khách | Trong app + push, chạm mở **Xu của tôi** (`elsastore://coins`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
+| ADMIN đình chỉ / mở lại cửa hàng | Chủ, quản lý | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |
 | Có tin nhắn chat mới khi người nhận **không mở app** (không có socket) | Cửa hàng (cả hộp thư) hoặc khách | Chỉ push, mở thẳng `elsastore://chat/{id}` |
 

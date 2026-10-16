@@ -402,6 +402,13 @@ void main() {
     final mine = platform.stores.firstWhere((s) => s.storeId == storeId);
     expect(mine.completedOrders, greaterThanOrEqualTo(1));
     expect(platform.stores.map((s) => s.rank), List.generate(platform.stores.length, (i) => i + 1));
+    // Đình chỉ: khách không mở được trang cửa hàng; mở lại thì như cũ.
+    final stores = getIt<StoreRepository>();
+    final suspended = await stores.suspend(storeId, 'Kiểm tra đình chỉ');
+    expect((suspended.suspended, suspended.suspendReason), (true, 'Kiểm tra đình chỉ'));
+    await expectLater(stores.publicStore(storeId), throwsA(isA<Object>()));
+    expect((await stores.reinstate(storeId)).suspended, isFalse);
+    expect((await stores.publicStore(storeId)).id, storeId);
     await loginAs('ct$suffix');
     await expectLater(reports.bundle(from: today, to: today, groupBy: ReportGroupBy.day, storeRanking: true),
         throwsA(isA<Object>()));

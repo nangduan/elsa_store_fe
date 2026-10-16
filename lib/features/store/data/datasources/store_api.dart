@@ -36,6 +36,12 @@ abstract class StoreApi {
   @PUT('/store-registrations/{id}/reject')
   Future<ApiResponse> reject(@Path('id') int id, @Body() Map<String, dynamic> body);
 
+  @PUT('/store-registrations/{id}/suspend')
+  Future<ApiResponse> suspend(@Path('id') int id, @Body() Map<String, dynamic> body);
+
+  @PUT('/store-registrations/{id}/reinstate')
+  Future<ApiResponse> reinstate(@Path('id') int id);
+
   @GET('/stores/me')
   Future<ApiResponse> myStore();
 

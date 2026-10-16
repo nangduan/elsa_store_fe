@@ -131,6 +131,10 @@ enum NotificationType {
 
   /// Cho khách: còn hàng trong giỏ đã lâu chưa đặt.
   cartReminder('CART_REMINDER'),
+
+  /// Cho chủ và quản lý: ADMIN đình chỉ / mở lại cửa hàng.
+  storeSuspended('STORE_SUSPENDED'),
+  storeReinstated('STORE_REINSTATED'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

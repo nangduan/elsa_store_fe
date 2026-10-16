@@ -28,6 +28,9 @@ abstract final class StoreModel {
         soldCount: json.integer('soldCount'),
         followerCount: json.integer('followerCount'),
         following: json.boolOrNull('following'),
+        suspended: json.flag('suspended'),
+        suspendReason: json.strOrNull('suspendReason'),
+        suspendedAt: json.dateTime('suspendedAt'),
       );
 
   /// Lưu cục bộ để khôi phục phiên (không có mật khẩu hay token).

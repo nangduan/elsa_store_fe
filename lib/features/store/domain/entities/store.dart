@@ -28,6 +28,9 @@ class Store extends Equatable {
     this.soldCount = 0,
     this.followerCount = 0,
     this.following,
+    this.suspended = false,
+    this.suspendReason,
+    this.suspendedAt,
   });
 
   final int id;
@@ -70,6 +73,11 @@ class Store extends Equatable {
   /// Khách đang xem có theo dõi không; `null` khi chưa đăng nhập hoặc không phải tài khoản khách.
   final bool? following;
 
+  /// ADMIN đình chỉ cửa hàng (vi phạm): khách không thấy cửa hàng, không đặt đơn mới.
+  final bool suspended;
+  final String? suspendReason;
+  final DateTime? suspendedAt;
+
   bool get chargesShipping => shippingFee > 0;
 
   bool get isApproved => approvalStatus == ApprovalStatus.approved;
@@ -101,6 +109,9 @@ class Store extends Equatable {
         soldCount,
         followerCount,
         following,
+        suspended,
+        suspendReason,
+        suspendedAt,
       ];
 }
 

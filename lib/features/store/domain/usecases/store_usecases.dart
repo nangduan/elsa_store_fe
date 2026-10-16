@@ -79,6 +79,17 @@ class RejectStore {
   Future<Store> call(int id, String reason) => _repository.reject(id, reason);
 }
 
+/// ADMIN đình chỉ ([reason] khác null) hoặc mở lại cửa hàng.
+@injectable
+class SetStoreSuspended {
+  const SetStoreSuspended(this._repository);
+
+  final StoreRepository _repository;
+
+  Future<Store> call(int id, {String? reason}) =>
+      reason == null ? _repository.reinstate(id) : _repository.suspend(id, reason);
+}
+
 @injectable
 class GetMyStore {
   const GetMyStore(this._repository);

@@ -299,7 +299,7 @@ class StoreRankingRow extends StatelessWidget {
       '${Fmt.number(s.completedOrders)} đơn xong',
       if (s.placedOrders > 0) 'huỷ ${Fmt.percent(s.cancelRate)}',
       if (s.ratingAverage != null) '★ ${s.ratingAverage!.toStringAsFixed(1)}',
-      if (s.paused) 'đang tạm nghỉ',
+      if (s.suspended) 'bị đình chỉ' else if (s.paused) 'đang tạm nghỉ',
     ].join(' · ');
     return InkWell(
       borderRadius: AppRadius.smAll,

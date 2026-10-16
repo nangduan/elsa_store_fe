@@ -17,6 +17,7 @@ abstract final class ReportModels {
         pendingReturns: json.intOrNull('pendingReturns'),
         unrepliedReviews: json.intOrNull('unrepliedReviews'),
         unansweredQuestions: json.intOrNull('unansweredQuestions'),
+        suspendReason: json.strOrNull('suspendReason'),
         completedOrders: json.integer('completedOrders'),
         todayOrders: json.integer('todayOrders'),
         lowStockVariants: json.intOrNull('lowStockVariants'),
@@ -114,6 +115,7 @@ abstract final class ReportModels {
         name: json.str('name', 'Cửa hàng'),
         imageUrl: json.strOrNull('imageUrl'),
         paused: json.flag('paused'),
+        suspended: json.flag('suspended'),
         revenue: json.decimal('revenue'),
         // BE trả tỷ lệ dạng phân số; app hiển thị phần trăm.
         revenueShare: json.decimal('revenueShare') * 100,

@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/bloc/load_state.dart';
 import '../../../core/color/app_colors.dart';
+import '../../../core/color/status_colors.dart';
 import '../../../core/component/app_charts.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
@@ -131,6 +132,15 @@ class _DashboardBodyState extends State<_DashboardBody> {
                 builder: (context, stats) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (stats.suspendReason != null) ...[
+                      NoticeBanner(
+                        text: 'Cửa hàng đang bị quản trị viên đình chỉ: ${stats.suspendReason}. Khách không thấy cửa '
+                            'hàng và không đặt được đơn mới; bạn vẫn xử lý các đơn đang có.',
+                        icon: Icons.block_rounded,
+                        tone: StatusTone.danger,
+                      ),
+                      const Gap(AppSpacing.md),
+                    ],
                     _StatsGrid(stats: stats),
                     const Gap(AppSpacing.md),
                     _TodoCard(stats: stats, canManageStock: role.isStoreManager, onOpen: _open),
