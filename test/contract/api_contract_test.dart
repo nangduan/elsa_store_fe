@@ -26,6 +26,7 @@ import 'package:flutter_skeleton/features/auth/data/models/register_request.dart
 import 'package:flutter_skeleton/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_skeleton/features/cart/domain/repositories/cart_repository.dart';
 import 'package:flutter_skeleton/features/chat/domain/repositories/chat_repository.dart';
+import 'package:flutter_skeleton/features/chat/quick_replies.dart';
 import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
@@ -552,5 +553,17 @@ void main() {
         .items
         .firstWhere((n) => n.type == NotificationType.reportHandled);
     expect(note.body, contains('Ảnh đúng sản phẩm'));
+  }, skip: !_enabled);
+
+  test('Câu trả lời nhanh: nhân viên thêm, chủ thấy và sửa, xoá', () async {
+    final replies = getIt<QuickReplyRepository>();
+    await loginAs('cs$suffix');
+    final created = await replies.save(title: '  Chào khách ', content: ' Dạ Elsa chào bạn ạ ');
+    expect((created.title, created.content), ('Chào khách', 'Dạ Elsa chào bạn ạ'));
+    await loginAs('ct$suffix');
+    expect((await replies.list()).map((r) => r.id), contains(created.id));
+    expect((await replies.save(id: created.id, title: 'Chào', content: 'Xin chào')).content, 'Xin chào');
+    await replies.delete(created.id);
+    expect((await replies.list()).map((r) => r.id), isNot(contains(created.id)));
   }, skip: !_enabled);
 }

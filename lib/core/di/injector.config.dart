@@ -147,6 +147,9 @@ import 'package:flutter_skeleton/features/chat/presentation/chat_hub.dart'
     as _i1003;
 import 'package:flutter_skeleton/features/chat/presentation/inbox/conversations_cubit.dart'
     as _i678;
+import 'package:flutter_skeleton/features/chat/presentation/quick_replies_screen.dart'
+    as _i595;
+import 'package:flutter_skeleton/features/chat/quick_replies.dart' as _i543;
 import 'package:flutter_skeleton/features/chat/services/chat_socket.dart'
     as _i139;
 import 'package:flutter_skeleton/features/checkout/data/datasources/checkout_api.dart'
@@ -386,6 +389,7 @@ extension GetItInjectableX on _i174.GetIt {
     final coinApiModule = _$CoinApiModule();
     final questionApiModule = _$QuestionApiModule();
     final violationApiModule = _$ViolationApiModule();
+    final quickReplyApiModule = _$QuickReplyApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -517,6 +521,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i506.ViolationApi>(
       () => violationApiModule.violationApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i543.QuickReplyApi>(
+      () => quickReplyApiModule.quickReplyApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i661.ProductImageRepository>(
       () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
@@ -712,6 +719,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1030.CategoryApi>(),
         gh<_i128.DioClient>(),
       ),
+    );
+    gh.lazySingleton<_i543.QuickReplyRepository>(
+      () => _i543.QuickReplyRepositoryImpl(gh<_i543.QuickReplyApi>()),
     );
     gh.factory<_i925.StockHistoryCubit>(
       () => _i925.StockHistoryCubit(gh<_i425.GetStockMovements>()),
@@ -1133,6 +1143,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i983.GetProductVariantsUseCase>(
       () => _i983.GetProductVariantsUseCase(gh<_i564.ProductRepository>()),
     );
+    gh.factory<_i595.QuickRepliesCubit>(
+      () => _i595.QuickRepliesCubit(gh<_i543.QuickReplyRepository>()),
+    );
     gh.factory<_i602.GetCategoriesUseCase>(
       () => _i602.GetCategoriesUseCase(gh<_i275.HomeRepository>()),
     );
@@ -1321,3 +1334,5 @@ class _$CoinApiModule extends _i100.CoinApiModule {}
 class _$QuestionApiModule extends _i156.QuestionApiModule {}
 
 class _$ViolationApiModule extends _i506.ViolationApiModule {}
+
+class _$QuickReplyApiModule extends _i543.QuickReplyApiModule {}

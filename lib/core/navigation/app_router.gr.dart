@@ -1656,6 +1656,22 @@ class PurchaseOrdersRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [QuickRepliesScreen]
+class QuickRepliesRoute extends PageRouteInfo<void> {
+  const QuickRepliesRoute({List<PageRouteInfo>? children})
+    : super(QuickRepliesRoute.name, initialChildren: children);
+
+  static const String name = 'QuickRepliesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const QuickRepliesScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [RegisterScreen]
 class RegisterRoute extends PageRouteInfo<void> {
   const RegisterRoute({List<PageRouteInfo>? children})

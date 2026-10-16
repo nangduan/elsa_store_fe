@@ -364,6 +364,7 @@ có bong bóng chữ, danh sách trò chuyện ghi "[Ảnh]".
 |---|---|---|
 | `ChatScreen` | `/chat/:id` | Hộp thư; nút **Nhắn tin** ở chi tiết sản phẩm (điền sẵn lời hỏi và đính kèm sản phẩm); push `elsastore://chat/{id}` |
 | `ChatInboxScreen` | `/chats` | Biểu tượng tin nhắn (`ChatInboxButton`, kèm số chưa đọc) ở trang chủ, tổng quan / menu của cửa hàng, tab Đơn hàng của nhân viên; mục **Tin nhắn** ở hồ sơ khách |
+| `QuickRepliesScreen` | `/quick-replies` | **Câu trả lời nhanh** của cửa hàng (menu chủ / quản lý / nhân viên): thêm, sửa, xoá mẫu dùng chung (tối đa 30). Trong ô soạn tin phía cửa hàng có nút ⚡ mở `QuickReplyPicker` — chạm một mẫu để chèn (ô trống thì thay, đang gõ dở thì nối thêm) |
 | `ShoppingAssistantScreen` | `/assistant` | Banner "Hỏi trợ lý AI gợi ý sản phẩm" ở trang chủ và mục ở hồ sơ — dùng được cả khi chưa đăng nhập |
 
 - **Thời gian thực:** `ChatSocket` (`features/chat/services/`) mở `ws(s)://<BE>/ws/chat?token=…` suy ra từ `API_BASE_URL`, ping

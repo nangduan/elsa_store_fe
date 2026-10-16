@@ -68,6 +68,12 @@ class StaffShellScreen extends StatelessWidget {
                 onTap: () => router.push(const StoreQuestionsRoute()),
               ),
               MenuEntry(
+                label: 'Câu trả lời nhanh',
+                subtitle: 'Mẫu tin nhắn hay dùng khi chat với khách',
+                icon: Icons.bolt_rounded,
+                onTap: () => router.push(const QuickRepliesRoute()),
+              ),
+              MenuEntry(
                 label: 'Tuỳ chọn thông báo',
                 subtitle: 'Bật / tắt tin đánh giá và câu hỏi mới',
                 icon: Icons.tune_rounded,

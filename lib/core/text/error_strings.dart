@@ -105,6 +105,7 @@ abstract final class ErrorStrings {
     ('Only customers can ask questions', 'Chỉ tài khoản khách mới đặt câu hỏi được.'),
     ('You already reported this product', 'Bạn đã báo cáo sản phẩm này, Elsa Store đang xem xét.'),
     ('Only customers can report products', 'Chỉ tài khoản khách mới báo cáo vi phạm được.'),
+    ('Too many quick replies', 'Đã đủ 30 câu trả lời nhanh — xoá bớt mẫu cũ rồi thêm.'),
     ('not found', notFound),
   ];
 

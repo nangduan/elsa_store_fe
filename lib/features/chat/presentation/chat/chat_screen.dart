@@ -18,6 +18,7 @@ import '../widgets/chat_product_card.dart';
 import 'chat_cubit.dart';
 import 'message_bubble.dart';
 import '../../../../core/utils/image_file_picker.dart';
+import '../quick_replies_screen.dart';
 
 /// Một cuộc trò chuyện — dùng chung cho khách hàng và đội ngũ cửa hàng.
 @RoutePage()
@@ -480,6 +481,16 @@ class _ComposerState extends State<_Composer> {
     _controller.clear();
   }
 
+  /// Chèn câu trả lời nhanh: ô đang trống thì thay, đang gõ dở thì nối thêm.
+  Future<void> _pickQuickReply() async {
+    final content = await QuickReplyPicker.show(context);
+    if (content == null || !mounted) return;
+    final current = _controller.text.trimRight();
+    final text = current.isEmpty ? content : '$current $content';
+    _controller.text = text;
+    _controller.selection = TextSelection.collapsed(offset: text.length);
+  }
+
   Future<void> _suggest() async {
     setState(() => _suggesting = true);
     final result = await runAction(() => getIt<SuggestChatReply>()(widget.conversation.id));
@@ -528,6 +539,13 @@ class _ComposerState extends State<_Composer> {
                     onPressed: _pickImages,
                     icon: const Icon(Icons.image_outlined, color: AppColors.inkSecondary),
                   ),
+                  if (!_customer)
+                    IconButton(
+                      tooltip: 'Câu trả lời nhanh',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _pickQuickReply,
+                      icon: const Icon(Icons.bolt_rounded, color: AppColors.warning),
+                    ),
                   Expanded(
                     child: TextField(
                       controller: _controller,
