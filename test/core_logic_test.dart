@@ -8,6 +8,7 @@ import 'package:flutter_skeleton/core/text/error_strings.dart';
 import 'package:flutter_skeleton/core/utils/jwt_decoder.dart';
 import 'package:flutter_skeleton/features/notification/data/models/notification_models.dart';
 import 'package:flutter_skeleton/features/notification/services/app_link.dart';
+import 'package:flutter_skeleton/core/utils/share_links.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DioException _dioError({int? status, Object? body, DioExceptionType? type}) {
@@ -38,6 +39,8 @@ void main() {
       expect(AppLink.parse('elsastore://reviews'), isA<StoreReviewsLink>());
       expect(AppLink.parse('elsastore://coins'), isA<CoinsLink>());
       expect(AppLink.parse('elsastore://cart'), isA<CartLink>());
+      expect(AppLink.parse('elsastore://stores/7'), const StoreLink(7));
+      expect(ShareLinks.store(7), endsWith('/app-links/stores/7'));
       expect(NotificationType.parse('ORDER_DELIVERY_CHECK'), NotificationType.orderDeliveryCheck);
       expect(AppLink.parse('elsastore://products/42'), const ProductLink(42));
       expect(AppLink.parse('elsastore://products/abc'), isNull);

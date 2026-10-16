@@ -26,6 +26,7 @@ import '../cubit/product_detail_cubit.dart';
 import '../widgets/promotion_countdown.dart';
 import '../widgets/related_products.dart';
 import '../widgets/size_guide.dart';
+import '../../../../core/utils/share_links.dart';
 import '../widgets/store_coupons.dart';
 import '../../../question/presentation/product_questions_section.dart';
 import '../../../violation/report_product_button.dart';
@@ -223,6 +224,12 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
                   backgroundColor: AppColors.surface,
                   foregroundColor: AppColors.ink,
                   actions: [
+                    if (widget.product.id != null)
+                      IconButton(
+                        tooltip: 'Chia sẻ',
+                        icon: const Icon(Icons.share_outlined),
+                        onPressed: () => ShareLinks.copy(context, ShareLinks.product(widget.product.id!), what: 'sản phẩm'),
+                      ),
                     FavoriteButton(productId: widget.product.id, filled: false),
                     if (widget.product.id != null)
                       ReportProductButton(productId: widget.product.id!, productName: detail?.name ?? widget.product.name),

@@ -265,6 +265,9 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 - **Sản phẩm tương tự**: cuối trang sản phẩm có dải cuộn ngang (`RelatedProducts`, lấy từ `GET /products/{id}/related`);
   ẩn khi không có hoặc lỗi. Thẻ nhỏ `ProductMiniCard` dùng chung với dải "Đã xem gần đây". Chạm ảnh sản phẩm để xem
   toàn màn hình.
+- **Chia sẻ**: nút chia sẻ ở trang sản phẩm và trang cửa hàng sao chép liên kết http `…/app-links/products/{id}` /
+  `…/app-links/stores/{id}` (`ShareLinks`) — dán vào Zalo / Messenger bấm được, mở thẳng app. Liên kết sản phẩm / cửa hàng
+  (`elsastore://products/{id}`, `elsastore://stores/{id}`) mở được cả khi chưa đăng nhập.
 - **Hướng dẫn chọn size** (`SizeGuide`): sản phẩm có phân loại size giày (số 30–50) hiện nút cạnh "Phân loại" → bảng quy
   đổi EU / chiều dài chân / UK / US nam / US nữ (size đang bán tô đậm) và ô nhập chiều dài bàn chân để gợi ý size, báo
   sản phẩm có size đó không. Số liệu tham khảo, chỉ ở app.

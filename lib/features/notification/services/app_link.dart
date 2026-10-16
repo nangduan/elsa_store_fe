@@ -26,6 +26,7 @@ sealed class AppLink extends Equatable {
       ['cart'] => const CartLink(),
       ['violations'] => const ViolationsLink(),
       ['products', final id] when int.tryParse(id) != null => ProductLink(int.parse(id)),
+      ['stores', final id] when int.tryParse(id) != null => StoreLink(int.parse(id)),
       ['chat', final id] when int.tryParse(id) != null => ChatLink(int.parse(id)),
       ['store-registrations', final id] when int.tryParse(id) != null =>
         StoreRegistrationLink(int.parse(id)),
@@ -84,6 +85,16 @@ final class ProductLink extends AppLink {
 
   @override
   List<Object?> get props => [productId];
+}
+
+/// Trang công khai của một cửa hàng (liên kết chia sẻ).
+final class StoreLink extends AppLink {
+  const StoreLink(this.storeId);
+
+  final int storeId;
+
+  @override
+  List<Object?> get props => [storeId];
 }
 
 /// Kho hàng của cửa hàng, lọc sẵn sản phẩm sắp hết (cảnh báo tồn kho).

@@ -21,6 +21,17 @@ class AppLinkNavigator {
   Future<void> open(AppLink? link) async {
     if (link == null) return;
     final session = await _sessionReady();
+    // Liên kết chia sẻ sản phẩm / cửa hàng: ai cũng xem được, không cần đăng nhập.
+    switch (link) {
+      case ProductLink(:final productId):
+        await _router.push(ProductDetailFullRoute(product: ProductResponse(id: productId)));
+        return;
+      case StoreLink(:final storeId):
+        await _router.push(StorePageRoute(storeId: storeId));
+        return;
+      default:
+        break;
+    }
     if (session == null) {
       // Chưa đăng nhập: link không có gì để mở ngoài màn đăng nhập.
       if (!_router.isRouteActive(LoginRoute.name)) {
@@ -57,8 +68,9 @@ class AppLinkNavigator {
         if (session.role.isStoreRole && !_router.isRouteActive(StoreQuestionsRoute.name)) {
           await _router.push(const StoreQuestionsRoute());
         }
-      case ProductLink(:final productId):
-        await _router.push(ProductDetailFullRoute(product: ProductResponse(id: productId)));
+      case ProductLink():
+      case StoreLink():
+        break; // đã mở ở trên
       case InventoryLink():
         // Chỉ chủ / quản lý xem được kho.
         if (session.role.isStoreManager && !_router.isRouteActive(InventoryRoute.name)) {

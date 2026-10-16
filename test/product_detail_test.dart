@@ -164,6 +164,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(copied, 'GIAM50K');
     expect(find.textContaining('Đã sao chép mã GIAM50K'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.tap(find.byTooltip('Chia sẻ'));
+    await tester.pumpAndSettle();
+    expect(copied, endsWith('/app-links/products/1'));
     expect(find.text('Giày đi bộ'), findsOneWidget);
     expect(find.text('Tất thể thao'), findsOneWidget);
     expect(tester.takeException(), isNull);

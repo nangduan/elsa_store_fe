@@ -22,6 +22,7 @@ import '../domain/entities/store.dart';
 import '../domain/repositories/store_repository.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../auth/presentation/session/session_cubit.dart';
+import '../../../core/utils/share_links.dart';
 
 /// Nút Theo dõi: khách chưa đăng nhập thì mở màn đăng nhập.
 class _FollowButton extends StatelessWidget {
@@ -133,6 +134,14 @@ class _StorePageView extends StatelessWidget {
     return BlocBuilder<StorePageCubit, LoadState<Store>>(
       builder: (context, state) => AppPage(
         title: state.data?.name ?? 'Cửa hàng',
+        actions: [
+          if (state.data != null)
+            IconButton(
+              tooltip: 'Chia sẻ',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () => ShareLinks.copy(context, ShareLinks.store(state.data!.id), what: 'cửa hàng'),
+            ),
+        ],
         body: LoadStateView<Store>(
           state: state,
           onRetry: info.load,
