@@ -22,6 +22,8 @@ class Review {
     this.images = const [],
     this.rewardCoins = 0,
     this.authorAvatarUrl,
+    this.helpfulCount = 0,
+    this.votedHelpful = false,
   });
 
   final int id;
@@ -49,6 +51,10 @@ class Review {
   /// Ảnh đại diện của người viết.
   final String? authorAvatarUrl;
 
+  /// Số khách thấy đánh giá này hữu ích; người đang xem đã bấm chưa.
+  final int helpfulCount;
+  final bool votedHelpful;
+
   Review withReward(int coins) => Review(
         id: id,
         productId: productId,
@@ -66,6 +72,8 @@ class Review {
         images: images,
         rewardCoins: coins,
         authorAvatarUrl: authorAvatarUrl,
+        helpfulCount: helpfulCount,
+        votedHelpful: votedHelpful,
       );
 
   bool get replied => (storeReply ?? '').isNotEmpty;
@@ -104,14 +112,18 @@ class ReviewEligibility {
 }
 
 abstract interface class ReviewRepository {
-  /// [withImages] = chỉ đánh giá có ảnh.
+  /// [withImages] = chỉ đánh giá có ảnh; [helpfulFirst] = nhiều lượt "Hữu ích" nhất trước.
   Future<Paged<Review>> productReviews(
     int productId, {
     int? rating,
     bool withImages = false,
+    bool helpfulFirst = false,
     required int page,
     required int size,
   });
+
+  /// Khách bấm / bỏ "Hữu ích" cho đánh giá của người khác.
+  Future<Review> markHelpful(int reviewId, {required bool helpful});
 
   Future<ReviewSummary> summary(int productId);
 

@@ -583,4 +583,24 @@ void main() {
     await getIt<PasswordRepository>().deleteAccount('123456');
     await expectLater(loginAs('cx$suffix'), throwsA(isA<Object>()));
   }, skip: !_enabled);
+
+  test('Đánh giá hữu ích: khách khác bấm, sắp xếp hữu ích nhất đánh dấu đã bấm', () async {
+    await getIt<AuthRepository>().register(
+      RegisterRequest(
+        username: 'cv$suffix',
+        password: '123456',
+        email: 'cv$suffix@example.com',
+        phone: '0935$suffix',
+        fullName: 'Khách Đọc Đánh Giá',
+      ),
+    );
+    await loginAs('cv$suffix');
+    final reviews = getIt<ReviewRepository>();
+    final target = (await reviews.productReviews(productId, page: 0, size: 5)).items.first;
+    final voted = await reviews.markHelpful(target.id, helpful: true);
+    expect((voted.helpfulCount, voted.votedHelpful), (target.helpfulCount + 1, true));
+    final top = (await reviews.productReviews(productId, helpfulFirst: true, page: 0, size: 5)).items.first;
+    expect((top.id, top.votedHelpful), (target.id, true));
+    expect((await reviews.markHelpful(target.id, helpful: false)).votedHelpful, isFalse);
+  }, skip: !_enabled);
 }

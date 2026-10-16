@@ -90,6 +90,14 @@ class ProductReviewsCubit extends Cubit<ProductReviewsState> {
     if (result.isSuccess) await load();
     return result;
   }
+
+  Future<ActionResult<Review>> toggleHelpful(Review review) async {
+    final result = await runAction(() => _repository.markHelpful(review.id, helpful: !review.votedHelpful));
+    if (result.isSuccess && !isClosed) {
+      emit(state.copyWith(latest: [for (final r in state.latest) r.id == review.id ? result.value! : r]));
+    }
+    return result;
+  }
 }
 
 /// Mọi đánh giá của một sản phẩm, lọc theo số sao.
@@ -102,6 +110,9 @@ class ReviewListCubit extends PagedCubit<Review> {
   int? rating;
   bool withImages = false;
 
+  /// Nhiều lượt "Hữu ích" nhất trước (kết hợp được với bộ lọc).
+  bool helpfulFirst = false;
+
   ReviewListCubit init(int productId, {bool withImages = false}) {
     this.productId = productId;
     this.withImages = withImages;
@@ -110,7 +121,27 @@ class ReviewListCubit extends PagedCubit<Review> {
 
   @override
   Future<Paged<Review>> fetch({required int page, required int size}) =>
-      _repository.productReviews(productId, rating: rating, withImages: withImages, page: page, size: size);
+      _repository.productReviews(
+        productId,
+        rating: rating,
+        withImages: withImages,
+        helpfulFirst: helpfulFirst,
+        page: page,
+        size: size,
+      );
+
+  Future<void> sortHelpful(bool value) {
+    helpfulFirst = value;
+    return load();
+  }
+
+  Future<ActionResult<Review>> toggleHelpful(Review review) async {
+    final result = await runAction(() => _repository.markHelpful(review.id, helpful: !review.votedHelpful));
+    if (result.isSuccess && !isClosed) {
+      emit(state.copyWith(items: [for (final r in state.items) r.id == review.id ? result.value! : r]));
+    }
+    return result;
+  }
 
   /// Các bộ lọc loại trừ nhau: tất cả / có ảnh / theo số sao.
   Future<void> filter(int? stars) {

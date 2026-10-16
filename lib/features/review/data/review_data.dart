@@ -19,9 +19,16 @@ abstract class ReviewApi {
     @Path('id') int productId,
     @Query('rating') int? rating,
     @Query('withImages') bool withImages,
+    @Query('sort') String sort,
     @Query('page') int page,
     @Query('size') int size,
   );
+
+  @POST('/reviews/{id}/helpful')
+  Future<ApiResponse> helpful(@Path('id') int reviewId);
+
+  @DELETE('/reviews/{id}/helpful')
+  Future<ApiResponse> notHelpful(@Path('id') int reviewId);
 
   @GET('/products/{id}/reviews/summary')
   Future<ApiResponse> summary(@Path('id') int productId);
@@ -78,6 +85,8 @@ abstract final class ReviewModels {
         images: json.strings('images'),
         rewardCoins: json.integer('rewardCoins'),
         authorAvatarUrl: json.strOrNull('authorAvatarUrl'),
+        helpfulCount: json.integer('helpfulCount'),
+        votedHelpful: json.flag('votedHelpful'),
       );
 
   static ReviewSummary summary(Json json) {
@@ -117,10 +126,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
     int productId, {
     int? rating,
     bool withImages = false,
+    bool helpfulFirst = false,
     required int page,
     required int size,
   }) async =>
-      (await _api.productReviews(productId, rating, withImages, page, size)).parsePage(ReviewModels.review);
+      (await _api.productReviews(productId, rating, withImages, helpfulFirst ? 'helpful' : 'newest', page, size))
+          .parsePage(ReviewModels.review);
+
+  @override
+  Future<Review> markHelpful(int reviewId, {required bool helpful}) async =>
+      (helpful ? await _api.helpful(reviewId) : await _api.notHelpful(reviewId)).parse(ReviewModels.review);
 
   @override
   Future<ReviewSummary> summary(int productId) async => (await _api.summary(productId)).parse(ReviewModels.summary);

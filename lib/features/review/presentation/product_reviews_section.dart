@@ -6,14 +6,30 @@ import '../../../core/bloc/load_state.dart';
 import '../../../core/color/app_colors.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
+import '../../../core/enums/app_enums.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../../core/style/style.dart';
 import '../../../core/text/text.dart';
+import '../../auth/presentation/session/session_cubit.dart';
 import '../domain/review.dart';
 import 'review_cubits.dart';
 import 'widgets/review_form_sheet.dart';
 import 'widgets/review_tile.dart';
 import 'widgets/stars.dart';
+
+/// Hành động nút "Hữu ích" cho [review], hoặc null khi người xem không bấm được (đánh giá của mình, tài khoản cửa
+/// hàng / ADMIN). Khách vãng lai bấm thì mở màn đăng nhập.
+VoidCallback? helpfulAction(BuildContext context, Review review, Future<ActionResult<Review>> Function() toggle) {
+  final session = getIt<SessionCubit>().session;
+  if (review.mine || (session != null && session.role != Role.user)) return null;
+  return () async {
+    if (getIt<SessionCubit>().session == null) {
+      await context.router.push(LoginRoute());
+      return;
+    }
+    await AppAction.run(context, toggle, blocking: false);
+  };
+}
 
 /// Phần "Đánh giá" ở trang sản phẩm: điểm trung bình, phân bố sao, 3 đánh giá mới nhất, nút viết / sửa đánh giá.
 class ProductReviewsSection extends StatelessWidget {
@@ -129,6 +145,7 @@ class _Section extends StatelessWidget {
                 const Divider(height: AppSpacing.lg),
                 ReviewTile(
                   review: review,
+                  onHelpful: helpfulAction(context, review, () => context.read<ProductReviewsCubit>().toggleHelpful(review)),
                   trailing: review.mine
                       ? IconButton(
                           tooltip: 'Xoá đánh giá',

@@ -83,6 +83,7 @@ class _Reviews implements ReviewRepository {
     int productId, {
     int? rating,
     bool withImages = false,
+    bool helpfulFirst = false,
     required int page,
     required int size,
   }) async =>

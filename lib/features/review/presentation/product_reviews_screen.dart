@@ -7,6 +7,7 @@ import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/style/style.dart';
 import '../domain/review.dart';
+import 'product_reviews_section.dart';
 import 'review_cubits.dart';
 import 'widgets/review_tile.dart';
 
@@ -41,6 +42,15 @@ class ProductReviewsScreen extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: FilterChip(
+                            avatar: const Icon(Icons.thumb_up_alt_outlined, size: 16),
+                            label: const Text('Hữu ích nhất'),
+                            selected: cubit.helpfulFirst,
+                            onSelected: cubit.sortHelpful,
+                          ),
+                        ),
                         Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.xs),
                           child: ChoiceChip(
@@ -78,7 +88,12 @@ class ProductReviewsScreen extends StatelessWidget {
                       onRefresh: cubit.load,
                       onLoadMore: cubit.loadMore,
                       empty: const AppEmptyView(title: 'Chưa có đánh giá phù hợp', showButton: false),
-                      itemBuilder: (context, review) => AppCard(child: ReviewTile(review: review)),
+                      itemBuilder: (context, review) => AppCard(
+                        child: ReviewTile(
+                          review: review,
+                          onHelpful: helpfulAction(context, review, () => cubit.toggleHelpful(review)),
+                        ),
+                      ),
                     ),
                   ),
                 ),

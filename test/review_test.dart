@@ -23,6 +23,7 @@ class _FakeRepository implements ReviewRepository {
     int productId, {
     int? rating,
     bool withImages = false,
+    bool helpfulFirst = false,
     required int page,
     required int size,
   }) async {
@@ -63,6 +64,14 @@ class _FakeRepository implements ReviewRepository {
   Future<Review> reply(int reviewId, String reply) async {
     replies.add((reviewId, reply));
     return Review(id: reviewId, productId: 10, rating: 4, storeReply: reply);
+  }
+
+  final votes = <(int, bool)>[];
+
+  @override
+  Future<Review> markHelpful(int reviewId, {required bool helpful}) async {
+    votes.add((reviewId, helpful));
+    return Review(id: reviewId, productId: 10, rating: 4, helpfulCount: helpful ? 3 : 2, votedHelpful: helpful);
   }
 }
 

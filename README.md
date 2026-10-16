@@ -262,6 +262,9 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
   toàn màn hình.
 - **Khách mua sản phẩm này cũng mua**: dải gợi ý thứ hai ngay trên "Sản phẩm tương tự" (cùng widget `RelatedProducts` với
   `ProductSuggestion.boughtTogether`, lấy từ `GET /products/{id}/bought-together`), ẩn khi chưa có đơn nào mua kèm.
+- **Đánh giá hữu ích**: dưới mỗi đánh giá của người khác có nút 👍 **Hữu ích (n)** (bấm lại để bỏ; khách chưa đăng nhập
+  được mời đăng nhập; đánh giá của chính mình và tài khoản cửa hàng chỉ thấy số lượt). Màn tất cả đánh giá có chip
+  **Hữu ích nhất** (kết hợp được với lọc sao / có ảnh).
 - **Chi tiết đơn đã hoàn thành** (khách): mỗi món có nút **Đánh giá** mở thẳng form.
 - **Thưởng xu đánh giá**: form đánh giá hiện lời mời "+N xu" khi BE còn thưởng cho sản phẩm (100 xu viết đánh giá, 200
   xu lần đầu kèm ảnh); gửi xong báo "Cảm ơn bạn đã đánh giá! +300 xu" (cộng cả lần viết và lần thêm ảnh).

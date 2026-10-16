@@ -9,9 +9,12 @@ import 'stars.dart';
 
 /// Một đánh giá: người viết (đã che tên), số sao, phân loại đã mua, nội dung, câu trả lời của cửa hàng.
 class ReviewTile extends StatelessWidget {
-  const ReviewTile({super.key, required this.review, this.showProduct = false, this.trailing});
+  const ReviewTile({super.key, required this.review, this.showProduct = false, this.trailing, this.onHelpful});
 
   final Review review;
+
+  /// Bấm / bỏ "Hữu ích"; null = chỉ hiện số lượt (đánh giá của chính mình, phía cửa hàng).
+  final VoidCallback? onHelpful;
 
   /// Màn của cửa hàng: hiện tên sản phẩm được đánh giá.
   final bool showProduct;
@@ -81,6 +84,20 @@ class ReviewTile extends StatelessWidget {
             ],
           ),
         ],
+        if (onHelpful != null || r.helpfulCount > 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: onHelpful,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: const Size(0, 32),
+                foregroundColor: r.votedHelpful ? AppColors.primary : AppColors.inkSecondary,
+              ),
+              icon: Icon(r.votedHelpful ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined, size: 16),
+              label: Text(r.helpfulCount > 0 ? 'Hữu ích (${r.helpfulCount})' : 'Hữu ích'),
+            ),
+          ),
         if (r.replied) ...[
           const Gap(AppSpacing.xs),
           Container(
