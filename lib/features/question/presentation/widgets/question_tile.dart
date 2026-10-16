@@ -36,7 +36,7 @@ class QuestionTile extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppAvatar(name: asker, size: 28, imageUrl: q.askerAvatarUrl),
+            AppAvatar(name: q.askerName ?? '?', size: 28, imageUrl: q.askerAvatarUrl),
             const Gap(AppSpacing.xs),
             Expanded(
               child: Column(
