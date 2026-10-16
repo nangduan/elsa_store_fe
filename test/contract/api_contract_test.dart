@@ -430,6 +430,7 @@ void main() {
     // Hoàn tiền trả hàng toàn bộ tiền hàng → thu lại hết 2.800 xu của đơn; còn 300 xu thưởng đánh giá.
     final wallet = await getIt<CoinRepository>().wallet(page: 0, size: 10);
     expect(wallet.balance, 300);
+    expect((wallet.tier, wallet.nextTier, wallet.nextTierSpending), (MemberTier.member, MemberTier.silver, 2000000));
     expect(wallet.history.items.first.type, CoinEntryType.revoke);
 
     // Chat: khách gửi ảnh kèm chú thích cho cửa hàng (multipart thật).

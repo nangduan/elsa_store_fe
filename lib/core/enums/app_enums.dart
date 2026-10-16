@@ -125,6 +125,9 @@ enum NotificationType {
 
   /// Cho khách: cửa hàng trả lời câu hỏi của mình.
   questionAnswered('QUESTION_ANSWERED'),
+
+  /// Cho khách: vừa lên hạng thành viên.
+  tierUp('TIER_UP'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

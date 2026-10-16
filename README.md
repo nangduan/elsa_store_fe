@@ -121,6 +121,9 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   1 xu = 1đ; đổi mã giảm giá vẫn giữ lựa chọn), dòng "Dùng N xu" trong tổng tiền và dòng "Nhận +N xu khi đơn hoàn thành".
   Chi tiết đơn tách dòng xu khỏi khoản giảm giá và ghi xu đã / sẽ nhận. Tài khoản → **Xu của tôi** (`CoinsScreen`,
   `/coins`): số dư, quy tắc, lịch sử nhận / dùng / hoàn / thu lại (cuộn tải thêm).
+- **Hạng thành viên:** màn Xu của tôi có thẻ hạng (`TierCard`: Thành viên / Bạc / Vàng / Kim cương, xu x1 / x1,5 / x2 / x3)
+  với thanh tiến độ "còn … để lên hạng …" và nút **Quyền lợi** mở bảng các hạng; số % nhận xu ở thẻ số dư theo hạng.
+  Lên hạng thì nhận thông báo "Chúc mừng bạn lên hạng …", chạm mở thẳng màn Xu (`elsastore://coins`).
 - **Phí giao hàng:** màn thanh toán có dòng "Phí giao hàng" (hoặc "Miễn phí") và gợi ý "Mua thêm … để được miễn phí giao
   hàng" theo báo giá của BE; tổng thanh toán (và số tiền VNPay) đã gồm phí giao. Trang sản phẩm ghi chính sách giao của
   cửa hàng (đọc từ dữ liệu chi tiết sản phẩm), chi tiết đơn có dòng phí giao. Chủ / quản lý đặt phí và mức miễn phí ở **Thông tin cửa hàng**

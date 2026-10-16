@@ -51,19 +51,75 @@ class CoinEntry {
   final DateTime? createdAt;
 }
 
-/// Ví xu: số dư, quy tắc và một trang lịch sử.
+/// Hạng thành viên theo chi tiêu 365 ngày (khớp BE `MemberTier`; ngưỡng và hệ số chỉ để hiện bảng quyền lợi).
+enum MemberTier {
+  member('MEMBER', 'Thành viên', 0, 100),
+  silver('SILVER', 'Bạc', 2000000, 150),
+  gold('GOLD', 'Vàng', 5000000, 200),
+  diamond('DIAMOND', 'Kim cương', 15000000, 300);
+
+  const MemberTier(this.value, this.label, this.minSpending, this.coinMultiplier);
+
+  final String value;
+  final String label;
+  final int minSpending;
+
+  /// Phần trăm so với tỉ lệ nhận xu cơ bản.
+  final int coinMultiplier;
+
+  /// "x1,5", "x2"…
+  String get multiplierText =>
+      coinMultiplier % 100 == 0 ? 'x${coinMultiplier ~/ 100}' : 'x${(coinMultiplier / 100).toString().replaceAll('.', ',')}';
+
+  static MemberTier? tryParse(String? raw) {
+    for (final tier in values) {
+      if (tier.value == raw) return tier;
+    }
+    return null;
+  }
+}
+
+/// Ví xu: số dư, quy tắc, một trang lịch sử và hạng thành viên.
 class CoinWallet {
   const CoinWallet({
     required this.balance,
     required this.earnPercent,
     required this.maxRedeemPercent,
     required this.history,
+    this.tier,
+    this.earnRate,
+    this.spending = 0,
+    this.nextTier,
+    this.nextTierSpending,
   });
 
   final int balance;
   final int earnPercent;
   final int maxRedeemPercent;
   final Paged<CoinEntry> history;
+
+  /// `null` với tài khoản không phải khách.
+  final MemberTier? tier;
+
+  /// Tỉ lệ nhận xu thực tế theo hạng (%), ví dụ 1,5.
+  final double? earnRate;
+
+  /// Tiền hàng thực trả 365 ngày gần nhất (đã trừ tiền hoàn).
+  final int spending;
+
+  /// Hạng kế tiếp và mức chi tiêu cần đạt; `null` khi đã ở hạng cao nhất.
+  final MemberTier? nextTier;
+  final int? nextTierSpending;
+
+  /// Tiến độ tới hạng kế tiếp (0–1); 1 khi đã cao nhất.
+  double get tierProgress {
+    final target = nextTierSpending;
+    if (target == null || target <= 0) return 1;
+    return (spending / target).clamp(0, 1).toDouble();
+  }
+
+  /// Số tiền còn thiếu để lên hạng kế tiếp.
+  int get toNextTier => nextTierSpending == null ? 0 : (nextTierSpending! - spending).clamp(0, nextTierSpending!);
 }
 
 abstract interface class CoinRepository {
@@ -95,6 +151,11 @@ class CoinRepositoryImpl implements CoinRepository {
         earnPercent: json.integer('earnPercent'),
         maxRedeemPercent: json.integer('maxRedeemPercent'),
         history: Paged.fromJson(json.obj('history') ?? const {}, _entry),
+        tier: MemberTier.tryParse(json.strOrNull('tier')),
+        earnRate: json.doubleOrNull('earnRate'),
+        spending: json.integer('spending'),
+        nextTier: MemberTier.tryParse(json.strOrNull('nextTier')),
+        nextTierSpending: json.intOrNull('nextTierSpending'),
       );
 
   static CoinEntry _entry(Json json) => CoinEntry(

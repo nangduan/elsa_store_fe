@@ -22,6 +22,7 @@ sealed class AppLink extends Equatable {
       ['returns'] => const ReturnsLink(),
       ['reviews'] => const StoreReviewsLink(),
       ['questions'] => const StoreQuestionsLink(),
+      ['coins'] => const CoinsLink(),
       ['products', final id] when int.tryParse(id) != null => ProductLink(int.parse(id)),
       ['chat', final id] when int.tryParse(id) != null => ChatLink(int.parse(id)),
       ['store-registrations', final id] when int.tryParse(id) != null =>
@@ -51,6 +52,11 @@ final class ReturnsLink extends AppLink {
 /// Đánh giá của khách về sản phẩm của cửa hàng (màn trả lời đánh giá).
 final class StoreReviewsLink extends AppLink {
   const StoreReviewsLink();
+}
+
+/// Ví xu và hạng thành viên của khách.
+final class CoinsLink extends AppLink {
+  const CoinsLink();
 }
 
 /// Câu hỏi của khách về sản phẩm của cửa hàng (màn trả lời câu hỏi).

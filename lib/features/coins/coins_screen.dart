@@ -52,7 +52,14 @@ class CoinsScreen extends StatelessWidget {
               children: [
                 ValueListenableBuilder<CoinWallet?>(
                   valueListenable: cubit.summary,
-                  builder: (context, wallet, _) => wallet == null ? const SizedBox.shrink() : _BalanceCard(wallet: wallet),
+                  builder: (context, wallet, _) => wallet == null
+                      ? const SizedBox.shrink()
+                      : Column(
+                          children: [
+                            _BalanceCard(wallet: wallet),
+                            if (wallet.tier != null) TierCard(wallet: wallet),
+                          ],
+                        ),
                 ),
                 Expanded(
                   child: BlocBuilder<CoinsCubit, PagedState<CoinEntry>>(
@@ -98,12 +105,101 @@ class _BalanceCard extends StatelessWidget {
                 children: [
                   Text('${Fmt.number(wallet.balance)} xu', style: AppTextStyles.headline),
                   Text(
-                    'Nhận ${wallet.earnPercent}% tiền hàng khi đơn hoàn thành · dùng tối đa '
+                    'Nhận ${Fmt.percent(wallet.earnRate ?? wallet.earnPercent)} tiền hàng khi đơn hoàn thành · dùng tối đa '
                     '${wallet.maxRedeemPercent}% tiền hàng mỗi đơn, 1 xu = 1đ',
                     style: AppTextStyles.bodySmall.colored(AppColors.inkSecondary),
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hạng thành viên: hạng hiện tại, hệ số xu, tiến độ lên hạng kế tiếp; chạm "Quyền lợi" xem bảng các hạng.
+class TierCard extends StatelessWidget {
+  const TierCard({super.key, required this.wallet});
+
+  final CoinWallet wallet;
+
+  static Color colorOf(MemberTier tier) => switch (tier) {
+        MemberTier.member => AppColors.inkSecondary,
+        MemberTier.silver => const Color(0xFF78909C),
+        MemberTier.gold => const Color(0xFFF9A825),
+        MemberTier.diamond => const Color(0xFF26A69A),
+      };
+
+  Future<void> _showBenefits(BuildContext context) => AppDialogs.sheet<void>(
+        context,
+        title: 'Quyền lợi hạng thành viên',
+        builder: (_) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Hạng tính theo tiền hàng của đơn hoàn thành trong 365 ngày gần nhất (trừ tiền hoàn do trả hàng). '
+              'Số xu mỗi đơn tính theo hạng lúc đặt.',
+              style: AppTextStyles.bodySmall,
+            ),
+            const Gap(AppSpacing.sm),
+            for (final tier in MemberTier.values)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.workspace_premium_rounded, color: colorOf(tier)),
+                title: Text(tier.label, style: tier == wallet.tier ? AppTextStyles.bodyStrong : null),
+                subtitle: Text(tier.minSpending == 0 ? 'Mặc định' : 'Từ ${Fmt.money(tier.minSpending)}'),
+                trailing: Text('Xu ${tier.multiplierText}', style: AppTextStyles.bodyMedium),
+              ),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final tier = wallet.tier!;
+    final color = colorOf(tier);
+    final next = wallet.nextTier;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.workspace_premium_rounded, size: 32, color: color),
+                const Gap(AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Hạng ${tier.label}', style: AppTextStyles.subtitle.colored(color)),
+                      Text('Nhận xu ${tier.multiplierText} cho mỗi đơn', style: AppTextStyles.bodySmall),
+                    ],
+                  ),
+                ),
+                AppButton.text(label: 'Quyền lợi', onPressed: () => _showBenefits(context)),
+              ],
+            ),
+            const Gap(AppSpacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: LinearProgressIndicator(
+                minHeight: 6,
+                value: wallet.tierProgress,
+                color: next == null ? color : colorOf(next),
+                backgroundColor: AppColors.surfaceSunk,
+              ),
+            ),
+            const Gap(AppSpacing.xs),
+            Text(
+              next == null
+                  ? 'Bạn đang ở hạng cao nhất · chi tiêu 365 ngày ${Fmt.money(wallet.spending)}'
+                  : 'Chi tiêu 365 ngày ${Fmt.money(wallet.spending)} · còn ${Fmt.money(wallet.toNextTier)} để lên ${next.label}',
+              style: AppTextStyles.caption,
             ),
           ],
         ),

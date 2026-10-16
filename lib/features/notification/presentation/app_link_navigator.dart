@@ -41,6 +41,10 @@ class AppLinkNavigator {
         if (session.role.isStoreRole && !_router.isRouteActive(StoreReviewsRoute.name)) {
           await _router.push(const StoreReviewsRoute());
         }
+      case CoinsLink():
+        if (session.role == Role.user && !_router.isRouteActive(CoinsRoute.name)) {
+          await _router.push(const CoinsRoute());
+        }
       case StoreQuestionsLink():
         if (session.role.isStoreRole && !_router.isRouteActive(StoreQuestionsRoute.name)) {
           await _router.push(const StoreQuestionsRoute());

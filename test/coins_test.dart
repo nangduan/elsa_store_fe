@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
+import 'package:flutter_skeleton/core/utils/formatters.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/coins/coins_screen.dart';
 import 'package:flutter_skeleton/features/report/data/models/report_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Coins implements CoinRepository {
+  _Coins([this.tier = const {}]);
+
+  final Map<String, dynamic> tier;
+
   @override
   Future<CoinWallet> wallet({required int page, required int size}) async => CoinRepositoryImpl.walletFromJson({
+        ...tier,
         'balance': 12500,
         'earnPercent': 1,
         'maxRedeemPercent': 50,
@@ -53,6 +59,50 @@ void main() {
     expect(find.text('+15.000'), findsOneWidget);
     expect(find.text('-2.500'), findsOneWidget);
     expect(find.text('Thu lại xu'), findsOneWidget);
+    expect(find.textContaining('Hạng'), findsNothing, reason: 'BE cũ chưa có hạng thì không hiện thẻ hạng');
+    expect(tester.takeException(), isNull);
+  });
+
+  test('hạng thành viên: tiến độ và số tiền còn thiếu', () {
+    final w = CoinRepositoryImpl.walletFromJson({
+      'tier': 'SILVER',
+      'earnRate': 1.5,
+      'spending': 3200000,
+      'nextTier': 'GOLD',
+      'nextTierSpending': 5000000,
+    });
+    expect((w.tier, w.nextTier, w.toNextTier), (MemberTier.silver, MemberTier.gold, 1800000));
+    expect(w.tierProgress, closeTo(0.64, 1e-9));
+    expect(MemberTier.silver.multiplierText, 'x1,5');
+    expect(MemberTier.diamond.multiplierText, 'x3');
+    final top = CoinRepositoryImpl.walletFromJson({'tier': 'DIAMOND', 'spending': 20000000});
+    expect((top.tierProgress, top.toNextTier), (1.0, 0));
+    expect(MemberTier.tryParse('PLATINUM'), isNull);
+  });
+
+  testWidgets('thẻ hạng Bạc: hệ số xu, còn bao nhiêu để lên Vàng, bảng quyền lợi', (tester) async {
+    getIt.registerFactory<CoinsCubit>(() => CoinsCubit(_Coins({
+          'tier': 'SILVER',
+          'earnRate': 1.5,
+          'spending': 3200000,
+          'nextTier': 'GOLD',
+          'nextTierSpending': 5000000,
+        })));
+    addTearDown(() async => getIt.reset());
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const MaterialApp(home: CoinsScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hạng Bạc'), findsOneWidget);
+    expect(find.text('Nhận xu x1,5 cho mỗi đơn'), findsOneWidget);
+    expect(find.textContaining('Nhận 1,5% tiền hàng'), findsOneWidget);
+    expect(find.textContaining('còn ${Fmt.money(1800000)} để lên Vàng'), findsOneWidget);
+    await tester.tap(find.text('Quyền lợi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kim cương'), findsOneWidget);
+    expect(find.text('Từ ${Fmt.money(15000000)}'), findsOneWidget);
+    expect(find.text('Xu x3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
