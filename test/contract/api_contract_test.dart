@@ -53,6 +53,7 @@ import 'package:flutter_skeleton/features/review/domain/review.dart';
 import 'package:flutter_skeleton/features/search/domain/search.dart';
 import 'package:flutter_skeleton/features/store/domain/entities/store.dart';
 import 'package:flutter_skeleton/features/store/domain/repositories/store_repository.dart';
+import 'package:flutter_skeleton/features/violation/violation_reports.dart';
 import 'package:flutter_skeleton/features/wishlist/wishlist.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -531,5 +532,25 @@ void main() {
 
     await loginAs('cs$suffix');
     expect(await notifications.settings(), const [NotificationSetting(NotificationGroup.customerFeedback, enabled: true)]);
+  }, skip: !_enabled);
+
+  test('Báo cáo vi phạm: khách báo cáo, ADMIN bỏ qua kèm ghi chú, khách được báo', () async {
+    final violations = getIt<ViolationRepository>();
+    await loginAs('ck$suffix');
+    final sent = await violations.report(productId, ViolationReason.wrongDescription, note: 'Màu khác ảnh');
+    expect((sent.status, sent.reason, sent.note), (ViolationStatus.pending, ViolationReason.wrongDescription, 'Màu khác ảnh'));
+    await expectLater(violations.report(productId, ViolationReason.scam), throwsA(isA<Object>()));
+
+    await loginAs('admin123', 'admin123');
+    final pending = await violations.list(status: ViolationStatus.pending, page: 0, size: 50);
+    expect(pending.items.map((v) => v.id), contains(sent.id));
+    final handled = await violations.handle(sent.id, ViolationStatus.dismissed, note: 'Ảnh đúng sản phẩm');
+    expect((handled.status, handled.adminNote), (ViolationStatus.dismissed, 'Ảnh đúng sản phẩm'));
+
+    await loginAs('ck$suffix');
+    final note = (await getIt<NotificationRepository>().page(page: 0, size: 50))
+        .items
+        .firstWhere((n) => n.type == NotificationType.reportHandled);
+    expect(note.body, contains('Ảnh đúng sản phẩm'));
   }, skip: !_enabled);
 }

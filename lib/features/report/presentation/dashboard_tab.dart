@@ -310,6 +310,8 @@ class _TodoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <(IconData, Color, String, int, PageRouteInfo)>[
+      (Icons.flag_outlined, AppColors.danger, 'Báo cáo vi phạm chờ xử lý', stats.pendingViolations ?? 0,
+          const ViolationsRoute()),
       (Icons.hourglass_top_rounded, AppColors.warning, 'Đơn chờ xác nhận', stats.processingOrders,
           OrdersRoute(initialFilter: 1)),
       (Icons.inventory_2_outlined, AppColors.info, 'Đơn đã xác nhận, cần giao', stats.confirmedOrders,

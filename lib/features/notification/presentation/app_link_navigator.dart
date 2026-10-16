@@ -41,6 +41,10 @@ class AppLinkNavigator {
         if (session.role.isStoreRole && !_router.isRouteActive(StoreReviewsRoute.name)) {
           await _router.push(const StoreReviewsRoute());
         }
+      case ViolationsLink():
+        if (session.role == Role.admin && !_router.isRouteActive(ViolationsRoute.name)) {
+          await _router.push(const ViolationsRoute());
+        }
       case CartLink():
         if (session.role == Role.user && !_router.isRouteActive(CartPageRoute.name)) {
           await _router.push(const CartPageRoute());

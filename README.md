@@ -95,6 +95,12 @@ Khách bấm **Mở cửa hàng** (tab Tài khoản hoặc màn đăng nhập) �
 Xét duyệt. Quyền hiển thị được suy ra từ `Role` (`core/enums/app_enums.dart`: `canDelete`,
 `canViewReports`, `canManageMembers`…) nhưng BE mới là nơi chặn quyền thật.
 
+**Báo cáo vi phạm** (`features/violation`): trang sản phẩm có nút "⋮" → **Báo cáo vi phạm** cho khách (chưa đăng nhập
+thì mở màn đăng nhập; tài khoản cửa hàng / ADMIN không thấy): chọn lý do (hàng giả, sai mô tả, lừa đảo, hàng cấm, khác) và
+ghi thêm. ADMIN: Thêm → **Báo cáo vi phạm** (`ViolationsScreen`, `/violations`, mở cả từ thông báo `elsastore://violations`
+và dòng "Báo cáo vi phạm chờ xử lý" ở Việc cần làm) — lọc Chờ xử lý / Đã xử lý / Bỏ qua / Tất cả, mỗi thẻ có số báo cáo
+đang chờ về cùng sản phẩm, nút **Hồ sơ cửa hàng** (để đình chỉ nếu cần), **Bỏ qua** / **Đã xử lý** kèm ghi chú gửi khách.
+
 **Đình chỉ cửa hàng:** ở hồ sơ một cửa hàng đã duyệt (`StoreApprovalDetailScreen`) ADMIN có nút **Đình chỉ cửa hàng**
 (nhập lý do) / **Mở lại cửa hàng**; hồ sơ hiện dải đỏ "Đang bị đình chỉ từ … — lý do". Chủ / quản lý thấy dải đỏ ở đầu
 Tổng quan (vẫn xử lý đơn đang có), nhận thông báo `STORE_SUSPENDED` / `STORE_REINSTATED`. Bảng xếp hạng ghi "bị đình chỉ".
@@ -341,6 +347,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | ADMIN đình chỉ / mở lại cửa hàng | Chủ, quản lý | Trong app + push |
+| Khách báo cáo sản phẩm vi phạm / ADMIN chốt báo cáo | Admin / khách báo cáo | Trong app + push (`elsastore://violations` cho ADMIN) |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |
 | Có tin nhắn chat mới khi người nhận **không mở app** (không có socket) | Cửa hàng (cả hộp thư) hoặc khách | Chỉ push, mở thẳng `elsastore://chat/{id}` |
 

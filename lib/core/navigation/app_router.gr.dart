@@ -2321,6 +2321,22 @@ class SupplierManagementRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ViolationsScreen]
+class ViolationsRoute extends PageRouteInfo<void> {
+  const ViolationsRoute({List<PageRouteInfo>? children})
+    : super(ViolationsRoute.name, initialChildren: children);
+
+  static const String name = 'ViolationsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ViolationsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [VnPayScreen]
 class VnPayRoute extends PageRouteInfo<VnPayRouteArgs> {
   VnPayRoute({Key? key, required String url, List<PageRouteInfo>? children})

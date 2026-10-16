@@ -340,6 +340,10 @@ import 'package:flutter_skeleton/features/store/presentation/store_approvals_scr
     as _i713;
 import 'package:flutter_skeleton/features/store/presentation/store_page_screen.dart'
     as _i345;
+import 'package:flutter_skeleton/features/violation/violation_reports.dart'
+    as _i506;
+import 'package:flutter_skeleton/features/violation/violations_screen.dart'
+    as _i427;
 import 'package:flutter_skeleton/features/wishlist/wishlist.dart' as _i1034;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -381,6 +385,7 @@ extension GetItInjectableX on _i174.GetIt {
     final highlightsApiModule = _$HighlightsApiModule();
     final coinApiModule = _$CoinApiModule();
     final questionApiModule = _$QuestionApiModule();
+    final violationApiModule = _$ViolationApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -510,6 +515,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i156.QuestionApi>(
       () => questionApiModule.questionApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i506.ViolationApi>(
+      () => violationApiModule.violationApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i661.ProductImageRepository>(
       () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
     );
@@ -564,6 +572,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i176.GetPlacedOrder>(
       () => _i176.GetPlacedOrder(gh<_i981.CheckoutRepository>()),
+    );
+    gh.lazySingleton<_i506.ViolationRepository>(
+      () => _i506.ViolationRepositoryImpl(gh<_i506.ViolationApi>()),
     );
     gh.lazySingleton<_i987.ProductVariantRepository>(
       () => _i1049.ProductVariantRepositoryImpl(
@@ -674,6 +685,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i663.PromotionRepository>(
       () => _i1050.PromotionRepositoryImpl(gh<_i1050.PromotionApi>()),
+    );
+    gh.factory<_i427.ViolationsCubit>(
+      () => _i427.ViolationsCubit(gh<_i506.ViolationRepository>()),
     );
     gh.factory<_i525.ProductImagesCubit>(
       () => _i525.ProductImagesCubit(gh<_i661.ProductImageRepository>()),
@@ -1305,3 +1319,5 @@ class _$HighlightsApiModule extends _i220.HighlightsApiModule {}
 class _$CoinApiModule extends _i100.CoinApiModule {}
 
 class _$QuestionApiModule extends _i156.QuestionApiModule {}
+
+class _$ViolationApiModule extends _i506.ViolationApiModule {}

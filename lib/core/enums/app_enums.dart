@@ -135,6 +135,10 @@ enum NotificationType {
   /// Cho chủ và quản lý: ADMIN đình chỉ / mở lại cửa hàng.
   storeSuspended('STORE_SUSPENDED'),
   storeReinstated('STORE_REINSTATED'),
+
+  /// Cho ADMIN: khách báo cáo sản phẩm vi phạm; cho khách: báo cáo đã được chốt.
+  productReported('PRODUCT_REPORTED'),
+  reportHandled('REPORT_HANDLED'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

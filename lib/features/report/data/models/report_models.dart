@@ -18,6 +18,7 @@ abstract final class ReportModels {
         unrepliedReviews: json.intOrNull('unrepliedReviews'),
         unansweredQuestions: json.intOrNull('unansweredQuestions'),
         suspendReason: json.strOrNull('suspendReason'),
+        pendingViolations: json.intOrNull('pendingViolations'),
         completedOrders: json.integer('completedOrders'),
         todayOrders: json.integer('todayOrders'),
         lowStockVariants: json.intOrNull('lowStockVariants'),

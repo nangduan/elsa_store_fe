@@ -27,6 +27,7 @@ import '../widgets/promotion_countdown.dart';
 import '../widgets/related_products.dart';
 import '../widgets/store_coupons.dart';
 import '../../../question/presentation/product_questions_section.dart';
+import '../../../violation/report_product_button.dart';
 import '../../../review/presentation/product_reviews_section.dart';
 import '../../../review/presentation/widgets/stars.dart';
 import '../../../wishlist/favorite_button.dart';
@@ -220,7 +221,11 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
                   pinned: true,
                   backgroundColor: AppColors.surface,
                   foregroundColor: AppColors.ink,
-                  actions: [FavoriteButton(productId: widget.product.id, filled: false)],
+                  actions: [
+                    FavoriteButton(productId: widget.product.id, filled: false),
+                    if (widget.product.id != null)
+                      ReportProductButton(productId: widget.product.id!, productName: detail?.name ?? widget.product.name),
+                  ],
                   flexibleSpace: FlexibleSpaceBar(
                     background: _Gallery(
                       images: images,

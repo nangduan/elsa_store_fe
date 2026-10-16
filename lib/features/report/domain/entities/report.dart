@@ -36,6 +36,7 @@ class DashboardStats {
     this.unrepliedReviews,
     this.unansweredQuestions,
     this.suspendReason,
+    this.pendingViolations,
     this.todayOrders = 0,
     this.lowStockVariants,
     this.outOfStockVariants,
@@ -75,6 +76,9 @@ class DashboardStats {
 
   /// Cửa hàng đang xem bị ADMIN đình chỉ: lý do (null = đang hoạt động).
   final String? suspendReason;
+
+  /// ADMIN xem toàn sàn: báo cáo vi phạm chờ xử lý.
+  final int? pendingViolations;
   final int completedOrders;
   final int todayOrders;
 

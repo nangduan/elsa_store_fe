@@ -103,6 +103,8 @@ abstract final class ErrorStrings {
     ('rating: must be between 1 and 5', 'Số sao từ 1 đến 5.'),
     ('Too many unanswered questions', 'Bạn đã có 3 câu hỏi chờ cửa hàng trả lời cho sản phẩm này.'),
     ('Only customers can ask questions', 'Chỉ tài khoản khách mới đặt câu hỏi được.'),
+    ('You already reported this product', 'Bạn đã báo cáo sản phẩm này, Elsa Store đang xem xét.'),
+    ('Only customers can report products', 'Chỉ tài khoản khách mới báo cáo vi phạm được.'),
     ('not found', notFound),
   ];
 

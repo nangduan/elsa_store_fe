@@ -49,6 +49,7 @@ import '../../features/orders/presentation/screens/order_detail_screen.dart';
 import '../../features/report/presentation/reports_screen.dart';
 import '../../features/wishlist/wishlist_screen.dart';
 import '../../features/notification/presentation/notification_settings_screen.dart';
+import '../../features/violation/violations_screen.dart';
 import '../../features/question/presentation/product_questions_screen.dart';
 import '../../features/question/presentation/store_questions_screen.dart';
 import '../../features/review/presentation/product_reviews_screen.dart';
@@ -174,6 +175,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: ProductQuestionsRoute.page, path: '/products/questions'),
     AutoRoute(page: StoreQuestionsRoute.page, path: '/store-questions'),
     AutoRoute(page: NotificationSettingsRoute.page, path: '/notification-settings'),
+    AutoRoute(page: ViolationsRoute.page, path: '/violations'),
     AutoRoute(page: ReturnsRoute.page, path: '/returns'),
     AutoRoute(page: ReturnFormRoute.page, path: '/returns/new'),
     AutoRoute(page: ReturnDetailRoute.page, path: '/returns/:id'),
