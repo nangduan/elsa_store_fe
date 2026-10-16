@@ -76,6 +76,12 @@ class AdminShellScreen extends StatelessWidget {
                 onTap: () => router.push(ReportsRoute()),
               ),
               MenuEntry(
+                label: 'Banner trang chủ',
+                subtitle: 'Băng chuyền khuyến mãi ở đầu trang chủ',
+                icon: Icons.view_carousel_outlined,
+                onTap: () => router.push(const BannerManagementRoute()),
+              ),
+              MenuEntry(
                 label: 'Báo cáo vi phạm',
                 subtitle: 'Khách báo cáo sản phẩm vi phạm',
                 icon: Icons.flag_outlined,

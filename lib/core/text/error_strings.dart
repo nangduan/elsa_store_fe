@@ -106,6 +106,10 @@ abstract final class ErrorStrings {
     ('You already reported this product', 'Bạn đã báo cáo sản phẩm này, Elsa Store đang xem xét.'),
     ('Only customers can report products', 'Chỉ tài khoản khách mới báo cáo vi phạm được.'),
     ('Too many quick replies', 'Đã đủ 30 câu trả lời nhanh — xoá bớt mẫu cũ rồi thêm.'),
+    ('Too many banners', 'Đã đủ 20 banner — xoá bớt banner cũ rồi thêm.'),
+    ('linkValue: search keyword is required', 'Nhập từ khoá tìm kiếm cho banner.'),
+    ('linkValue: must be an id', 'Mã liên kết phải là số.'),
+    ('endsAt must be after startsAt', 'Thời gian kết thúc phải sau thời gian bắt đầu.'),
     ('You still have orders in progress', 'Bạn còn đơn hàng đang xử lý. Hãy chờ đơn hoàn thành hoặc huỷ đơn rồi xoá tài khoản.'),
     ('not found', notFound),
   ];

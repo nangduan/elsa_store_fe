@@ -40,16 +40,19 @@ class SearchCategoriesCubit extends LoadCubit<List<CategoryResponse>> {
 /// danh mục / khoảng giá, sắp xếp. Chưa tìm gì thì hiện lịch sử tìm và danh mục gợi ý.
 @RoutePage()
 class SearchScreen extends StatelessWidget {
-  const SearchScreen({super.key, this.initialKeyword = '', this.showAll = false});
+  const SearchScreen({super.key, this.initialKeyword = '', this.showAll = false, this.initialCategoryId});
 
   final String initialKeyword;
+
+  /// Mở sẵn lọc một danh mục (banner trang chủ trỏ tới danh mục).
+  final int? initialCategoryId;
 
   /// Mở sẵn toàn bộ sản phẩm, mới nhất trước ("Xem tất cả" ở trang chủ).
   final bool showAll;
 
   @override
   Widget build(BuildContext context) {
-    final initial = SearchQuery(keyword: initialKeyword, showAll: showAll);
+    final initial = SearchQuery(keyword: initialKeyword, showAll: showAll, categoryId: initialCategoryId);
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => getIt<SearchResultsCubit>()..apply(initial)),

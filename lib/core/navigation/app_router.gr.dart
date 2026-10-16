@@ -158,6 +158,68 @@ class AdminShellRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [BannerFormScreen]
+class BannerFormRoute extends PageRouteInfo<BannerFormRouteArgs> {
+  BannerFormRoute({Key? key, HomeBanner? banner, List<PageRouteInfo>? children})
+    : super(
+        BannerFormRoute.name,
+        args: BannerFormRouteArgs(key: key, banner: banner),
+        initialChildren: children,
+      );
+
+  static const String name = 'BannerFormRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<BannerFormRouteArgs>(
+        orElse: () => const BannerFormRouteArgs(),
+      );
+      return BannerFormScreen(key: args.key, banner: args.banner);
+    },
+  );
+}
+
+class BannerFormRouteArgs {
+  const BannerFormRouteArgs({this.key, this.banner});
+
+  final Key? key;
+
+  final HomeBanner? banner;
+
+  @override
+  String toString() {
+    return 'BannerFormRouteArgs{key: $key, banner: $banner}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BannerFormRouteArgs) return false;
+    return key == other.key && banner == other.banner;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ banner.hashCode;
+}
+
+/// generated route for
+/// [BannerManagementScreen]
+class BannerManagementRoute extends PageRouteInfo<void> {
+  const BannerManagementRoute({List<PageRouteInfo>? children})
+    : super(BannerManagementRoute.name, initialChildren: children);
+
+  static const String name = 'BannerManagementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BannerManagementScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [CartPageScreen]
 class CartPageRoute extends PageRouteInfo<void> {
   const CartPageRoute({List<PageRouteInfo>? children})
@@ -1863,6 +1925,7 @@ class SearchRoute extends PageRouteInfo<SearchRouteArgs> {
     Key? key,
     String initialKeyword = '',
     bool showAll = false,
+    int? initialCategoryId,
     List<PageRouteInfo>? children,
   }) : super(
          SearchRoute.name,
@@ -1870,6 +1933,7 @@ class SearchRoute extends PageRouteInfo<SearchRouteArgs> {
            key: key,
            initialKeyword: initialKeyword,
            showAll: showAll,
+           initialCategoryId: initialCategoryId,
          ),
          initialChildren: children,
        );
@@ -1886,6 +1950,7 @@ class SearchRoute extends PageRouteInfo<SearchRouteArgs> {
         key: args.key,
         initialKeyword: args.initialKeyword,
         showAll: args.showAll,
+        initialCategoryId: args.initialCategoryId,
       );
     },
   );
@@ -1896,6 +1961,7 @@ class SearchRouteArgs {
     this.key,
     this.initialKeyword = '',
     this.showAll = false,
+    this.initialCategoryId,
   });
 
   final Key? key;
@@ -1904,9 +1970,11 @@ class SearchRouteArgs {
 
   final bool showAll;
 
+  final int? initialCategoryId;
+
   @override
   String toString() {
-    return 'SearchRouteArgs{key: $key, initialKeyword: $initialKeyword, showAll: $showAll}';
+    return 'SearchRouteArgs{key: $key, initialKeyword: $initialKeyword, showAll: $showAll, initialCategoryId: $initialCategoryId}';
   }
 
   @override
@@ -1915,11 +1983,16 @@ class SearchRouteArgs {
     if (other is! SearchRouteArgs) return false;
     return key == other.key &&
         initialKeyword == other.initialKeyword &&
-        showAll == other.showAll;
+        showAll == other.showAll &&
+        initialCategoryId == other.initialCategoryId;
   }
 
   @override
-  int get hashCode => key.hashCode ^ initialKeyword.hashCode ^ showAll.hashCode;
+  int get hashCode =>
+      key.hashCode ^
+      initialKeyword.hashCode ^
+      showAll.hashCode ^
+      initialCategoryId.hashCode;
 }
 
 /// generated route for

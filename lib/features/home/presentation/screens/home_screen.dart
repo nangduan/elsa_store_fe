@@ -15,6 +15,7 @@ import '../widgets/home_highlights.dart';
 import '../../../wishlist/favorite_button.dart';
 import '../../../review/presentation/widgets/stars.dart';
 import '../../../recent/recently_viewed_strip.dart';
+import '../widgets/home_banners.dart';
 
 @RoutePage()
 class HomeScreen extends StatelessWidget {
@@ -72,6 +73,8 @@ class HomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
                   const SizedBox(height: 10),
+                  // Banner do ADMIN quản lý; chưa có banner nào thì không chiếm chỗ.
+                  const HomeBannerCarousel(),
                   const AiAssistantEntry(margin: EdgeInsets.only(top: 12)),
                   // Đang giảm giá / bán chạy lấy từ BE (thay banner tĩnh trước đây).
                   const HomeHighlightsSection(),

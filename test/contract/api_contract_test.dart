@@ -33,6 +33,7 @@ import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
 import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
+import 'package:flutter_skeleton/features/home/data/banners_data.dart';
 import 'package:flutter_skeleton/features/home/data/highlights_data.dart';
 import 'package:flutter_skeleton/features/inventory/domain/entities/inventory.dart';
 import 'package:flutter_skeleton/features/inventory/domain/repositories/inventory_repository.dart';
@@ -602,5 +603,19 @@ void main() {
     final top = (await reviews.productReviews(productId, helpfulFirst: true, page: 0, size: 5)).items.first;
     expect((top.id, top.votedHelpful), (target.id, true));
     expect((await reviews.markHelpful(target.id, helpful: false)).votedHelpful, isFalse);
+  }, skip: !_enabled);
+
+  test('Banner trang chủ: ADMIN thêm, khách thấy, ADMIN xoá', () async {
+    final banners = getIt<BannerRepository>();
+    await loginAs('admin123', 'admin123');
+    final created = await banners.save(
+      BannerDraft(title: 'Banner $suffix', linkType: BannerLinkType.store, linkValue: '$storeId', sortOrder: -1),
+    );
+    expect((created.linkType, created.targetId), (BannerLinkType.store, storeId));
+    await loginAs('ck$suffix');
+    expect((await banners.showing()).map((b) => b.id), contains(created.id));
+    await loginAs('admin123', 'admin123');
+    await banners.delete(created.id);
+    expect((await banners.all()).map((b) => b.id), isNot(contains(created.id)));
   }, skip: !_enabled);
 }

@@ -101,6 +101,11 @@ ghi thêm. ADMIN: Thêm → **Báo cáo vi phạm** (`ViolationsScreen`, `/viola
 và dòng "Báo cáo vi phạm chờ xử lý" ở Việc cần làm) — lọc Chờ xử lý / Đã xử lý / Bỏ qua / Tất cả, mỗi thẻ có số báo cáo
 đang chờ về cùng sản phẩm, nút **Hồ sơ cửa hàng** (để đình chỉ nếu cần), **Bỏ qua** / **Đã xử lý** kèm ghi chú gửi khách.
 
+**Banner trang chủ:** ADMIN vào Thêm → **Banner trang chủ** (`BannerManagementScreen`, `/banners`) để thêm / sửa / xoá
+banner (`BannerFormScreen`: ảnh ngang, tiêu đề, dòng phụ, chạm thì mở sản phẩm / cửa hàng / danh mục / tìm kiếm, thứ tự,
+bật / tắt, hiện đến ngày). Trang chủ có băng chuyền `HomeBannerCarousel` tự chuyển 5 giây, chấm vị trí; chưa có banner
+nào thì không chiếm chỗ. Banner trỏ tới danh mục mở màn Tìm kiếm lọc sẵn danh mục (`SearchScreen.initialCategoryId`).
+
 **Đình chỉ cửa hàng:** ở hồ sơ một cửa hàng đã duyệt (`StoreApprovalDetailScreen`) ADMIN có nút **Đình chỉ cửa hàng**
 (nhập lý do) / **Mở lại cửa hàng**; hồ sơ hiện dải đỏ "Đang bị đình chỉ từ … — lý do". Chủ / quản lý thấy dải đỏ ở đầu
 Tổng quan (vẫn xử lý đơn đang có), nhận thông báo `STORE_SUSPENDED` / `STORE_REINSTATED`. Bảng xếp hạng ghi "bị đình chỉ".

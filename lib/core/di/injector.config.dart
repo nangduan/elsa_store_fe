@@ -176,6 +176,7 @@ import 'package:flutter_skeleton/features/customer/domain/usecases/customer_usec
     as _i937;
 import 'package:flutter_skeleton/features/customer/presentation/customers_screen.dart'
     as _i50;
+import 'package:flutter_skeleton/features/home/data/banners_data.dart' as _i608;
 import 'package:flutter_skeleton/features/home/data/datasources/home_api.dart'
     as _i38;
 import 'package:flutter_skeleton/features/home/data/highlights_data.dart'
@@ -188,8 +189,12 @@ import 'package:flutter_skeleton/features/home/domain/usecases/get_categories_us
     as _i602;
 import 'package:flutter_skeleton/features/home/domain/usecases/get_products_use_case.dart'
     as _i131;
+import 'package:flutter_skeleton/features/home/presentation/banner_management_screen.dart'
+    as _i751;
 import 'package:flutter_skeleton/features/home/presentation/cubit/home_cubit.dart'
     as _i233;
+import 'package:flutter_skeleton/features/home/presentation/widgets/home_banners.dart'
+    as _i348;
 import 'package:flutter_skeleton/features/home/presentation/widgets/home_highlights.dart'
     as _i1033;
 import 'package:flutter_skeleton/features/inventory/data/datasources/inventory_api.dart'
@@ -390,6 +395,7 @@ extension GetItInjectableX on _i174.GetIt {
     final questionApiModule = _$QuestionApiModule();
     final violationApiModule = _$ViolationApiModule();
     final quickReplyApiModule = _$QuickReplyApiModule();
+    final bannerApiModule = _$BannerApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -525,6 +531,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i543.QuickReplyApi>(
       () => quickReplyApiModule.quickReplyApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i608.BannerApi>(
+      () => bannerApiModule.bannerApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i661.ProductImageRepository>(
       () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
     );
@@ -552,6 +561,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i65.QuestionRepository>(
       () => _i156.QuestionRepositoryImpl(gh<_i156.QuestionApi>()),
+    );
+    gh.lazySingleton<_i608.BannerRepository>(
+      () => _i608.BannerRepositoryImpl(gh<_i608.BannerApi>()),
     );
     gh.factory<_i176.QuoteCheckout>(
       () => _i176.QuoteCheckout(gh<_i981.CheckoutRepository>()),
@@ -856,6 +868,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i919.UpdateProductVariantUseCase(
         gh<_i987.ProductVariantRepository>(),
       ),
+    );
+    gh.factory<_i751.BannerManagementCubit>(
+      () => _i751.BannerManagementCubit(gh<_i608.BannerRepository>()),
+    );
+    gh.factory<_i348.HomeBannersCubit>(
+      () => _i348.HomeBannersCubit(gh<_i608.BannerRepository>()),
     );
     gh.lazySingleton<_i220.HomeHighlightsRepository>(
       () => _i220.HomeHighlightsRepositoryImpl(gh<_i220.HighlightsApi>()),
@@ -1336,3 +1354,5 @@ class _$QuestionApiModule extends _i156.QuestionApiModule {}
 class _$ViolationApiModule extends _i506.ViolationApiModule {}
 
 class _$QuickReplyApiModule extends _i543.QuickReplyApiModule {}
+
+class _$BannerApiModule extends _i608.BannerApiModule {}
