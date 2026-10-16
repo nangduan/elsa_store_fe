@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,15 +24,22 @@ class AccountsCubit extends PagedCubit<Member> {
   final SetAccountEnabled _setEnabled;
 
   Role? _role;
+  String _keyword = '';
 
   Role? get role => _role;
 
   @override
   Future<Paged<Member>> fetch({required int page, required int size}) =>
-      _accounts(role: _role, page: page, size: size);
+      _accounts(role: _role, keyword: _keyword, page: page, size: size);
 
   Future<void> filter(Role? role) {
     _role = role;
+    return load();
+  }
+
+  /// Tìm theo tên đăng nhập, họ tên, email, SĐT (giữ bộ lọc vai trò).
+  Future<void> search(String keyword) {
+    _keyword = keyword.trim();
     return load();
   }
 
@@ -79,6 +88,31 @@ class _AccountsBody extends StatefulWidget {
 }
 
 class _AccountsBodyState extends State<_AccountsBody> {
+  final _search = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onSearch(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) context.read<AccountsCubit>().search(text);
+    });
+    setState(() {});
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    _debounce?.cancel();
+    context.read<AccountsCubit>().search('');
+    setState(() {});
+  }
+
   static const _filters = <(String, Role?)>[
     ('Tất cả', null),
     ('Khách hàng', Role.user),
@@ -111,6 +145,22 @@ class _AccountsBodyState extends State<_AccountsBody> {
     final cubit = context.read<AccountsCubit>();
     final content = Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
+          child: TextField(
+            controller: _search,
+            onChanged: _onSearch,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: const Icon(Icons.search_rounded),
+              hintText: 'Tên đăng nhập, họ tên, email hoặc SĐT',
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(tooltip: 'Xoá', icon: const Icon(Icons.close_rounded), onPressed: _clearSearch),
+            ),
+          ),
+        ),
         SizedBox(
           height: 52,
           child: ListView.separated(

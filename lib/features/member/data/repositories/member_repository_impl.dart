@@ -54,10 +54,14 @@ class MemberRepositoryImpl implements MemberRepository {
   @override
   Future<Paged<Member>> accounts({
     Role? role,
+    String? keyword,
     required int page,
     required int size,
-  }) async =>
-      (await _api.accounts(role?.value, page, size)).parsePage(MemberModel.fromJson);
+  }) async {
+    final text = keyword?.trim();
+    return (await _api.accounts(role?.value, text == null || text.isEmpty ? null : text, page, size))
+        .parsePage(MemberModel.fromJson);
+  }
 
   @override
   Future<Member> setAccountEnabled(int id, bool enabled) async =>

@@ -68,8 +68,8 @@ class GetAccounts {
 
   final MemberRepository _repository;
 
-  Future<Paged<Member>> call({Role? role, required int page, required int size}) =>
-      _repository.accounts(role: role, page: page, size: size);
+  Future<Paged<Member>> call({Role? role, String? keyword, required int page, required int size}) =>
+      _repository.accounts(role: role, keyword: keyword, page: page, size: size);
 }
 
 @injectable

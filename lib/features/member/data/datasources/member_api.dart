@@ -40,6 +40,7 @@ abstract class MemberApi {
   @GET('/users')
   Future<ApiResponse> accounts(
     @Query('role') String? role,
+    @Query('keyword') String? keyword,
     @Query('page') int page,
     @Query('size') int size,
   );

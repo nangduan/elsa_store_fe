@@ -86,7 +86,7 @@ Chỉ khi cần tài khoản (giỏ hàng, đặt hàng, đơn hàng, hồ sơ) 
 | Vai trò | Màn chính | Nội dung |
 |---|---|---|
 | Khách / `USER` | `MainBottomNavRoute` | Mua sắm, giỏ hàng, đơn hàng, tài khoản |
-| `ADMIN` | `AdminShellRoute` | Tổng quan, xét duyệt cửa hàng, tài khoản (khoá / mở khoá), danh mục, xem đơn và báo cáo |
+| `ADMIN` | `AdminShellRoute` | Tổng quan, xét duyệt cửa hàng, tài khoản (tìm theo tên đăng nhập / họ tên / email / SĐT, lọc vai trò, khoá / mở khoá), danh mục, xem đơn và báo cáo |
 | `STORE_OWNER` | `StoreStatusRoute` → `StoreShellRoute` | Chưa được duyệt: chỉ có màn theo dõi hồ sơ (tự cập nhật, sửa và gửi lại khi bị từ chối). Đã duyệt: tổng quan, đơn hàng, sản phẩm, khách hàng, báo cáo, kho hàng, nhập hàng, nhà cung cấp, khuyến mãi, nhân sự, đánh giá của khách |
 | `STORE_MANAGER` | `StoreShellRoute` | Như chủ cửa hàng, chỉ tạo được nhân viên |
 | `STAFF` | `StaffShellRoute` | Đơn hàng + tạo đơn, sản phẩm (không xoá), khách hàng, trả lời đánh giá |

@@ -215,10 +215,16 @@ class _MemberApi implements MemberApi {
   }
 
   @override
-  Future<ApiResponse> accounts(String? role, int page, int size) async {
+  Future<ApiResponse> accounts(
+    String? role,
+    String? keyword,
+    int page,
+    int size,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'role': role,
+      r'keyword': keyword,
       r'page': page,
       r'size': size,
     };

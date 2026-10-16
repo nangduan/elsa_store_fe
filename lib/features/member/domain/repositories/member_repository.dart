@@ -17,7 +17,8 @@ abstract interface class MemberRepository {
 
   Future<void> delete(int id);
 
-  Future<Paged<Member>> accounts({Role? role, required int page, required int size});
+  /// ADMIN: [keyword] tìm trong tên đăng nhập, họ tên, email, SĐT.
+  Future<Paged<Member>> accounts({Role? role, String? keyword, required int page, required int size});
 
   Future<Member> setAccountEnabled(int id, bool enabled);
 }
