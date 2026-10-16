@@ -33,6 +33,12 @@ abstract class NotificationApi {
   /// Máy chủ gửi một thông báo thử tới các thiết bị của tài khoản sau [delaySeconds] giây.
   @POST('/notifications/devices/test')
   Future<ApiResponse> sendTestPush(@Query('delaySeconds') int delaySeconds);
+
+  @GET('/notifications/settings')
+  Future<ApiResponse> settings();
+
+  @PUT('/notifications/settings')
+  Future<ApiResponse> updateSettings(@Body() Map<String, dynamic> body);
 }
 
 @module

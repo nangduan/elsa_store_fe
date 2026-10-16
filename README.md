@@ -266,6 +266,11 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 
 ## Thông báo, push và deep link
 
+- **Tuỳ chọn thông báo** (`NotificationSettingsScreen`, `/notification-settings`): khách vào từ Cài đặt, người của cửa hàng
+  vào từ menu. Mỗi nhóm một công tắc, gạt là lưu ngay (`PUT /notifications/settings`), lỗi thì công tắc trở lại như cũ.
+  Khách: sản phẩm yêu thích giảm giá, sản phẩm mới của cửa hàng theo dõi, có hàng trở lại, cửa hàng trả lời; cửa hàng:
+  đánh giá và câu hỏi mới. Tin đơn hàng, thanh toán, trả hàng luôn gửi.
+
 - **Trong app:** chuông ở đầu trang chủ và trang quản lý (`NotificationBell`), hộp thông báo
   `NotificationsScreen`. `AppEventsListener` (bọc `MaterialApp` trong `app.dart`) đếm thông báo
   chưa đọc mỗi 45 giây và khi quay lại app, có thông báo mới thì hiện toast — hoạt động cả khi

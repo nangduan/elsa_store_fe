@@ -229,6 +229,8 @@ import 'package:flutter_skeleton/features/notification/domain/usecases/notificat
     as _i106;
 import 'package:flutter_skeleton/features/notification/presentation/notification_badge_cubit.dart'
     as _i838;
+import 'package:flutter_skeleton/features/notification/presentation/notification_settings_screen.dart'
+    as _i707;
 import 'package:flutter_skeleton/features/notification/presentation/notifications_screen.dart'
     as _i1045;
 import 'package:flutter_skeleton/features/notification/services/background_delivery.dart'
@@ -965,6 +967,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i106.UnregisterPushDevice>(
       () => _i106.UnregisterPushDevice(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i707.NotificationSettingsCubit>(
+      () => _i707.NotificationSettingsCubit(gh<_i521.NotificationRepository>()),
     );
     gh.factory<_i947.SupplierCubit>(
       () => _i947.SupplierCubit(

@@ -742,6 +742,22 @@ class NewPasswordRouteArgs {
 }
 
 /// generated route for
+/// [NotificationSettingsScreen]
+class NotificationSettingsRoute extends PageRouteInfo<void> {
+  const NotificationSettingsRoute({List<PageRouteInfo>? children})
+    : super(NotificationSettingsRoute.name, initialChildren: children);
+
+  static const String name = 'NotificationSettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const NotificationSettingsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [NotificationSetupScreen]
 class NotificationSetupRoute extends PageRouteInfo<void> {
   const NotificationSetupRoute({List<PageRouteInfo>? children})

@@ -1,5 +1,6 @@
 import '../../../../core/network/paged.dart';
 import '../entities/app_notification.dart';
+import '../entities/notification_setting.dart';
 
 abstract interface class NotificationRepository {
   Future<Paged<AppNotification>> page({required int page, required int size});
@@ -15,6 +16,12 @@ abstract interface class NotificationRepository {
   Future<void> unregisterDevice(String token);
 
   Future<TestPushResult> sendTestPush({int delaySeconds = 10});
+
+  /// Nhóm thông báo tài khoản này tắt được (khách: giảm giá, sản phẩm mới…; cửa hàng: đánh giá / câu hỏi mới).
+  Future<List<NotificationSetting>> settings();
+
+  /// Bật / tắt một nhóm; trả lại toàn bộ tuỳ chọn sau khi lưu.
+  Future<List<NotificationSetting>> updateSetting(NotificationGroup group, {required bool enabled});
 }
 
 /// Kết quả yêu cầu gửi thông báo thử.

@@ -195,4 +195,10 @@ class _FakeNotificationApi implements NotificationApi {
 
   @override
   Future<ApiResponse> unregisterDevice(String token) => throw UnimplementedError();
+
+  @override
+  Future<ApiResponse> settings() => throw UnimplementedError();
+
+  @override
+  Future<ApiResponse> updateSettings(Map<String, dynamic> body) => throw UnimplementedError();
 }

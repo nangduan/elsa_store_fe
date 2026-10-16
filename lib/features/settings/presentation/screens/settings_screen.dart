@@ -50,6 +50,16 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
                   onTap: () => context.router.push(const NotificationsRoute()),
                 ),
+                if (signedIn) ...[
+                  const Divider(height: 1, indent: 56),
+                  ListTile(
+                    leading: const Icon(Icons.tune_rounded, color: AppColors.primary),
+                    title: const Text('Tuỳ chọn thông báo'),
+                    subtitle: const Text('Chọn loại tin khuyến mãi, sản phẩm mới muốn nhận'),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
+                    onTap: () => context.router.push(const NotificationSettingsRoute()),
+                  ),
+                ],
                 // Chỉ hiện trên Android (tự kèm đường kẻ phía trên).
                 const NotificationSetupTile(),
               ],

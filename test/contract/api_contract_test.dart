@@ -36,6 +36,7 @@ import 'package:flutter_skeleton/features/inventory/domain/entities/inventory.da
 import 'package:flutter_skeleton/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:flutter_skeleton/features/member/domain/entities/member.dart';
 import 'package:flutter_skeleton/features/member/domain/repositories/member_repository.dart';
+import 'package:flutter_skeleton/features/notification/domain/entities/notification_setting.dart';
 import 'package:flutter_skeleton/features/notification/domain/repositories/notification_repository.dart';
 import 'package:flutter_skeleton/features/notification/services/app_link.dart';
 import 'package:flutter_skeleton/features/orders/data/models/create_order_item_request.dart';
@@ -493,5 +494,22 @@ void main() {
     expect(AppLink.parse(note.link), ProductLink(productId));
     await questions.delete(asked.id);
     expect((await questions.productQuestions(productId, page: 0, size: 10)).totalElements, 0);
+  }, skip: !_enabled);
+
+  test('Tuỳ chọn thông báo: khách có 4 nhóm, nhân viên có nhóm góp ý; tắt / bật lưu ở BE', () async {
+    final notifications = getIt<NotificationRepository>();
+    await loginAs('ck$suffix');
+    expect((await notifications.settings()).map((s) => s.group), [
+      NotificationGroup.priceDrop,
+      NotificationGroup.newProduct,
+      NotificationGroup.backInStock,
+      NotificationGroup.storeReplies,
+    ]);
+    final muted = await notifications.updateSetting(NotificationGroup.storeReplies, enabled: false);
+    expect(muted.last, const NotificationSetting(NotificationGroup.storeReplies, enabled: false));
+    expect((await notifications.updateSetting(NotificationGroup.storeReplies, enabled: true)).every((s) => s.enabled), isTrue);
+
+    await loginAs('cs$suffix');
+    expect(await notifications.settings(), const [NotificationSetting(NotificationGroup.customerFeedback, enabled: true)]);
   }, skip: !_enabled);
 }
