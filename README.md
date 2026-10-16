@@ -101,6 +101,10 @@ ghi thêm. ADMIN: Thêm → **Báo cáo vi phạm** (`ViolationsScreen`, `/viola
 và dòng "Báo cáo vi phạm chờ xử lý" ở Việc cần làm) — lọc Chờ xử lý / Đã xử lý / Bỏ qua / Tất cả, mỗi thẻ có số báo cáo
 đang chờ về cùng sản phẩm, nút **Hồ sơ cửa hàng** (để đình chỉ nếu cần), **Bỏ qua** / **Đã xử lý** kèm ghi chú gửi khách.
 
+**Gợi ý cho bạn:** dải ở trang chủ ngay dưới "Đã xem gần đây" (`ForYouStrip`, `GET /home/for-you`): gửi id các sản phẩm vừa
+xem trên máy, BE gộp thêm sản phẩm đã thả tim / đã mua khi đăng nhập; xem thêm sản phẩm thì dải tự tải lại; chưa có gợi ý
+thì ẩn.
+
 **Banner trang chủ:** ADMIN vào Thêm → **Banner trang chủ** (`BannerManagementScreen`, `/banners`) để thêm / sửa / xoá
 banner (`BannerFormScreen`: ảnh ngang, tiêu đề, dòng phụ, chạm thì mở sản phẩm / cửa hàng / danh mục / tìm kiếm, thứ tự,
 bật / tắt, hiện đến ngày). Trang chủ có băng chuyền `HomeBannerCarousel` tự chuyển 5 giây, chấm vị trí; chưa có banner

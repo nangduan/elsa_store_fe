@@ -5,8 +5,10 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/bloc/load_state.dart';
 import '../../../../core/color/app_colors.dart';
 import '../../../../core/component/component.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/style/style.dart';
 import '../../data/highlights_data.dart';
+import '../../../recent/recently_viewed.dart';
 import '../../data/models/product_response.dart';
 import 'product_mini_card.dart';
 
@@ -18,6 +20,43 @@ class HomeHighlightsCubit extends LoadCubit<HomeHighlights> {
 
   @override
   Future<void> load() => guard(() => _repository.highlights());
+}
+
+/// "Gợi ý cho bạn": dựa trên "Đã xem gần đây" trên máy (và thả tim / đã mua phía BE khi đăng nhập).
+@injectable
+class ForYouCubit extends LoadCubit<List<ProductResponse>> {
+  ForYouCubit(this._repository, this._recent);
+
+  final HomeHighlightsRepository _repository;
+  final RecentlyViewedCubit _recent;
+
+  @override
+  Future<void> load() => guard(
+        () => _repository.forYou([for (final p in _recent.state) if (p.id != null) p.id!]),
+      );
+}
+
+/// Dải "Gợi ý cho bạn"; xem thêm sản phẩm (đổi "Đã xem gần đây") thì tự tải lại; không có gợi ý thì ẩn.
+class ForYouStrip extends StatelessWidget {
+  const ForYouStrip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<ForYouCubit>()..load(),
+      child: BlocListener<RecentlyViewedCubit, List<ProductResponse>>(
+        bloc: getIt<RecentlyViewedCubit>(),
+        listener: (context, _) => context.read<ForYouCubit>().load(),
+        child: BlocBuilder<ForYouCubit, LoadState<List<ProductResponse>>>(
+          builder: (context, state) {
+            final products = state.data ?? const <ProductResponse>[];
+            if (products.isEmpty) return const SizedBox.shrink();
+            return _Strip(title: 'Gợi ý cho bạn', icon: Icons.auto_awesome_rounded, products: products);
+          },
+        ),
+      ),
+    );
+  }
 }
 
 /// "Đang giảm giá" và "Bán chạy" ở trang chủ; dải nào trống (hoặc tải lỗi) thì ẩn, không chặn phần còn lại.

@@ -24,6 +24,9 @@ class HomeHighlights {
 
 abstract interface class HomeHighlightsRepository {
   Future<HomeHighlights> highlights({int size = 10});
+
+  /// "Gợi ý cho bạn" theo sản phẩm vừa xem [recent] (mới nhất trước) và — khi đăng nhập — đã thả tim, đã mua.
+  Future<List<ProductResponse>> forYou(List<int> recent, {int size = 10});
 }
 
 @RestApi()
@@ -33,6 +36,10 @@ abstract class HighlightsApi {
   /// Công khai.
   @GET('/home/highlights')
   Future<ApiResponse> highlights(@Query('size') int size);
+
+  /// [recent]: id cách nhau dấu phẩy.
+  @GET('/home/for-you')
+  Future<ApiResponse> forYou(@Query('recent') String? recent, @Query('size') int size);
 }
 
 @module
@@ -55,4 +62,8 @@ class HomeHighlightsRepositoryImpl implements HomeHighlightsRepository {
       bestSellers: json.listOf('bestSellers', ProductResponse.fromJson),
     );
   }
+
+  @override
+  Future<List<ProductResponse>> forYou(List<int> recent, {int size = 10}) async =>
+      (await _api.forYou(recent.isEmpty ? null : recent.take(30).join(','), size)).parseList(ProductResponse.fromJson);
 }

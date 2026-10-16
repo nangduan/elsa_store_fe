@@ -1233,6 +1233,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i817.SearchCategoriesCubit>(
       () => _i817.SearchCategoriesCubit(gh<_i602.GetCategoriesUseCase>()),
     );
+    gh.factory<_i1033.ForYouCubit>(
+      () => _i1033.ForYouCubit(
+        gh<_i220.HomeHighlightsRepository>(),
+        gh<_i674.RecentlyViewedCubit>(),
+      ),
+    );
     gh.lazySingleton<_i385.SessionCubit>(
       () => _i385.SessionCubit(
         gh<_i385.RestoreSessionUseCase>(),

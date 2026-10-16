@@ -621,4 +621,13 @@ void main() {
     await banners.delete(created.id);
     expect((await banners.all()).map((b) => b.id), isNot(contains(created.id)));
   }, skip: !_enabled);
+
+  test('Gợi ý cho bạn: theo sản phẩm vừa xem, không lặp lại sản phẩm đó', () async {
+    final highlights = getIt<HomeHighlightsRepository>();
+    expect(await highlights.forYou(const []), isEmpty, reason: 'khách vãng lai chưa xem gì');
+    final related = await getIt<ProductRepository>().related(productId);
+    final suggested = await highlights.forYou([productId]);
+    expect(suggested.map((p) => p.id), isNot(contains(productId)));
+    expect(suggested.map((p) => p.id), containsAll(related.where((p) => p.categoryId == related.first.categoryId).map((p) => p.id).take(1)));
+  }, skip: !_enabled);
 }

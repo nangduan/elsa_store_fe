@@ -79,6 +79,7 @@ class HomeScreen extends StatelessWidget {
                   // Đang giảm giá / bán chạy lấy từ BE (thay banner tĩnh trước đây).
                   const HomeHighlightsSection(),
                   const RecentlyViewedStrip(padding: EdgeInsets.only(top: 24)),
+                  const ForYouStrip(),
                   const SizedBox(height: 30),
                   _buildSectionTitle('Danh mục', showSeeAll: false),
                   const SizedBox(height: 16),
