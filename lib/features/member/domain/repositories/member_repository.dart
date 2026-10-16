@@ -1,9 +1,13 @@
 import '../../../../core/enums/app_enums.dart';
 import '../../../../core/network/paged.dart';
 import '../entities/member.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 abstract interface class MemberRepository {
   Future<Member> me();
+
+  /// Đổi ([image] khác null) hoặc gỡ ảnh đại diện của chính mình.
+  Future<Member> setAvatar(PickedImage? image);
 
   Future<List<Member>> members();
 

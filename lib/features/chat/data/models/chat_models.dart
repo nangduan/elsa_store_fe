@@ -29,6 +29,7 @@ abstract final class ConversationModel {
       storeImageUrl: json.strOrNull('storeImageUrl'),
       customerId: json.integer('customerId'),
       customerName: json.str('customerName'),
+      customerAvatarUrl: json.strOrNull('customerAvatarUrl'),
       customerPhone: json.str('customerPhone'),
       lastMessage: json.str('lastMessage'),
       lastSenderSide: lastSender == null ? null : ChatSide.parse(lastSender),

@@ -83,16 +83,19 @@ class NoticeBanner extends StatelessWidget {
 
 /// Ảnh tròn chữ cái đầu của một người (khách, nhân viên).
 class AppAvatar extends StatelessWidget {
-  const AppAvatar({super.key, required this.name, this.size = 40, this.tone = StatusTone.brand});
+  const AppAvatar({super.key, required this.name, this.size = 40, this.tone = StatusTone.brand, this.imageUrl});
 
   final String name;
   final double size;
   final StatusTone tone;
 
+  /// Ảnh đại diện (đường dẫn BE hoặc URL đầy đủ); không có / lỗi thì hiện chữ cái đầu của [name].
+  final String? imageUrl;
+
   @override
   Widget build(BuildContext context) {
     final colors = tone.colors;
-    return Container(
+    final initials = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -100,6 +103,18 @@ class AppAvatar extends StatelessWidget {
       child: Text(
         Fmt.initials(name),
         style: AppTextStyles.bodyStrong.copyWith(color: colors.foreground, fontSize: size * 0.38),
+      ),
+    );
+    final url = AppConfig.resolveImageUrl(imageUrl);
+    if (url == null) return initials;
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => initials,
+        loadingBuilder: (_, child, progress) => progress == null ? child : initials,
       ),
     );
   }

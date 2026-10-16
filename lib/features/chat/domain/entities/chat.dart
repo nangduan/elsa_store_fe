@@ -44,6 +44,7 @@ class Conversation extends Equatable {
     this.storePhone = '',
     this.storeImageUrl,
     this.customerPhone = '',
+    this.customerAvatarUrl,
     this.lastMessage = '',
     this.lastSenderSide,
     this.lastMessageAt,
@@ -61,6 +62,9 @@ class Conversation extends Equatable {
   final int customerId;
   final String customerName;
   final String customerPhone;
+
+  /// Ảnh đại diện của khách (phía cửa hàng thấy).
+  final String? customerAvatarUrl;
   final String lastMessage;
   final ChatSide? lastSenderSide;
   final DateTime? lastMessageAt;
@@ -89,6 +93,7 @@ class Conversation extends Equatable {
         customerId,
         customerName,
         customerPhone,
+        customerAvatarUrl,
         lastMessage,
         lastSenderSide,
         lastMessageAt,

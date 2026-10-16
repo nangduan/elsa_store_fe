@@ -439,5 +439,14 @@ void main() {
     );
     expect(photo.images, hasLength(1));
     expect(photo.content, 'Màu này còn không ạ?');
+
+    // Ảnh đại diện: tải lên rồi thấy ở hồ sơ và ở đánh giá của mình; gỡ được.
+    final members = getIt<MemberRepository>();
+    final withAvatar = await members.setAvatar(PickedImage(name: 'me.png', bytes: _png));
+    expect(withAvatar.avatarUrl, contains('/uploads/avatars/'));
+    expect((await members.me()).avatarUrl, withAvatar.avatarUrl);
+    final myReview = (await reviews.productReviews(productId, page: 0, size: 5)).items.single;
+    expect(myReview.authorAvatarUrl, withAvatar.avatarUrl);
+    expect((await members.setAvatar(null)).avatarUrl, isNull);
   }, skip: !_enabled);
 }

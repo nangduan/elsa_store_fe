@@ -4,6 +4,7 @@ import '../../../../core/enums/app_enums.dart';
 import '../../../../core/network/paged.dart';
 import '../entities/member.dart';
 import '../repositories/member_repository.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 @injectable
 class GetMyProfile {
@@ -12,6 +13,16 @@ class GetMyProfile {
   final MemberRepository _repository;
 
   Future<Member> call() => _repository.me();
+}
+
+/// Đổi hoặc gỡ ảnh đại diện của chính mình.
+@injectable
+class SetMyAvatar {
+  const SetMyAvatar(this._repository);
+
+  final MemberRepository _repository;
+
+  Future<Member> call(PickedImage? image) => _repository.setAvatar(image);
 }
 
 @injectable

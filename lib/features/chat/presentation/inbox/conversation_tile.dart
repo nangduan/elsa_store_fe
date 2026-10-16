@@ -29,7 +29,12 @@ class ConversationTile extends StatelessWidget {
         children: [
           conversation.isCustomerView
               ? NetworkThumb(path: conversation.storeImageUrl, size: 48, icon: Icons.storefront_outlined)
-              : AppAvatar(name: conversation.customerName, size: 48, tone: StatusTone.info),
+              : AppAvatar(
+                  name: conversation.customerName,
+                  size: 48,
+                  tone: StatusTone.info,
+                  imageUrl: conversation.customerAvatarUrl,
+                ),
           const Gap(AppSpacing.sm),
           Expanded(
             child: Column(

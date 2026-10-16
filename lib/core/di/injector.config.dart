@@ -995,6 +995,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i719.GetMyProfile>(
       () => _i719.GetMyProfile(gh<_i240.MemberRepository>()),
     );
+    gh.factory<_i719.SetMyAvatar>(
+      () => _i719.SetMyAvatar(gh<_i240.MemberRepository>()),
+    );
     gh.factory<_i719.GetMembers>(
       () => _i719.GetMembers(gh<_i240.MemberRepository>()),
     );

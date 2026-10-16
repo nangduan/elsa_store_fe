@@ -40,7 +40,7 @@ class ReviewTile extends StatelessWidget {
         ],
         Row(
           children: [
-            AppAvatar(name: r.authorName ?? '?', size: 30),
+            AppAvatar(name: r.authorName ?? '?', size: 30, imageUrl: r.authorAvatarUrl),
             const Gap(AppSpacing.xs),
             Expanded(
               child: Column(

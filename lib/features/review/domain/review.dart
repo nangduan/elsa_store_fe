@@ -21,6 +21,7 @@ class Review {
     this.mine = false,
     this.images = const [],
     this.rewardCoins = 0,
+    this.authorAvatarUrl,
   });
 
   final int id;
@@ -45,6 +46,9 @@ class Review {
   /// Xu vừa được thưởng khi gửi đánh giá / thêm ảnh (chỉ có ngay sau khi gửi).
   final int rewardCoins;
 
+  /// Ảnh đại diện của người viết.
+  final String? authorAvatarUrl;
+
   Review withReward(int coins) => Review(
         id: id,
         productId: productId,
@@ -61,6 +65,7 @@ class Review {
         mine: mine,
         images: images,
         rewardCoins: coins,
+        authorAvatarUrl: authorAvatarUrl,
       );
 
   bool get replied => (storeReply ?? '').isNotEmpty;

@@ -11,7 +11,6 @@ import '../../../../core/enums/app_enums.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/navigation/router_extensions.dart';
 import '../../../../core/style/style.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../auth/domain/entities/session.dart';
 import '../../../auth/presentation/session/session_cubit.dart';
 import '../../../chat/presentation/chat_entry.dart';
@@ -20,6 +19,7 @@ import '../../../member/domain/usecases/member_usecases.dart';
 import '../../../notification/presentation/notification_setup_screen.dart';
 import '../../../shell/presentation/widgets/menu_tab.dart';
 import '../widgets/guest_account_view.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 @injectable
 class ProfileCubit extends LoadCubit<Member> {
@@ -29,6 +29,13 @@ class ProfileCubit extends LoadCubit<Member> {
 
   @override
   Future<void> load() => guard(_profile.call);
+
+  /// Đổi / gỡ ảnh đại diện; thành công thì hồ sơ hiện ngay ảnh mới.
+  Future<ActionResult<Member>> setAvatar(PickedImage? image) async {
+    final result = await runAction(() => getIt<SetMyAvatar>()(image));
+    if (result.isSuccess && !isClosed) emit(state.toSuccess(result.value!));
+    return result;
+  }
 }
 
 /// Tab Tài khoản của khách mua hàng. Khách chưa đăng nhập thấy lời mời đăng nhập / đăng ký / mở cửa hàng.
@@ -54,6 +61,74 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+/// Ảnh đại diện có nút máy ảnh: chọn ảnh mới hoặc gỡ ảnh.
+class _AvatarButton extends StatelessWidget {
+  const _AvatarButton({required this.name, this.imageUrl});
+
+  final String name;
+  final String? imageUrl;
+
+  Future<void> _change(BuildContext context) async {
+    final cubit = context.read<ProfileCubit>();
+    final hasImage = (imageUrl ?? '').isNotEmpty;
+    final choice = await AppDialogs.choose<String>(
+      context,
+      title: 'Ảnh đại diện',
+      choices: [
+        const AppChoice(value: 'pick', label: 'Chọn ảnh mới', icon: Icons.photo_library_outlined),
+        if (hasImage)
+          const AppChoice(value: 'remove', label: 'Gỡ ảnh', icon: Icons.delete_outline_rounded, destructive: true),
+      ],
+    );
+    if (choice == null || !context.mounted) return;
+    PickedImage? image;
+    if (choice == 'pick') {
+      final picked = await getIt<ImageFilePicker>().pick(multiple: false);
+      if (picked.isEmpty || !context.mounted) return;
+      if (picked.first.tooLarge) {
+        AppToast.error(context, 'Ảnh lớn hơn 5MB');
+        return;
+      }
+      image = picked.first;
+    }
+    await AppAction.run(
+      context,
+      () => cubit.setAvatar(image),
+      successMessage: image == null ? 'Đã gỡ ảnh đại diện' : 'Đã đổi ảnh đại diện',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Đổi ảnh đại diện',
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => _change(context),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AppAvatar(name: name, imageUrl: imageUrl, size: 76),
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: const Icon(Icons.photo_camera_outlined, size: 16, color: AppColors.inkSecondary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ProfileView extends StatelessWidget {
   const _ProfileView({required this.session});
 
@@ -74,12 +149,10 @@ class _ProfileView extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 38,
-                    backgroundColor: AppColors.primarySoft,
-                    child: Text(
-                      Fmt.initials(session.displayName),
-                      style: AppTextStyles.headline.colored(AppColors.primary),
+                  BlocBuilder<ProfileCubit, LoadState<Member>>(
+                    builder: (context, state) => _AvatarButton(
+                      name: session.displayName,
+                      imageUrl: state.data?.avatarUrl,
                     ),
                   ),
                   const Gap(AppSpacing.sm),

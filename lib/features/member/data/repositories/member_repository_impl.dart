@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/enums/app_enums.dart';
@@ -6,6 +7,7 @@ import '../../domain/entities/member.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../datasources/member_api.dart';
 import '../models/member_model.dart';
+import '../../../../core/utils/image_file_picker.dart';
 
 @LazySingleton(as: MemberRepository)
 class MemberRepositoryImpl implements MemberRepository {
@@ -15,6 +17,12 @@ class MemberRepositoryImpl implements MemberRepository {
 
   @override
   Future<Member> me() async => (await _api.me()).parse(MemberModel.fromJson);
+
+  @override
+  Future<Member> setAvatar(PickedImage? image) async => (image == null
+          ? await _api.removeAvatar()
+          : await _api.updateAvatar([MultipartFile.fromBytes(image.bytes, filename: image.name)]))
+      .parse(MemberModel.fromJson);
 
   @override
   Future<List<Member>> members() async =>

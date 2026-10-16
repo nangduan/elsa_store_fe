@@ -14,5 +14,6 @@ abstract final class MemberModel {
         enabled: json.flag('enabled', true),
         storeId: json.intOrNull('storeId'),
         storeName: json.strOrNull('storeName'),
+        avatarUrl: json.strOrNull('avatarUrl'),
       );
 }

@@ -14,6 +14,7 @@ class Member extends Equatable {
     this.enabled = true,
     this.storeId,
     this.storeName,
+    this.avatarUrl,
   });
 
   final int id;
@@ -28,6 +29,9 @@ class Member extends Equatable {
   final int? storeId;
   final String? storeName;
 
+  /// Ảnh đại diện; `null` = hiện chữ cái đầu.
+  final String? avatarUrl;
+
   String get displayName => (fullName ?? '').trim().isEmpty ? username : fullName!.trim();
 
   Member copyWith({bool? enabled}) => Member(
@@ -40,10 +44,11 @@ class Member extends Equatable {
         enabled: enabled ?? this.enabled,
         storeId: storeId,
         storeName: storeName,
+        avatarUrl: avatarUrl,
       );
 
   @override
-  List<Object?> get props => [id, username, role, fullName, email, phone, enabled, storeId, storeName];
+  List<Object?> get props => [id, username, role, fullName, email, phone, enabled, storeId, storeName, avatarUrl];
 }
 
 /// Dữ liệu tạo tài khoản quản lý / nhân viên.

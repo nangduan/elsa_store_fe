@@ -179,6 +179,9 @@ hộp thoại chọn tệp trên web), bỏ ảnh quá 5MB và phần vượt 10
 30MB/request của BE. Ở màn phân loại, chạm ô ảnh / cỡ của một phân loại để **đổi ảnh phân loại**. Chủ, quản lý, nhân viên
 đều dùng được.
 
+**Ảnh đại diện:** ở Tài khoản chạm ảnh tròn để chọn ảnh mới hoặc gỡ ảnh (`POST/DELETE /users/me/avatar`); `AppAvatar`
+nhận `imageUrl` (lỗi / chưa có thì hiện chữ cái đầu) nên ảnh hiện cả ở đánh giá và hộp thư chat của cửa hàng.
+
 **Ảnh cửa hàng:** màn Thông tin cửa hàng có thẻ ảnh đại diện (logo) — chủ / quản lý chọn ảnh hoặc gỡ ảnh, nhân viên chỉ
 xem; ảnh hiện ở trang cửa hàng công khai và khung chat. Bộ chọn ảnh (`ImageFilePicker`, `core/utils`) dùng chung cho
 ảnh sản phẩm, ảnh phân loại và logo.

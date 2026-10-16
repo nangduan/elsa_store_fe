@@ -77,6 +77,7 @@ abstract final class ReviewModels {
         mine: json.flag('mine'),
         images: json.strings('images'),
         rewardCoins: json.integer('rewardCoins'),
+        authorAvatarUrl: json.strOrNull('authorAvatarUrl'),
       );
 
   static ReviewSummary summary(Json json) {

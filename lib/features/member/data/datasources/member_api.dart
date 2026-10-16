@@ -28,6 +28,14 @@ abstract class MemberApi {
   @GET('/users/me')
   Future<ApiResponse> me();
 
+  /// Ảnh đại diện của tài khoản đang đăng nhập.
+  @POST('/users/me/avatar')
+  @MultiPart()
+  Future<ApiResponse> updateAvatar(@Part(name: 'file') List<MultipartFile> file);
+
+  @DELETE('/users/me/avatar')
+  Future<ApiResponse> removeAvatar();
+
   /// ADMIN: danh sách mọi tài khoản, lọc theo vai trò.
   @GET('/users')
   Future<ApiResponse> accounts(
