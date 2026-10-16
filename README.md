@@ -342,6 +342,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Cửa hàng đang theo dõi mở bán sản phẩm mới | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Khách hỏi về sản phẩm | Chủ, quản lý, nhân viên | Trong app + push, chạm mở **Câu hỏi của khách** (`elsastore://questions`) |
 | Cửa hàng trả lời câu hỏi | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
+| Đơn đang giao đã 5 ngày, khách chưa bấm "Đã nhận hàng" (2 ngày trước khi tự hoàn thành) | Khách | Trong app + push, chạm mở **Đơn hàng** (`elsastore://orders`) |
 | Giỏ hàng còn sản phẩm sau một ngày chưa đặt | Khách | Trong app + push, chạm mở **trang giỏ hàng** riêng (`CartPageScreen`, `/cart`, `elsastore://cart`) |
 | Lên hạng thành viên | Khách | Trong app + push, chạm mở **Xu của tôi** (`elsastore://coins`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |

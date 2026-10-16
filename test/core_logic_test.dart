@@ -38,6 +38,7 @@ void main() {
       expect(AppLink.parse('elsastore://reviews'), isA<StoreReviewsLink>());
       expect(AppLink.parse('elsastore://coins'), isA<CoinsLink>());
       expect(AppLink.parse('elsastore://cart'), isA<CartLink>());
+      expect(NotificationType.parse('ORDER_DELIVERY_CHECK'), NotificationType.orderDeliveryCheck);
       expect(AppLink.parse('elsastore://products/42'), const ProductLink(42));
       expect(AppLink.parse('elsastore://products/abc'), isNull);
     });

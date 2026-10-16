@@ -139,6 +139,9 @@ enum NotificationType {
   /// Cho ADMIN: khách báo cáo sản phẩm vi phạm; cho khách: báo cáo đã được chốt.
   productReported('PRODUCT_REPORTED'),
   reportHandled('REPORT_HANDLED'),
+
+  /// Cho khách: đơn đang giao đã lâu — nhắc bấm "Đã nhận hàng" trước khi đơn tự hoàn thành.
+  orderDeliveryCheck('ORDER_DELIVERY_CHECK'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 
