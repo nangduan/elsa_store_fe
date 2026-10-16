@@ -108,6 +108,23 @@ abstract final class ReportModels {
         rate: json.decimal('rate') * 100,
       );
 
+  static StoreRanking storeRanking(Json json) => StoreRanking(
+        rank: json.integer('rank'),
+        storeId: json.integer('storeId'),
+        name: json.str('name', 'Cửa hàng'),
+        imageUrl: json.strOrNull('imageUrl'),
+        paused: json.flag('paused'),
+        revenue: json.decimal('revenue'),
+        // BE trả tỷ lệ dạng phân số; app hiển thị phần trăm.
+        revenueShare: json.decimal('revenueShare') * 100,
+        completedOrders: json.integer('completedOrders'),
+        placedOrders: json.integer('placedOrders'),
+        cancelledOrders: json.integer('cancelledOrders'),
+        cancelRate: json.decimal('cancelRate') * 100,
+        ratingAverage: json.doubleOrNull('ratingAverage'),
+        ratingCount: json.integer('ratingCount'),
+      );
+
   static LowStockItem lowStock(Json json) => LowStockItem(
         productVariantId: json.integer('productVariantId'),
         productName: json.str('productName'),

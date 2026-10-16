@@ -30,8 +30,9 @@ class ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final admin = getIt<SessionCubit>().session?.role.isAdmin ?? false;
     return BlocProvider(
-      create: (_) => getIt<ReportsCubit>().init(storeId: storeId)..load(),
+      create: (_) => getIt<ReportsCubit>().init(storeId: storeId, storeRanking: admin)..load(),
       child: _ReportsView(embedded: embedded),
     );
   }
@@ -128,6 +129,14 @@ class _ReportsViewState extends State<_ReportsView> {
                       ],
                     ),
                   ),
+                  if (bundle.stores.isNotEmpty)
+                    _Section(
+                      title: 'Xếp hạng cửa hàng',
+                      note: 'Chạm một cửa hàng để xem báo cáo riêng.',
+                      child: Column(
+                        children: [for (final s in bundle.stores.take(10)) StoreRankingRow(store: s)],
+                      ),
+                    ),
                   _Section(
                     title: 'Sản phẩm bán chạy',
                     child: RankedBarList(
@@ -277,6 +286,61 @@ class _ReportsViewState extends State<_ReportsView> {
   }
 }
 
+/// Một cửa hàng trong bảng xếp hạng: hạng, tên, doanh thu, thị phần, số đơn, tỉ lệ huỷ, điểm đánh giá.
+class StoreRankingRow extends StatelessWidget {
+  const StoreRankingRow({super.key, required this.store});
+
+  final StoreRanking store;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = store;
+    final caption = [
+      '${Fmt.number(s.completedOrders)} đơn xong',
+      if (s.placedOrders > 0) 'huỷ ${Fmt.percent(s.cancelRate)}',
+      if (s.ratingAverage != null) '★ ${s.ratingAverage!.toStringAsFixed(1)}',
+      if (s.paused) 'đang tạm nghỉ',
+    ].join(' · ');
+    return InkWell(
+      borderRadius: AppRadius.smAll,
+      onTap: () => context.router.push(ReportsRoute(storeId: s.storeId)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 13,
+              backgroundColor: s.rank <= 3 ? AppColors.primary : AppColors.surfaceSunk,
+              child: Text(
+                '${s.rank}',
+                style: AppTextStyles.caption.colored(s.rank <= 3 ? Colors.white : AppColors.inkSecondary),
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.name, style: AppTextStyles.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(caption, style: AppTextStyles.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
+            const Gap(AppSpacing.xs),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(Fmt.moneyCompact(s.revenue), style: AppTextStyles.bodyStrong),
+                Text(Fmt.percent(s.revenueShare), style: AppTextStyles.caption),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PeriodCard extends StatelessWidget {
   const _PeriodCard({required this.cubit, required this.onPickRange});
 
@@ -315,9 +379,11 @@ class _PeriodCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.date_range_rounded, size: 18, color: AppColors.inkTertiary),
                       const Gap(AppSpacing.xs),
-                      Text(
-                        '${Fmt.date(range.from)} – ${Fmt.date(range.to)} · ${range.days} ngày',
-                        style: AppTextStyles.bodyMedium,
+                      Flexible(
+                        child: Text(
+                          '${Fmt.date(range.from)} – ${Fmt.date(range.to)} · ${range.days} ngày',
+                          style: AppTextStyles.bodyMedium,
+                        ),
                       ),
                     ],
                   ),

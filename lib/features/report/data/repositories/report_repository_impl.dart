@@ -25,10 +25,12 @@ class ReportRepositoryImpl implements ReportRepository {
     required DateTime to,
     required ReportGroupBy groupBy,
     int? storeId,
+    bool storeRanking = false,
   }) async {
     final f = Fmt.apiDate(from);
     final t = Fmt.apiDate(to);
     final responses = await Future.wait([
+      if (storeRanking) _api.storeRanking(f, t),
       _api.summary(f, t, storeId),
       _api.revenue(f, t, groupBy.value, storeId),
       _api.topProducts(f, t, 10, storeId),
@@ -39,16 +41,18 @@ class ReportRepositoryImpl implements ReportRepository {
       _api.lowStock(storeId),
       _api.breakdown(f, t, storeId),
     ]);
+    final r = storeRanking ? responses.sublist(1) : responses;
     return ReportBundle(
-      summary: responses[0].parse(ReportModels.summary),
-      series: responses[1].parse(ReportModels.series),
-      topProducts: responses[2].parseList(ReportModels.productRevenue),
-      categories: responses[3].parseList(ReportModels.categoryRevenue),
-      topCustomers: responses[4].parseList(ReportModels.topCustomer),
-      staff: responses[5].parseList(ReportModels.staff),
-      cancellation: responses[6].parse(ReportModels.cancellation),
-      lowStock: responses[7].parseList(ReportModels.lowStock),
-      breakdown: responses[8].parse(ReportModels.breakdown),
+      summary: r[0].parse(ReportModels.summary),
+      series: r[1].parse(ReportModels.series),
+      topProducts: r[2].parseList(ReportModels.productRevenue),
+      categories: r[3].parseList(ReportModels.categoryRevenue),
+      topCustomers: r[4].parseList(ReportModels.topCustomer),
+      staff: r[5].parseList(ReportModels.staff),
+      cancellation: r[6].parse(ReportModels.cancellation),
+      lowStock: r[7].parseList(ReportModels.lowStock),
+      breakdown: r[8].parse(ReportModels.breakdown),
+      stores: storeRanking ? responses[0].parseList(ReportModels.storeRanking) : const [],
     );
   }
 

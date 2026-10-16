@@ -50,18 +50,28 @@ class ReportsCubit extends LoadCubit<ReportBundle> {
   final ExportReport _export;
 
   int? storeId;
+
+  /// ADMIN xem toàn sàn: kèm bảng xếp hạng cửa hàng.
+  bool storeRanking = false;
   ReportPreset preset = ReportPreset.last30;
   ReportRange range = ReportRange.of(ReportPreset.last30);
   ReportGroupBy groupBy = ReportGroupBy.day;
 
-  ReportsCubit init({int? storeId}) {
+  ReportsCubit init({int? storeId, bool storeRanking = false}) {
     this.storeId = storeId;
+    this.storeRanking = storeRanking && storeId == null;
     return this;
   }
 
   @override
   Future<void> load() => guard(
-        () => _bundle(from: range.from, to: range.to, groupBy: groupBy, storeId: storeId),
+        () => _bundle(
+          from: range.from,
+          to: range.to,
+          groupBy: groupBy,
+          storeId: storeId,
+          storeRanking: storeRanking,
+        ),
       );
 
   Future<void> selectPreset(ReportPreset value) {

@@ -23,8 +23,9 @@ class GetReportBundle {
     required DateTime to,
     required ReportGroupBy groupBy,
     int? storeId,
+    bool storeRanking = false,
   }) =>
-      _repository.bundle(from: from, to: to, groupBy: groupBy, storeId: storeId);
+      _repository.bundle(from: from, to: to, groupBy: groupBy, storeId: storeId, storeRanking: storeRanking);
 }
 
 @injectable

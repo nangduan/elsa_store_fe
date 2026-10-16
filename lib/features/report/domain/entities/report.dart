@@ -290,6 +290,43 @@ class CancellationRate {
   final double rate;
 }
 
+/// Một dòng bảng xếp hạng cửa hàng của ADMIN; tỉ lệ ở dạng phần trăm (0–100).
+class StoreRanking {
+  const StoreRanking({
+    required this.rank,
+    required this.storeId,
+    required this.name,
+    this.imageUrl,
+    this.paused = false,
+    this.revenue = 0,
+    this.revenueShare = 0,
+    this.completedOrders = 0,
+    this.placedOrders = 0,
+    this.cancelledOrders = 0,
+    this.cancelRate = 0,
+    this.ratingAverage,
+    this.ratingCount = 0,
+  });
+
+  final int rank;
+  final int storeId;
+  final String name;
+  final String? imageUrl;
+  final bool paused;
+  final double revenue;
+
+  /// Phần trăm doanh thu toàn sàn trong kỳ.
+  final double revenueShare;
+  final int completedOrders;
+  final int placedOrders;
+  final int cancelledOrders;
+
+  /// Phần trăm đơn đặt trong kỳ bị huỷ.
+  final double cancelRate;
+  final double? ratingAverage;
+  final int ratingCount;
+}
+
 class LowStockItem {
   const LowStockItem({
     required this.productVariantId,
@@ -325,6 +362,7 @@ class ReportBundle {
     required this.cancellation,
     required this.lowStock,
     this.breakdown = const RevenueBreakdown(),
+    this.stores = const [],
   });
 
   final RevenueSummary summary;
@@ -336,4 +374,7 @@ class ReportBundle {
   final CancellationRate cancellation;
   final List<LowStockItem> lowStock;
   final RevenueBreakdown breakdown;
+
+  /// Xếp hạng cửa hàng (chỉ khi ADMIN xem toàn sàn).
+  final List<StoreRanking> stores;
 }

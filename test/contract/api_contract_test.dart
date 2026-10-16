@@ -395,6 +395,16 @@ void main() {
     // "Đã bán" chỉ đếm đơn hoàn thành: đơn online (1 món) có, đơn tại quầy còn chờ xác nhận thì chưa.
     final detail = await getIt<ProductRepository>().getProductDetail(productId);
     expect(detail!.soldCount, 1);
+
+    // ADMIN xem toàn sàn: bảng xếp hạng có cửa hàng này với đơn đã hoàn thành.
+    await loginAs('admin123', 'admin123');
+    final platform = await reports.bundle(from: today, to: today, groupBy: ReportGroupBy.day, storeRanking: true);
+    final mine = platform.stores.firstWhere((s) => s.storeId == storeId);
+    expect(mine.completedOrders, greaterThanOrEqualTo(1));
+    expect(platform.stores.map((s) => s.rank), List.generate(platform.stores.length, (i) => i + 1));
+    await loginAs('ct$suffix');
+    await expectLater(reports.bundle(from: today, to: today, groupBy: ReportGroupBy.day, storeRanking: true),
+        throwsA(isA<Object>()));
   }, skip: !_enabled);
 
   test('Thông báo đánh giá: cửa hàng biết có đánh giá mới, khách biết cửa hàng đã trả lời', () async {
