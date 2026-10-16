@@ -76,6 +76,14 @@ abstract class ReportApi {
   @GET('/reports/low-stock')
   Future<ApiResponse> lowStock(@Query('storeId') int? storeId);
 
+  @GET('/reports/product-views')
+  Future<ApiResponse> productViews(
+    @Query('from') String from,
+    @Query('to') String to,
+    @Query('limit') int limit,
+    @Query('storeId') int? storeId,
+  );
+
   /// Chỉ ADMIN: xếp hạng cửa hàng theo doanh thu kỳ.
   @GET('/reports/stores')
   Future<ApiResponse> storeRanking(@Query('from') String from, @Query('to') String to);

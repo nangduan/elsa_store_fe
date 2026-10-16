@@ -298,6 +298,27 @@ class CancellationRate {
   final double rate;
 }
 
+/// Lượt xem và chuyển đổi của một sản phẩm trong kỳ; [conversionRate] là phần trăm (0–100).
+class ProductViewStat {
+  const ProductViewStat({
+    required this.productId,
+    required this.productName,
+    this.imageUrl,
+    this.views = 0,
+    this.orders = 0,
+    this.unitsSold = 0,
+    this.conversionRate = 0,
+  });
+
+  final int productId;
+  final String productName;
+  final String? imageUrl;
+  final int views;
+  final int orders;
+  final int unitsSold;
+  final double conversionRate;
+}
+
 /// Một dòng bảng xếp hạng cửa hàng của ADMIN; tỉ lệ ở dạng phần trăm (0–100).
 class StoreRanking {
   const StoreRanking({
@@ -373,6 +394,7 @@ class ReportBundle {
     required this.lowStock,
     this.breakdown = const RevenueBreakdown(),
     this.stores = const [],
+    this.productViews = const [],
   });
 
   final RevenueSummary summary;
@@ -387,4 +409,7 @@ class ReportBundle {
 
   /// Xếp hạng cửa hàng (chỉ khi ADMIN xem toàn sàn).
   final List<StoreRanking> stores;
+
+  /// Sản phẩm được xem nhiều nhất kèm chuyển đổi.
+  final List<ProductViewStat> productViews;
 }

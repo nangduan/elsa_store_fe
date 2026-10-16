@@ -40,6 +40,7 @@ class ReportRepositoryImpl implements ReportRepository {
       _api.cancellationRate(f, t, storeId),
       _api.lowStock(storeId),
       _api.breakdown(f, t, storeId),
+      _api.productViews(f, t, 10, storeId),
     ]);
     final r = storeRanking ? responses.sublist(1) : responses;
     return ReportBundle(
@@ -52,6 +53,7 @@ class ReportRepositoryImpl implements ReportRepository {
       cancellation: r[6].parse(ReportModels.cancellation),
       lowStock: r[7].parseList(ReportModels.lowStock),
       breakdown: r[8].parse(ReportModels.breakdown),
+      productViews: r[9].parseList(ReportModels.productView),
       stores: storeRanking ? responses[0].parseList(ReportModels.storeRanking) : const [],
     );
   }

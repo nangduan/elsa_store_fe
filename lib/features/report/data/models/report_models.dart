@@ -110,6 +110,17 @@ abstract final class ReportModels {
         rate: json.decimal('rate') * 100,
       );
 
+  static ProductViewStat productView(Json json) => ProductViewStat(
+        productId: json.integer('productId'),
+        productName: json.str('productName', 'Sản phẩm'),
+        imageUrl: json.strOrNull('imageUrl'),
+        views: json.integer('views'),
+        orders: json.integer('orders'),
+        unitsSold: json.integer('unitsSold'),
+        // BE trả tỷ lệ dạng phân số; app hiển thị phần trăm.
+        conversionRate: json.decimal('conversionRate') * 100,
+      );
+
   static StoreRanking storeRanking(Json json) => StoreRanking(
         rank: json.integer('rank'),
         storeId: json.integer('storeId'),

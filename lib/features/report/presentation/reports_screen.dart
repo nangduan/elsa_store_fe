@@ -154,6 +154,22 @@ class _ReportsViewState extends State<_ReportsView> {
                     ),
                   ),
                   _Section(
+                    title: 'Lượt xem & chuyển đổi',
+                    note: 'Lượt khách mở trang sản phẩm trong kỳ; chuyển đổi = số đơn / lượt xem.',
+                    child: RankedBarList(
+                      items: [
+                        for (final v in bundle.productViews)
+                          RankedBar(
+                            label: v.productName,
+                            value: v.views.toDouble(),
+                            caption: '${Fmt.number(v.orders)} đơn · chuyển đổi ${Fmt.percent(v.conversionRate)}',
+                          ),
+                      ],
+                      valueFormatter: (value) => '${Fmt.number(value)} lượt',
+                      color: AppColors.transit,
+                    ),
+                  ),
+                  _Section(
                     title: 'Doanh thu theo danh mục',
                     child: RankedBarList(
                       items: [

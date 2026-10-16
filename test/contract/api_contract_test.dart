@@ -279,6 +279,8 @@ void main() {
       ),
     );
     final auth = await getIt<AuthRepository>().login(LoginRequest(username: 'ck$suffix', password: '123456'));
+    // Khách mở trang sản phẩm: được tính một lượt xem cho báo cáo chuyển đổi của cửa hàng.
+    await getIt<ProductRepository>().getProductDetail(productId);
     customerUserId = auth.user!.id!;
 
     final cart = getIt<CartRepository>();
@@ -390,6 +392,7 @@ void main() {
     final today = DateTime.now();
     final bundle = await reports.bundle(from: today, to: today, groupBy: ReportGroupBy.day);
     expect(bundle.summary.refundTotal, 280000);
+    expect(bundle.productViews.map((v) => v.productId), contains(productId), reason: 'khách đã mở trang sản phẩm');
     expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
     expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));
 

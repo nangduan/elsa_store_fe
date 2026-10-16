@@ -33,6 +33,10 @@ class _Reports implements ReportRepository {
       staff: const [],
       cancellation: ReportModels.cancellation({'totalOrders': 0, 'cancelledOrders': 0, 'rate': 0}),
       lowStock: const [],
+      productViews: [
+        ReportModels.productView(
+            {'productId': 10, 'productName': 'Giày chạy', 'views': 200, 'orders': 8, 'unitsSold': 9, 'conversionRate': 0.04}),
+      ],
       stores: storeRanking
           ? [
               ReportModels.storeRanking({
@@ -102,5 +106,9 @@ void main() {
     final repo = await _pump(tester, Role.storeOwner);
     expect(repo.rankingRequests, [false]);
     expect(find.text('Xếp hạng cửa hàng'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Lượt xem & chuyển đổi'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Giày chạy'), findsOneWidget);
+    expect(find.text('8 đơn · chuyển đổi ${Fmt.percent(4)}'), findsOneWidget);
+    expect(find.text('200 lượt'), findsOneWidget);
   });
 }
