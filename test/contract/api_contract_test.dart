@@ -220,6 +220,7 @@ void main() {
     final related = await getIt<ProductRepository>().related(productId);
     expect(related.map((p) => p.id), contains(second!.id));
     expect(related.map((p) => p.id), isNot(contains(productId)));
+    expect(await getIt<ProductRepository>().boughtTogether(productId), isEmpty, reason: 'chưa có đơn nào');
     final variantImage = await images.uploadVariantImage(variantId, PickedImage(name: 'v.png', bytes: _png));
     expect((await getIt<ProductVariantRepository>().getProductVariants(productId)).single.imageUrl, variantImage);
 

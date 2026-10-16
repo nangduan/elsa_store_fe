@@ -58,4 +58,13 @@ class ProductRepositoryImpl implements ProductRepository {
       throw dioClient.handleDioError(e);
     }
   }
+
+  @override
+  Future<List<ProductResponse>> boughtTogether(int productId, {int size = 8}) async {
+    try {
+      return (await apiService.boughtTogether(productId, size)).parseList(ProductResponse.fromJson);
+    } on DioException catch (e) {
+      throw dioClient.handleDioError(e);
+    }
+  }
 }

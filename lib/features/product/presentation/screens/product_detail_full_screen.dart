@@ -259,6 +259,10 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
                     ),
                   ),
                 if (!loading && widget.product.id != null)
+                  SliverToBoxAdapter(
+                    child: RelatedProducts(productId: widget.product.id!, kind: ProductSuggestion.boughtTogether),
+                  ),
+                if (!loading && widget.product.id != null)
                   SliverToBoxAdapter(child: RelatedProducts(productId: widget.product.id!)),
               ],
             ),

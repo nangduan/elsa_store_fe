@@ -246,6 +246,8 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 - **Sản phẩm tương tự**: cuối trang sản phẩm có dải cuộn ngang (`RelatedProducts`, lấy từ `GET /products/{id}/related`);
   ẩn khi không có hoặc lỗi. Thẻ nhỏ `ProductMiniCard` dùng chung với dải "Đã xem gần đây". Chạm ảnh sản phẩm để xem
   toàn màn hình.
+- **Khách mua sản phẩm này cũng mua**: dải gợi ý thứ hai ngay trên "Sản phẩm tương tự" (cùng widget `RelatedProducts` với
+  `ProductSuggestion.boughtTogether`, lấy từ `GET /products/{id}/bought-together`), ẩn khi chưa có đơn nào mua kèm.
 - **Chi tiết đơn đã hoàn thành** (khách): mỗi món có nút **Đánh giá** mở thẳng form.
 - **Thưởng xu đánh giá**: form đánh giá hiện lời mời "+N xu" khi BE còn thưởng cho sản phẩm (100 xu viết đánh giá, 200
   xu lần đầu kèm ảnh); gửi xong báo "Cảm ơn bạn đã đánh giá! +300 xu" (cộng cả lần viết và lần thêm ảnh).

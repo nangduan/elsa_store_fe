@@ -55,6 +55,11 @@ class _Products implements ProductRepository {
       ];
 
   @override
+  Future<List<ProductResponse>> boughtTogether(int productId, {int size = 8}) async => [
+        ProductResponse(id: 4, name: 'Xi đánh giày', basePrice: 60000),
+      ];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
@@ -143,6 +148,8 @@ void main() {
     expect(find.text('Mua ngay'), findsOneWidget);
     expect(getIt<RecentlyViewedCubit>().state.single.id, 1);
     expect(find.text('Sản phẩm tương tự'), findsOneWidget);
+    expect(find.text('Khách mua sản phẩm này cũng mua'), findsOneWidget);
+    expect(find.text('Xi đánh giày'), findsOneWidget);
     expect(find.textContaining('GIAM50K'), findsOneWidget);
     expect(find.textContaining('CHIDEP'), findsNothing, reason: 'mã chỉ cho sản phẩm khác thì không hiện');
 

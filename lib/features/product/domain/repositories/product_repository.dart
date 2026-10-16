@@ -8,4 +8,7 @@ abstract class ProductRepository {
 
   /// Sản phẩm tương tự cho trang chi tiết.
   Future<List<ProductResponse>> related(int productId, {int size = 8});
+
+  /// "Khách mua sản phẩm này cũng mua" — theo các đơn có chung sản phẩm.
+  Future<List<ProductResponse>> boughtTogether(int productId, {int size = 8});
 }

@@ -19,6 +19,9 @@ abstract class ProductApi {
   /// Sản phẩm tương tự (cùng danh mục, thiếu thì cùng cửa hàng) — công khai.
   @GET('/products/{id}/related')
   Future<ApiResponse> related(@Path('id') int id, @Query('size') int size);
+
+  @GET('/products/{id}/bought-together')
+  Future<ApiResponse> boughtTogether(@Path('id') int id, @Query('size') int size);
 }
 
 @module
