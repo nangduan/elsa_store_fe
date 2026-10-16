@@ -16,6 +16,7 @@ abstract final class ReportModels {
         shippingOrders: json.integer('shippingOrders'),
         pendingReturns: json.intOrNull('pendingReturns'),
         unrepliedReviews: json.intOrNull('unrepliedReviews'),
+        unansweredQuestions: json.intOrNull('unansweredQuestions'),
         completedOrders: json.integer('completedOrders'),
         todayOrders: json.integer('todayOrders'),
         lowStockVariants: json.intOrNull('lowStockVariants'),

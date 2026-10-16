@@ -48,6 +48,8 @@ import '../../features/orders/presentation/screens/create_order_screen.dart';
 import '../../features/orders/presentation/screens/order_detail_screen.dart';
 import '../../features/report/presentation/reports_screen.dart';
 import '../../features/wishlist/wishlist_screen.dart';
+import '../../features/question/presentation/product_questions_screen.dart';
+import '../../features/question/presentation/store_questions_screen.dart';
 import '../../features/review/presentation/product_reviews_screen.dart';
 import '../../features/review/presentation/store_reviews_screen.dart';
 import '../../features/inventory/domain/entities/inventory.dart';
@@ -168,6 +170,8 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: WishlistRoute.page, path: '/wishlist'),
     AutoRoute(page: ProductReviewsRoute.page, path: '/products/reviews'),
     AutoRoute(page: StoreReviewsRoute.page, path: '/store-reviews'),
+    AutoRoute(page: ProductQuestionsRoute.page, path: '/products/questions'),
+    AutoRoute(page: StoreQuestionsRoute.page, path: '/store-questions'),
     AutoRoute(page: ReturnsRoute.page, path: '/returns'),
     AutoRoute(page: ReturnFormRoute.page, path: '/returns/new'),
     AutoRoute(page: ReturnDetailRoute.page, path: '/returns/:id'),

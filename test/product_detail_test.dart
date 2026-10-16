@@ -18,6 +18,8 @@ import 'package:flutter_skeleton/features/product/presentation/cubit/product_det
 import 'package:flutter_skeleton/features/product/presentation/screens/product_detail_full_screen.dart';
 import 'package:flutter_skeleton/features/product/presentation/widgets/related_products.dart';
 import 'package:flutter_skeleton/features/product/presentation/widgets/store_coupons.dart';
+import 'package:flutter_skeleton/features/question/domain/question.dart';
+import 'package:flutter_skeleton/features/question/presentation/question_cubits.dart';
 import 'package:flutter_skeleton/features/recent/recently_viewed.dart';
 import 'package:flutter_skeleton/features/review/domain/review.dart';
 import 'package:flutter_skeleton/features/review/presentation/review_cubits.dart';
@@ -88,6 +90,15 @@ class _Reviews implements ReviewRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _Questions implements QuestionRepository {
+  @override
+  Future<Paged<Question>> productQuestions(int productId, {required int page, required int size}) async =>
+      const Paged.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail, {ProductResponse? opened}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = AppPreferences(await SharedPreferences.getInstance());
@@ -95,6 +106,7 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail, {ProductRes
   getIt.registerFactory<RelatedProductsCubit>(() => RelatedProductsCubit(_Products(detail)));
   getIt.registerFactory<StoreCouponsCubit>(() => StoreCouponsCubit(GetCoupons(_Checkout())));
   getIt.registerFactory<ProductReviewsCubit>(() => ProductReviewsCubit(_Reviews()));
+  getIt.registerFactory<ProductQuestionsCubit>(() => ProductQuestionsCubit(_Questions()));
   getIt.registerSingleton<SessionCubit>(_Guest());
   getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
   getIt.registerSingleton<RecentlyViewedCubit>(RecentlyViewedCubit(RecentlyViewedStore(prefs)));

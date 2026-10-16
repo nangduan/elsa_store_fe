@@ -189,6 +189,8 @@ class _NotificationTile extends StatelessWidget {
       NotificationType.backInStock => (Icons.inventory_2_outlined, StatusTone.success),
       NotificationType.priceDrop => (Icons.local_offer_outlined, StatusTone.danger),
       NotificationType.newProduct => (Icons.new_releases_outlined, StatusTone.brand),
+      NotificationType.questionNew => (Icons.contact_support_outlined, StatusTone.info),
+      NotificationType.questionAnswered => (Icons.question_answer_outlined, StatusTone.success),
       NotificationType.paymentSuccess => (Icons.payments_outlined, StatusTone.success),
       NotificationType.paymentFailed => (Icons.error_outline_rounded, StatusTone.danger),
       NotificationType.storeRegistered => (Icons.storefront_outlined, StatusTone.warning),

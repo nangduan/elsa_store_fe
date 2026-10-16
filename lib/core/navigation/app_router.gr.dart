@@ -1202,6 +1202,70 @@ class ProductManagementRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ProductQuestionsScreen]
+class ProductQuestionsRoute extends PageRouteInfo<ProductQuestionsRouteArgs> {
+  ProductQuestionsRoute({
+    Key? key,
+    required int productId,
+    String? productName,
+    List<PageRouteInfo>? children,
+  }) : super(
+         ProductQuestionsRoute.name,
+         args: ProductQuestionsRouteArgs(
+           key: key,
+           productId: productId,
+           productName: productName,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'ProductQuestionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ProductQuestionsRouteArgs>();
+      return ProductQuestionsScreen(
+        key: args.key,
+        productId: args.productId,
+        productName: args.productName,
+      );
+    },
+  );
+}
+
+class ProductQuestionsRouteArgs {
+  const ProductQuestionsRouteArgs({
+    this.key,
+    required this.productId,
+    this.productName,
+  });
+
+  final Key? key;
+
+  final int productId;
+
+  final String? productName;
+
+  @override
+  String toString() {
+    return 'ProductQuestionsRouteArgs{key: $key, productId: $productId, productName: $productName}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ProductQuestionsRouteArgs) return false;
+    return key == other.key &&
+        productId == other.productId &&
+        productName == other.productName;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ productId.hashCode ^ productName.hashCode;
+}
+
+/// generated route for
 /// [ProductReviewsScreen]
 class ProductReviewsRoute extends PageRouteInfo<ProductReviewsRouteArgs> {
   ProductReviewsRoute({
@@ -2095,6 +2159,22 @@ class StorePageRouteArgs {
 
   @override
   int get hashCode => key.hashCode ^ storeId.hashCode;
+}
+
+/// generated route for
+/// [StoreQuestionsScreen]
+class StoreQuestionsRoute extends PageRouteInfo<void> {
+  const StoreQuestionsRoute({List<PageRouteInfo>? children})
+    : super(StoreQuestionsRoute.name, initialChildren: children);
+
+  static const String name = 'StoreQuestionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const StoreQuestionsScreen();
+    },
+  );
 }
 
 /// generated route for

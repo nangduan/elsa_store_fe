@@ -44,6 +44,7 @@ import 'package:flutter_skeleton/features/product/domain/repositories/product_re
 import 'package:flutter_skeleton/features/product_images/domain/product_image.dart';
 import 'package:flutter_skeleton/features/promotion/domain/entities/promotion.dart';
 import 'package:flutter_skeleton/features/promotion/domain/repositories/promotion_repository.dart';
+import 'package:flutter_skeleton/features/question/domain/question.dart';
 import 'package:flutter_skeleton/features/report/domain/entities/report.dart';
 import 'package:flutter_skeleton/features/report/domain/repositories/report_repository.dart';
 import 'package:flutter_skeleton/features/returns/domain/return_request.dart';
@@ -463,5 +464,34 @@ void main() {
     await loginAs('ck$suffix');
     final news = (await notifications.page(page: 0, size: 50)).items.where((n) => n.type == NotificationType.newProduct);
     expect(news.map((n) => AppLink.parse(n.link)), [ProductLink(fresh.id!)]);
+  }, skip: !_enabled);
+
+  test('Hỏi đáp: khách hỏi, nhân viên trả lời, ai cũng đọc được câu đã trả lời', () async {
+    final questions = getIt<QuestionRepository>();
+    await loginAs('ck$suffix');
+    final asked = await questions.ask(productId, '  Giày có size 45 không?  ');
+    expect((asked.question, asked.mine, asked.answered), ('Giày có size 45 không?', true, false));
+    expect((await questions.productQuestions(productId, page: 0, size: 10)).items.map((q) => q.id), [asked.id]);
+
+    await loginAs('ct$suffix');
+    expect((await getIt<ReportRepository>().dashboard()).unansweredQuestions, 1);
+    await loginAs('cs$suffix');
+    final pending = await questions.storeQuestions(page: 0, size: 20);
+    expect(pending.items.map((q) => q.id), [asked.id]);
+    final answered = await questions.answer(asked.id, 'Dạ có size 45 ạ');
+    expect(answered.answered, isTrue);
+    expect(answered.storeName, isNotEmpty);
+    final staffSide = await getIt<NotificationRepository>().page(page: 0, size: 50);
+    expect(staffSide.items.where((n) => n.type == NotificationType.questionNew).map((n) => AppLink.parse(n.link)),
+        [const StoreQuestionsLink()]);
+
+    await loginAs('ck$suffix');
+    final note = (await getIt<NotificationRepository>().page(page: 0, size: 50))
+        .items
+        .firstWhere((n) => n.type == NotificationType.questionAnswered);
+    expect(note.body, contains('Dạ có size 45 ạ'));
+    expect(AppLink.parse(note.link), ProductLink(productId));
+    await questions.delete(asked.id);
+    expect((await questions.productQuestions(productId, page: 0, size: 10)).totalElements, 0);
   }, skip: !_enabled);
 }

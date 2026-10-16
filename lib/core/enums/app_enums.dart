@@ -119,6 +119,12 @@ enum NotificationType {
 
   /// Cho khách theo dõi cửa hàng: cửa hàng có sản phẩm mới.
   newProduct('NEW_PRODUCT'),
+
+  /// Cho cửa hàng: khách hỏi về một sản phẩm.
+  questionNew('QUESTION_NEW'),
+
+  /// Cho khách: cửa hàng trả lời câu hỏi của mình.
+  questionAnswered('QUESTION_ANSWERED'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

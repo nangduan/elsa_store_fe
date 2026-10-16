@@ -257,6 +257,12 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 - **Theo dõi cửa hàng**: trang cửa hàng có nút **Theo dõi / Đang theo dõi** và số người theo dõi; khách chưa đăng nhập
   bấm thì mở màn đăng nhập, tài khoản cửa hàng không thấy nút. Danh sách ở Tài khoản → **Cửa hàng đang theo dõi**
   (`FollowingStoresScreen`, `/following-stores`); chạm mở trang cửa hàng để bỏ theo dõi.
+- **Hỏi đáp sản phẩm** (`features/question`): trang sản phẩm có mục **Hỏi đáp (n)** dưới phần đánh giá — 3 câu mới nhất,
+  "Xem tất cả" mở `ProductQuestionsScreen` (`/products/questions`), nút **Đặt câu hỏi** cho khách (chưa đăng nhập thì mở
+  màn đăng nhập; tài khoản cửa hàng không thấy nút). Câu vừa hỏi hiện ngay với nhãn "Chờ cửa hàng trả lời" (chỉ người hỏi
+  thấy), xoá được câu của mình. Phía cửa hàng: menu **Câu hỏi của khách** (`StoreQuestionsScreen`, `/store-questions`) lọc
+  "Chưa trả lời" / "Tất cả", trả lời hoặc sửa câu trả lời trong bottom sheet, gỡ câu hỏi spam; tổng quan có dòng "Câu hỏi
+  chưa trả lời" trong Việc cần làm.
 
 ## Thông báo, push và deep link
 
@@ -313,6 +319,8 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Sản phẩm đã thả tim có hàng trở lại | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Sản phẩm đã thả tim vừa được giảm giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Cửa hàng đang theo dõi mở bán sản phẩm mới | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
+| Khách hỏi về sản phẩm | Chủ, quản lý, nhân viên | Trong app + push, chạm mở **Câu hỏi của khách** (`elsastore://questions`) |
+| Cửa hàng trả lời câu hỏi | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

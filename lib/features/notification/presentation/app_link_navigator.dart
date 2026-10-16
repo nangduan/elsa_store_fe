@@ -41,6 +41,10 @@ class AppLinkNavigator {
         if (session.role.isStoreRole && !_router.isRouteActive(StoreReviewsRoute.name)) {
           await _router.push(const StoreReviewsRoute());
         }
+      case StoreQuestionsLink():
+        if (session.role.isStoreRole && !_router.isRouteActive(StoreQuestionsRoute.name)) {
+          await _router.push(const StoreQuestionsRoute());
+        }
       case ProductLink(:final productId):
         await _router.push(ProductDetailFullRoute(product: ProductResponse(id: productId)));
       case InventoryLink():

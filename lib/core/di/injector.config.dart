@@ -285,6 +285,12 @@ import 'package:flutter_skeleton/features/promotion/domain/repositories/promotio
     as _i663;
 import 'package:flutter_skeleton/features/promotion/presentation/promotion_cubits.dart'
     as _i107;
+import 'package:flutter_skeleton/features/question/data/question_data.dart'
+    as _i156;
+import 'package:flutter_skeleton/features/question/domain/question.dart'
+    as _i65;
+import 'package:flutter_skeleton/features/question/presentation/question_cubits.dart'
+    as _i666;
 import 'package:flutter_skeleton/features/recent/recently_viewed.dart' as _i674;
 import 'package:flutter_skeleton/features/report/data/datasources/report_api.dart'
     as _i283;
@@ -372,6 +378,7 @@ extension GetItInjectableX on _i174.GetIt {
     final productImageApiModule = _$ProductImageApiModule();
     final highlightsApiModule = _$HighlightsApiModule();
     final coinApiModule = _$CoinApiModule();
+    final questionApiModule = _$QuestionApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -498,6 +505,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i100.CoinApi>(
       () => coinApiModule.coinApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i156.QuestionApi>(
+      () => questionApiModule.questionApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i661.ProductImageRepository>(
       () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
     );
@@ -522,6 +532,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i815.StoreRepository>(
       () => _i885.StoreRepositoryImpl(gh<_i214.StoreApi>()),
+    );
+    gh.lazySingleton<_i65.QuestionRepository>(
+      () => _i156.QuestionRepositoryImpl(gh<_i156.QuestionApi>()),
     );
     gh.factory<_i176.QuoteCheckout>(
       () => _i176.QuoteCheckout(gh<_i981.CheckoutRepository>()),
@@ -877,6 +890,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i613.FollowingStoresCubit>(
       () => _i613.FollowingStoresCubit(gh<_i815.StoreRepository>()),
+    );
+    gh.factory<_i666.ProductQuestionsCubit>(
+      () => _i666.ProductQuestionsCubit(gh<_i65.QuestionRepository>()),
+    );
+    gh.factory<_i666.StoreQuestionsCubit>(
+      () => _i666.StoreQuestionsCubit(gh<_i65.QuestionRepository>()),
     );
     gh.factory<_i1034.WishlistProductsCubit>(
       () => _i1034.WishlistProductsCubit(gh<_i1034.WishlistRepository>()),
@@ -1275,3 +1294,5 @@ class _$ProductImageApiModule extends _i193.ProductImageApiModule {}
 class _$HighlightsApiModule extends _i220.HighlightsApiModule {}
 
 class _$CoinApiModule extends _i100.CoinApiModule {}
+
+class _$QuestionApiModule extends _i156.QuestionApiModule {}

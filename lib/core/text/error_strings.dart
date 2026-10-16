@@ -101,6 +101,8 @@ abstract final class ErrorStrings {
     ('Too many password reset requests', 'Bạn yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.'),
     ('Only customers who received this product can review it', 'Chỉ khách đã nhận sản phẩm này mới đánh giá được.'),
     ('rating: must be between 1 and 5', 'Số sao từ 1 đến 5.'),
+    ('Too many unanswered questions', 'Bạn đã có 3 câu hỏi chờ cửa hàng trả lời cho sản phẩm này.'),
+    ('Only customers can ask questions', 'Chỉ tài khoản khách mới đặt câu hỏi được.'),
     ('not found', notFound),
   ];
 
@@ -126,6 +128,7 @@ abstract final class ErrorStrings {
     'minQuantity': 'Mức cảnh báo tồn kho',
     'costPrice': 'Giá vốn',
     'note': 'Ghi chú',
+    'answer': 'Câu trả lời',
     'userId': 'Người dùng',
     'customerId': 'Khách hàng',
     'addressId': 'Địa chỉ giao hàng',
