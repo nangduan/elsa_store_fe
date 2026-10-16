@@ -305,6 +305,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Khách viết đánh giá mới | Chủ, quản lý, nhân viên | Trong app + push, chạm mở **Đánh giá của khách** (`elsastore://reviews`) |
 | Cửa hàng trả lời đánh giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`; tên, ảnh, cửa hàng lấy từ dữ liệu chi tiết) |
 | Sản phẩm đã thả tim có hàng trở lại | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
+| Sản phẩm đã thả tim vừa được giảm giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

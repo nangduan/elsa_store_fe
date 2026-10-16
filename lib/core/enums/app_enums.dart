@@ -113,6 +113,9 @@ enum NotificationType {
 
   /// Cho khách đã thả tim: sản phẩm hết hàng vừa có lại.
   backInStock('BACK_IN_STOCK'),
+
+  /// Cho khách đã thả tim: sản phẩm vừa được giảm giá.
+  priceDrop('PRICE_DROP'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 
