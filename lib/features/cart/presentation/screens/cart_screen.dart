@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/color/color.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/config/app_config.dart';
+import '../../../../core/di/injector.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/style/style.dart';
 import '../../../../core/text/text.dart';
@@ -14,11 +15,23 @@ import '../../data/models/cart_item_response.dart';
 import '../../data/models/cart_response.dart';
 import '../cubit/cart_cubit.dart';
 
+/// Giỏ hàng mở như một trang riêng (chạm thông báo "Nhắc giỏ hàng"): tự tạo [CartCubit] và tải giỏ.
+@RoutePage()
+class CartPageScreen extends StatelessWidget {
+  const CartPageScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => getIt<CartCubit>()..load(), child: const CartScreen(standalone: true));
+}
+
 /// Giỏ hàng: giá luôn là giá hiện tại (BE tính lại theo khuyến mãi), báo món hết hàng / vượt tồn kho / ngừng bán, đặt
 /// hàng chuyển sang màn Đặt hàng (chọn địa chỉ, mã giảm giá, cách trả tiền).
-@RoutePage()
 class CartScreen extends StatelessWidget {
-  const CartScreen({super.key});
+  const CartScreen({super.key, this.standalone = false});
+
+  /// Mở như một trang riêng (có nút quay lại) thay vì tab Giỏ hàng.
+  final bool standalone;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +44,7 @@ class CartScreen extends StatelessWidget {
         final cart = state.cart;
         return AppPage(
           title: CheckoutStrings.cartTitle,
-          automaticallyImplyLeading: false,
+          automaticallyImplyLeading: standalone,
           bottomBar: cart == null || cart.isEmpty ? null : _CheckoutBar(cart: cart, busy: state.busy),
           body: _body(context, state, cubit),
         );

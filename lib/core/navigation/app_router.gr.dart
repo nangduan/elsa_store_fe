@@ -158,17 +158,17 @@ class AdminShellRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [CartScreen]
-class CartRoute extends PageRouteInfo<void> {
-  const CartRoute({List<PageRouteInfo>? children})
-    : super(CartRoute.name, initialChildren: children);
+/// [CartPageScreen]
+class CartPageRoute extends PageRouteInfo<void> {
+  const CartPageRoute({List<PageRouteInfo>? children})
+    : super(CartPageRoute.name, initialChildren: children);
 
-  static const String name = 'CartRoute';
+  static const String name = 'CartPageRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const CartScreen();
+      return const CartPageScreen();
     },
   );
 }

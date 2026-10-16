@@ -6,6 +6,7 @@ enum NotificationGroup {
   newProduct('NEW_PRODUCT', 'Sản phẩm mới', 'Khi cửa hàng bạn theo dõi mở bán sản phẩm mới'),
   backInStock('BACK_IN_STOCK', 'Có hàng trở lại', 'Khi sản phẩm bạn đã thả tim có hàng lại'),
   storeReplies('STORE_REPLIES', 'Cửa hàng trả lời', 'Phản hồi cho đánh giá và câu hỏi của bạn'),
+  cartReminder('CART_REMINDER', 'Nhắc giỏ hàng', 'Khi giỏ hàng còn sản phẩm mà bạn chưa đặt sau một ngày'),
   customerFeedback('CUSTOMER_FEEDBACK', 'Đánh giá và câu hỏi mới', 'Khi khách đánh giá hoặc hỏi về sản phẩm của cửa hàng');
 
   const NotificationGroup(this.value, this.label, this.description);

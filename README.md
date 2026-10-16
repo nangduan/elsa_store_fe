@@ -273,7 +273,8 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 
 - **Tuỳ chọn thông báo** (`NotificationSettingsScreen`, `/notification-settings`): khách vào từ Cài đặt, người của cửa hàng
   vào từ menu. Mỗi nhóm một công tắc, gạt là lưu ngay (`PUT /notifications/settings`), lỗi thì công tắc trở lại như cũ.
-  Khách: sản phẩm yêu thích giảm giá, sản phẩm mới của cửa hàng theo dõi, có hàng trở lại, cửa hàng trả lời; cửa hàng:
+  Khách: sản phẩm yêu thích giảm giá, sản phẩm mới của cửa hàng theo dõi, có hàng trở lại, cửa hàng trả lời, nhắc giỏ
+  hàng; cửa hàng:
   đánh giá và câu hỏi mới. Tin đơn hàng, thanh toán, trả hàng luôn gửi.
 
 - **Trong app:** chuông ở đầu trang chủ và trang quản lý (`NotificationBell`), hộp thông báo
@@ -331,6 +332,8 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Cửa hàng đang theo dõi mở bán sản phẩm mới | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Khách hỏi về sản phẩm | Chủ, quản lý, nhân viên | Trong app + push, chạm mở **Câu hỏi của khách** (`elsastore://questions`) |
 | Cửa hàng trả lời câu hỏi | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
+| Giỏ hàng còn sản phẩm sau một ngày chưa đặt | Khách | Trong app + push, chạm mở **trang giỏ hàng** riêng (`CartPageScreen`, `/cart`, `elsastore://cart`) |
+| Lên hạng thành viên | Khách | Trong app + push, chạm mở **Xu của tôi** (`elsastore://coins`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

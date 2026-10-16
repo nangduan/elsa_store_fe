@@ -133,7 +133,7 @@ class AppRouter extends RootStackRouter {
       page: ProductDetailFullRoute.page,
       path: '/${ProductDetailFullRoute.name}-detail-full',
     ),
-    AutoRoute(page: CartRoute.page, path: '/${CartRoute.name}'),
+    AutoRoute(page: CartPageRoute.page, path: '/cart'),
     AutoRoute(page: CheckoutRoute.page, path: '/checkout'),
     AutoRoute(page: AddressBookRoute.page, path: '/addresses'),
     AutoRoute(page: AddressFormRoute.page, path: '/addresses/form'),

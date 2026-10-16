@@ -128,6 +128,9 @@ enum NotificationType {
 
   /// Cho khách: vừa lên hạng thành viên.
   tierUp('TIER_UP'),
+
+  /// Cho khách: còn hàng trong giỏ đã lâu chưa đặt.
+  cartReminder('CART_REMINDER'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

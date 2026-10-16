@@ -498,7 +498,7 @@ void main() {
     expect((await questions.productQuestions(productId, page: 0, size: 10)).totalElements, 0);
   }, skip: !_enabled);
 
-  test('Tuỳ chọn thông báo: khách có 4 nhóm, nhân viên có nhóm góp ý; tắt / bật lưu ở BE', () async {
+  test('Tuỳ chọn thông báo: khách có 5 nhóm, nhân viên có nhóm góp ý; tắt / bật lưu ở BE', () async {
     final notifications = getIt<NotificationRepository>();
     await loginAs('ck$suffix');
     expect((await notifications.settings()).map((s) => s.group), [
@@ -506,9 +506,10 @@ void main() {
       NotificationGroup.newProduct,
       NotificationGroup.backInStock,
       NotificationGroup.storeReplies,
+      NotificationGroup.cartReminder,
     ]);
     final muted = await notifications.updateSetting(NotificationGroup.storeReplies, enabled: false);
-    expect(muted.last, const NotificationSetting(NotificationGroup.storeReplies, enabled: false));
+    expect(muted, contains(const NotificationSetting(NotificationGroup.storeReplies, enabled: false)));
     expect((await notifications.updateSetting(NotificationGroup.storeReplies, enabled: true)).every((s) => s.enabled), isTrue);
 
     await loginAs('cs$suffix');
