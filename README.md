@@ -260,6 +260,9 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 - **Sản phẩm tương tự**: cuối trang sản phẩm có dải cuộn ngang (`RelatedProducts`, lấy từ `GET /products/{id}/related`);
   ẩn khi không có hoặc lỗi. Thẻ nhỏ `ProductMiniCard` dùng chung với dải "Đã xem gần đây". Chạm ảnh sản phẩm để xem
   toàn màn hình.
+- **Hướng dẫn chọn size** (`SizeGuide`): sản phẩm có phân loại size giày (số 30–50) hiện nút cạnh "Phân loại" → bảng quy
+  đổi EU / chiều dài chân / UK / US nam / US nữ (size đang bán tô đậm) và ô nhập chiều dài bàn chân để gợi ý size, báo
+  sản phẩm có size đó không. Số liệu tham khảo, chỉ ở app.
 - **Khách mua sản phẩm này cũng mua**: dải gợi ý thứ hai ngay trên "Sản phẩm tương tự" (cùng widget `RelatedProducts` với
   `ProductSuggestion.boughtTogether`, lấy từ `GET /products/{id}/bought-together`), ẩn khi chưa có đơn nào mua kèm.
 - **Đánh giá hữu ích**: dưới mỗi đánh giá của người khác có nút 👍 **Hữu ích (n)** (bấm lại để bỏ; khách chưa đăng nhập

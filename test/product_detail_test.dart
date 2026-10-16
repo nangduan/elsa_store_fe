@@ -150,6 +150,7 @@ void main() {
     expect(getIt<RecentlyViewedCubit>().state.single.id, 1);
     expect(find.text('Sản phẩm tương tự'), findsOneWidget);
     expect(find.text('Khách mua sản phẩm này cũng mua'), findsOneWidget);
+    expect(find.text('Hướng dẫn chọn size'), findsOneWidget, reason: 'phân loại size 42 là size giày');
     expect(find.text('Xi đánh giày'), findsOneWidget);
     expect(find.textContaining('GIAM50K'), findsOneWidget);
     expect(find.textContaining('CHIDEP'), findsNothing, reason: 'mã chỉ cho sản phẩm khác thì không hiện');

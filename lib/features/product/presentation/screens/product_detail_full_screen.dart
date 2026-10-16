@@ -25,6 +25,7 @@ import '../../data/models/product_variant_response.dart';
 import '../cubit/product_detail_cubit.dart';
 import '../widgets/promotion_countdown.dart';
 import '../widgets/related_products.dart';
+import '../widgets/size_guide.dart';
 import '../widgets/store_coupons.dart';
 import '../../../question/presentation/product_questions_section.dart';
 import '../../../violation/report_product_button.dart';
@@ -478,7 +479,17 @@ class _Info extends StatelessWidget {
             ),
           ],
           const Divider(height: AppSpacing.xl),
-          Text('Phân loại', style: AppTextStyles.subtitle),
+          Row(
+            children: [
+              Expanded(child: Text('Phân loại', style: AppTextStyles.subtitle)),
+              if (SizeGuide.appliesTo(variants.map((v) => v.size)))
+                AppButton.text(
+                  label: 'Hướng dẫn chọn size',
+                  icon: Icons.straighten_rounded,
+                  onPressed: () => SizeGuide.show(context, available: variants.map((v) => v.size)),
+                ),
+            ],
+          ),
           const Gap(AppSpacing.xs),
           if (variants.isEmpty)
             Text('Sản phẩm chưa có phân loại để đặt.', style: AppTextStyles.bodySmall)
