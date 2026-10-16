@@ -500,6 +500,22 @@ class CustomersRouteArgs {
 }
 
 /// generated route for
+/// [FollowingStoresScreen]
+class FollowingStoresRoute extends PageRouteInfo<void> {
+  const FollowingStoresRoute({List<PageRouteInfo>? children})
+    : super(FollowingStoresRoute.name, initialChildren: children);
+
+  static const String name = 'FollowingStoresRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const FollowingStoresScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [HomeScreen]
 class HomeRoute extends PageRouteInfo<void> {
   const HomeRoute({List<PageRouteInfo>? children})

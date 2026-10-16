@@ -324,6 +324,8 @@ import 'package:flutter_skeleton/features/store/domain/repositories/store_reposi
     as _i815;
 import 'package:flutter_skeleton/features/store/domain/usecases/store_usecases.dart'
     as _i367;
+import 'package:flutter_skeleton/features/store/presentation/following_stores_screen.dart'
+    as _i613;
 import 'package:flutter_skeleton/features/store/presentation/store_approval_detail_screen.dart'
     as _i927;
 import 'package:flutter_skeleton/features/store/presentation/store_approvals_screen.dart'
@@ -872,6 +874,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i345.StorePageCubit>(
       () => _i345.StorePageCubit(gh<_i815.StoreRepository>()),
+    );
+    gh.factory<_i613.FollowingStoresCubit>(
+      () => _i613.FollowingStoresCubit(gh<_i815.StoreRepository>()),
     );
     gh.factory<_i1034.WishlistProductsCubit>(
       () => _i1034.WishlistProductsCubit(gh<_i1034.WishlistRepository>()),

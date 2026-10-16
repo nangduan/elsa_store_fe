@@ -26,6 +26,8 @@ abstract final class StoreModel {
         ratingCount: json.integer('ratingCount'),
         productCount: json.integer('productCount'),
         soldCount: json.integer('soldCount'),
+        followerCount: json.integer('followerCount'),
+        following: json.boolOrNull('following'),
       );
 
   /// Lưu cục bộ để khôi phục phiên (không có mật khẩu hay token).

@@ -448,5 +448,20 @@ void main() {
     final myReview = (await reviews.productReviews(productId, page: 0, size: 5)).items.single;
     expect(myReview.authorAvatarUrl, withAvatar.avatarUrl);
     expect((await members.setAvatar(null)).avatarUrl, isNull);
+
+    // Theo dõi cửa hàng: cửa hàng mở bán sản phẩm mới (phân loại đầu tiên) thì người theo dõi nhận NEW_PRODUCT.
+    final followed = await getIt<StoreRepository>().setFollowing(storeId, follow: true);
+    expect((followed.following, followed.followerCount), (true, 1));
+    expect((await getIt<StoreRepository>().following(page: 0, size: 10)).items.map((s) => s.id), [storeId]);
+    await loginAs('ct$suffix');
+    final fresh = await getIt<admin.ProductRepository>().createProduct(
+      ProductRequest(name: 'Dép mới $suffix', description: 'x', basePrice: 120000, categoryId: categoryId),
+    );
+    await getIt<ProductVariantRepository>().createProductVariant(
+      ProductVariantRequest(productId: fresh!.id!, color: 'Nâu', size: '40', sku: 'NEW-$suffix', price: 120000, status: 1),
+    );
+    await loginAs('ck$suffix');
+    final news = (await notifications.page(page: 0, size: 50)).items.where((n) => n.type == NotificationType.newProduct);
+    expect(news.map((n) => AppLink.parse(n.link)), [ProductLink(fresh.id!)]);
   }, skip: !_enabled);
 }

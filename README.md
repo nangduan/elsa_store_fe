@@ -254,6 +254,9 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 - **Yêu thích**: nút trái tim (`FavoriteButton`) trên thẻ sản phẩm và trang sản phẩm; khách chưa đăng nhập bấm thì được
   mời đăng nhập rồi quay lại. `WishlistCubit` (singleton) giữ tập id đã thả tim, tự tải lại khi đổi tài khoản và xoá khi
   đăng xuất / vào bằng tài khoản cửa hàng. Danh sách ở Tài khoản → **Sản phẩm yêu thích** (`WishlistScreen`).
+- **Theo dõi cửa hàng**: trang cửa hàng có nút **Theo dõi / Đang theo dõi** và số người theo dõi; khách chưa đăng nhập
+  bấm thì mở màn đăng nhập, tài khoản cửa hàng không thấy nút. Danh sách ở Tài khoản → **Cửa hàng đang theo dõi**
+  (`FollowingStoresScreen`, `/following-stores`); chạm mở trang cửa hàng để bỏ theo dõi.
 
 ## Thông báo, push và deep link
 
@@ -309,6 +312,7 @@ cửa hàng khớp tên (chạm mở trang cửa hàng). Tìm xong hoặc xoá c
 | Cửa hàng trả lời đánh giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`; tên, ảnh, cửa hàng lấy từ dữ liệu chi tiết) |
 | Sản phẩm đã thả tim có hàng trở lại | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Sản phẩm đã thả tim vừa được giảm giá | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
+| Cửa hàng đang theo dõi mở bán sản phẩm mới | Khách | Trong app + push, chạm mở **trang sản phẩm** (`elsastore://products/{id}`) |
 | Thanh toán thành công / thất bại (VNPay hoặc cập nhật thủ công) | Khách | Trong app + push + email |
 | Có hồ sơ mở cửa hàng mới / gửi lại | Admin | Trong app + push |
 | Hồ sơ được duyệt / bị từ chối | Chủ cửa hàng | Trong app + push + email |

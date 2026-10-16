@@ -116,6 +116,9 @@ enum NotificationType {
 
   /// Cho khách đã thả tim: sản phẩm vừa được giảm giá.
   priceDrop('PRICE_DROP'),
+
+  /// Cho khách theo dõi cửa hàng: cửa hàng có sản phẩm mới.
+  newProduct('NEW_PRODUCT'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

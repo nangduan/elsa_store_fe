@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
+import 'package:flutter_skeleton/core/enums/app_enums.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
 import 'package:flutter_skeleton/features/auth/domain/entities/session.dart';
 import 'package:flutter_skeleton/features/auth/presentation/session/session_cubit.dart';
@@ -17,6 +18,11 @@ import 'package:flutter_skeleton/features/wishlist/wishlist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeStores implements StoreRepository {
+  _FakeStores({this.isFollowing});
+
+  bool? isFollowing;
+  int followers = 0;
+
   @override
   Future<Store> publicStore(int id) async => StoreModel.fromJson({
         'id': id,
@@ -31,7 +37,16 @@ class _FakeStores implements StoreRepository {
         'soldCount': 1250,
         'paused': true,
         'pauseNote': 'Nghỉ lễ đến thứ Hai',
+        'followerCount': followers,
+        'following': isFollowing,
       });
+
+  @override
+  Future<Store> setFollowing(int id, {required bool follow}) async {
+    isFollowing = follow;
+    followers += follow ? 1 : -1;
+    return publicStore(id);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -79,6 +94,14 @@ class _NoWishlist implements WishlistRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _Customer implements SessionCubit {
+  @override
+  Session? get session => const Session(userId: 7, role: Role.user, username: 'khach01');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 void main() {
   test('tìm sản phẩm theo cửa hàng gửi storeId lên BE', () {
     final json = const SearchQuery(showAll: true, storeId: 7).toJson(page: 0, size: 20);
@@ -120,5 +143,31 @@ void main() {
     await tester.tap(find.text(SearchSort.priceAsc.label));
     await tester.pumpAndSettle();
     expect(search.queries.last.sort, SearchSort.priceAsc);
+  });
+
+  testWidgets('khách đã đăng nhập theo dõi / bỏ theo dõi cửa hàng', (tester) async {
+    final stores = _FakeStores(isFollowing: false);
+    getIt.registerFactory<StorePageCubit>(() => StorePageCubit(stores));
+    getIt.registerFactory<StoreProductsCubit>(() => StoreProductsCubit(_FakeSearch()));
+    getIt.registerSingleton<SessionCubit>(_Customer());
+    getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
+    getIt.registerFactory<StoreCouponsCubit>(() => StoreCouponsCubit(GetCoupons(_Coupons())));
+    addTearDown(() async => getIt.reset());
+    await tester.binding.setSurfaceSize(const Size(400, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const MaterialApp(home: StorePageScreen(storeId: 7)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Theo dõi'));
+    await tester.pumpAndSettle();
+    expect(stores.isFollowing, isTrue);
+    expect(find.text('Đang theo dõi'), findsOneWidget);
+    expect(find.textContaining('1 người theo dõi'), findsOneWidget);
+
+    await tester.tap(find.text('Đang theo dõi'));
+    await tester.pumpAndSettle();
+    expect(stores.isFollowing, isFalse);
+    expect(find.textContaining('người theo dõi'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

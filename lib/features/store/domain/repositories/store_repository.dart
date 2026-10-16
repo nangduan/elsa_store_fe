@@ -34,6 +34,12 @@ abstract interface class StoreRepository {
   /// Trang cửa hàng công khai cho khách.
   Future<Store> publicStore(int id);
 
+  /// Theo dõi ([follow] = true) hoặc bỏ theo dõi; trả trang cửa hàng đã cập nhật.
+  Future<Store> setFollowing(int id, {required bool follow});
+
+  /// Cửa hàng khách đang theo dõi.
+  Future<Paged<Store>> following({required int page, required int size});
+
   Future<Store> updateMyStore({
     required String name,
     String? description,

@@ -43,6 +43,16 @@ abstract class StoreApi {
   @GET('/stores/{id}')
   Future<ApiResponse> publicStore(@Path('id') int id);
 
+  /// Khách theo dõi / bỏ theo dõi cửa hàng.
+  @POST('/stores/{id}/follow')
+  Future<ApiResponse> follow(@Path('id') int id);
+
+  @DELETE('/stores/{id}/follow')
+  Future<ApiResponse> unfollow(@Path('id') int id);
+
+  @GET('/stores/following')
+  Future<ApiResponse> following(@Query('page') int page, @Query('size') int size);
+
   @PUT('/stores/me')
   Future<ApiResponse> updateMyStore(@Body() Map<String, dynamic> body);
 

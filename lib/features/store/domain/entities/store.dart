@@ -26,6 +26,8 @@ class Store extends Equatable {
     this.ratingCount = 0,
     this.productCount = 0,
     this.soldCount = 0,
+    this.followerCount = 0,
+    this.following,
   });
 
   final int id;
@@ -62,6 +64,12 @@ class Store extends Equatable {
   final int productCount;
   final int soldCount;
 
+  /// Số khách đang theo dõi cửa hàng.
+  final int followerCount;
+
+  /// Khách đang xem có theo dõi không; `null` khi chưa đăng nhập hoặc không phải tài khoản khách.
+  final bool? following;
+
   bool get chargesShipping => shippingFee > 0;
 
   bool get isApproved => approvalStatus == ApprovalStatus.approved;
@@ -91,6 +99,8 @@ class Store extends Equatable {
         ratingCount,
         productCount,
         soldCount,
+        followerCount,
+        following,
       ];
 }
 

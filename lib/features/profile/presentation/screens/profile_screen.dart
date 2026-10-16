@@ -203,6 +203,13 @@ class _ProfileView extends StatelessWidget {
                   ),
                   const Divider(height: 1, indent: 56),
                   ListTile(
+                    leading: const Icon(Icons.storefront_outlined, color: AppColors.primary),
+                    title: const Text('Cửa hàng đang theo dõi'),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
+                    onTap: () => router.push(const FollowingStoresRoute()),
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  ListTile(
                     leading: const Icon(Icons.assignment_return_outlined, color: AppColors.primary),
                     title: const Text('Trả hàng của tôi'),
                     trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),

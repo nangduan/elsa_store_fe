@@ -20,6 +20,37 @@ import '../../search/presentation/widgets/product_grid_card.dart';
 import '../../product/presentation/widgets/store_coupons.dart';
 import '../domain/entities/store.dart';
 import '../domain/repositories/store_repository.dart';
+import '../../../core/navigation/app_router.dart';
+import '../../auth/presentation/session/session_cubit.dart';
+
+/// Nút Theo dõi: khách chưa đăng nhập thì mở màn đăng nhập.
+class _FollowButton extends StatelessWidget {
+  const _FollowButton({required this.store});
+
+  final Store store;
+
+  @override
+  Widget build(BuildContext context) {
+    final following = store.following ?? false;
+    final label = following ? 'Đang theo dõi' : 'Theo dõi';
+    final icon = following ? Icons.check_rounded : Icons.add_rounded;
+    Future<void> onPressed() async {
+      if (getIt<SessionCubit>().session == null) {
+        await context.router.push(LoginRoute());
+        return;
+      }
+      await AppAction.run(
+        context,
+        () => context.read<StorePageCubit>().toggleFollow(),
+        successMessage: following ? 'Đã bỏ theo dõi' : 'Đã theo dõi — bạn sẽ nhận tin khi có sản phẩm mới',
+      );
+    }
+
+    return following
+        ? AppButton.secondary(label: label, icon: icon, expand: true, onPressed: onPressed)
+        : AppButton(label: label, icon: icon, expand: true, onPressed: onPressed);
+  }
+}
 
 /// Thông tin công khai của một cửa hàng.
 @injectable
@@ -36,6 +67,14 @@ class StorePageCubit extends LoadCubit<Store> {
 
   @override
   Future<void> load() => guard(() => _repository.publicStore(_id!));
+
+  /// Bật / tắt theo dõi; thành công thì trang hiện ngay số người theo dõi mới.
+  Future<ActionResult<Store>> toggleFollow() async {
+    final following = state.data?.following ?? false;
+    final result = await runAction(() => _repository.setFollowing(_id!, follow: !following));
+    if (result.isSuccess && !isClosed) emit(state.toSuccess(result.value!));
+    return result;
+  }
 }
 
 /// Sản phẩm đang bán của một cửa hàng, sắp xếp được.
@@ -198,6 +237,7 @@ class _StoreHeader extends StatelessWidget {
       if (store.ratingAverage != null) '★ ${store.ratingAverage!.toStringAsFixed(1)} (${store.ratingCount} đánh giá)',
       '${store.productCount} sản phẩm',
       if (store.soldCount > 0) 'Đã bán ${Fmt.number(store.soldCount)}',
+      if (store.followerCount > 0) '${Fmt.number(store.followerCount)} người theo dõi',
     ];
     return AppCard(
       child: Column(
@@ -245,6 +285,10 @@ class _StoreHeader extends StatelessWidget {
           ],
           StoreCoupons(storeId: store.id),
           const Gap(AppSpacing.sm),
+          if (store.following != null || getIt<SessionCubit>().session == null) ...[
+            _FollowButton(store: store),
+            const Gap(AppSpacing.xs),
+          ],
           AppButton.secondary(
             label: ChatStrings.messageStore,
             icon: Icons.chat_bubble_outline_rounded,

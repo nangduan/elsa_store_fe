@@ -65,6 +65,14 @@ class StoreRepositoryImpl implements StoreRepository {
   Future<Store> publicStore(int id) async => (await _api.publicStore(id)).parse(StoreModel.fromJson);
 
   @override
+  Future<Store> setFollowing(int id, {required bool follow}) async =>
+      (follow ? await _api.follow(id) : await _api.unfollow(id)).parse(StoreModel.fromJson);
+
+  @override
+  Future<Paged<Store>> following({required int page, required int size}) async =>
+      (await _api.following(page, size)).parsePage(StoreModel.fromJson);
+
+  @override
   Future<Store> updateMyStore({
     required String name,
     String? description,
