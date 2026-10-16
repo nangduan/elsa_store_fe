@@ -206,7 +206,11 @@ xem; ảnh hiện ở trang cửa hàng công khai và khung chat. Bộ chọn �
   `NewPasswordScreen` → quay về màn đăng nhập. Máy thử chưa cấu hình mail: lấy mã trong log BE (xem README BE).
 - **Đổi mật khẩu** (`ChangePasswordScreen`): ở Cài đặt của khách và tab Thêm / Tài khoản của mọi vai trò cửa hàng và
   ADMIN. BE đăng xuất các thiết bị khác và trả cặp token mới — app lưu ngay nên máy đang dùng vẫn giữ đăng nhập.
-- `SettingsScreen`: đổi mật khẩu, hộp thông báo, nhận thông báo khi tắt app (Android), thông tin ứng dụng.
+- `SettingsScreen`: đổi mật khẩu, **xoá tài khoản** (chỉ khách), hộp thông báo, tuỳ chọn thông báo, nhận thông báo khi
+  tắt app (Android), thông tin ứng dụng.
+- **Xoá tài khoản** (yêu cầu của Google Play / App Store): Cài đặt → Xoá tài khoản → giải thích những gì bị xoá, nhập lại
+  mật khẩu → `POST /users/me/delete`; xong thì đăng xuất về cửa hàng ở chế độ khách. Còn đơn đang xử lý thì BE từ chối và
+  app báo "Bạn còn đơn hàng đang xử lý…".
 
 ## Tìm kiếm
 

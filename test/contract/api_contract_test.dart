@@ -24,6 +24,7 @@ import 'package:flutter_skeleton/features/admin/domain/repositories/supplier_rep
 import 'package:flutter_skeleton/features/auth/data/models/login_request.dart';
 import 'package:flutter_skeleton/features/auth/data/models/register_request.dart';
 import 'package:flutter_skeleton/features/auth/domain/repositories/auth_repository.dart';
+import 'package:flutter_skeleton/features/auth/domain/repositories/password_repository.dart';
 import 'package:flutter_skeleton/features/cart/domain/repositories/cart_repository.dart';
 import 'package:flutter_skeleton/features/chat/domain/repositories/chat_repository.dart';
 import 'package:flutter_skeleton/features/chat/quick_replies.dart';
@@ -565,5 +566,21 @@ void main() {
     expect((await replies.save(id: created.id, title: 'Chào', content: 'Xin chào')).content, 'Xin chào');
     await replies.delete(created.id);
     expect((await replies.list()).map((r) => r.id), isNot(contains(created.id)));
+  }, skip: !_enabled);
+
+  test('Khách xoá tài khoản: xong thì không đăng nhập lại được', () async {
+    await getIt<AuthRepository>().register(
+      RegisterRequest(
+        username: 'cx$suffix',
+        password: '123456',
+        email: 'cx$suffix@example.com',
+        phone: '0934$suffix',
+        fullName: 'Khách Sẽ Xoá',
+      ),
+    );
+    await loginAs('cx$suffix');
+    await expectLater(getIt<PasswordRepository>().deleteAccount('sai'), throwsA(isA<Object>()));
+    await getIt<PasswordRepository>().deleteAccount('123456');
+    await expectLater(loginAs('cx$suffix'), throwsA(isA<Object>()));
   }, skip: !_enabled);
 }

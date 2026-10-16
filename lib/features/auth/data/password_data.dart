@@ -25,6 +25,9 @@ abstract class PasswordApi {
 
   @PUT('/users/me/password')
   Future<ApiResponse> change(@Body() Map<String, dynamic> body);
+
+  @POST('/users/me/delete')
+  Future<ApiResponse> deleteAccount(@Body() Map<String, dynamic> body);
 }
 
 @module
@@ -67,4 +70,8 @@ class PasswordRepositoryImpl implements PasswordRepository {
       await _tokens.save(accessToken: access, refreshToken: refresh);
     }
   }
+
+  @override
+  Future<void> deleteAccount(String password) async =>
+      (await _api.deleteAccount({'password': password})).ensureSuccess();
 }

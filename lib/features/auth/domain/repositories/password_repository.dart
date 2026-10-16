@@ -18,4 +18,7 @@ abstract interface class PasswordRepository {
 
   /// Đổi mật khẩu khi đang đăng nhập; lưu cặp token mới của máy này.
   Future<void> changePassword({required String currentPassword, required String newPassword});
+
+  /// Khách xoá tài khoản của mình (nhập lại mật khẩu); xong thì mọi phiên hết hiệu lực — gọi đăng xuất trên máy.
+  Future<void> deleteAccount(String password);
 }

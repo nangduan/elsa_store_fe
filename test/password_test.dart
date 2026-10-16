@@ -29,6 +29,9 @@ class _FakeRepository implements PasswordRepository {
     calls.add('change:$currentPassword>$newPassword');
     if (currentPassword == 'sai') throw const AppException('Mật khẩu hiện tại không đúng.');
   }
+
+  @override
+  Future<void> deleteAccount(String password) async => calls.add('delete:$password');
 }
 
 void main() {
