@@ -23,12 +23,11 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       final categories = await _getCategories();
       final products = await _getProducts(categoryId: categoryId);
-      // Hiện danh mục con (cụ thể hơn); cửa hàng chỉ có danh mục gốc thì hiện danh mục gốc thay vì để trống.
-      final children = categories.where((e) => e.parentId != null).toList();
+      // Dải chip chỉ hiện danh mục gốc; chọn danh mục gốc thì BE trả cả sản phẩm của danh mục con.
       emit(
         state.copyWith(
           status: HomeStatus.success,
-          categories: children.isEmpty ? categories : children,
+          categories: categories.roots,
           products: products,
         ),
       );
@@ -37,17 +36,14 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  /// Đổi chip ngay và giữ nguyên trang (không hiện vòng tải toàn màn), để trang không nhảy về đầu khi chọn danh mục.
   Future<void> selectedCategory({int? categoryId}) async {
-    emit(state.copyWith(status: HomeStatus.loading));
+    emit(state.copyWith(selectedCategoryId: categoryId));
     try {
       final products = await _getProducts(categoryId: categoryId);
-      emit(
-        state.copyWith(
-          selectedCategoryId: categoryId,
-          status: HomeStatus.success,
-          products: products,
-        ),
-      );
+      // Đã bấm chip khác trong lúc chờ: bỏ kết quả cũ.
+      if (state.selectedCategoryId != categoryId) return;
+      emit(state.copyWith(status: HomeStatus.success, products: products));
     } on AppException catch (e) {
       emit(state.copyWith(status: HomeStatus.failure, errorMessage: e.message));
     }

@@ -92,15 +92,17 @@ class HomeScreen extends StatelessWidget {
                         height: 45,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          itemCount: state.categories.length,
+                          // Chip đầu "Tất cả" bỏ lọc danh mục.
+                          itemCount: state.categories.length + 1,
                           separatorBuilder: (_, __) =>
                               const SizedBox(width: 10),
                           itemBuilder: (_, i) {
-                            final item = state.categories[i];
+                            final item = i == 0 ? null : state.categories[i - 1];
+                            final selected = item?.id == state.selectedCategoryId;
                             return GestureDetector(
                               onTap: () {
                                 context.read<HomeCubit>().selectedCategory(
-                                  categoryId: item.id,
+                                  categoryId: item?.id,
                                 );
                               },
                               child: Container(
@@ -108,7 +110,7 @@ class HomeScreen extends StatelessWidget {
                                   horizontal: 20,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: item.id == state.selectedCategoryId
+                                  color: selected
                                       ? Colors.black
                                       : Colors.grey.shade50,
                                   borderRadius: BorderRadius.circular(12),
@@ -118,9 +120,9 @@ class HomeScreen extends StatelessWidget {
                                 ),
                                 child: Center(
                                   child: Text(
-                                    item.name ?? '-',
+                                    item == null ? 'Tất cả' : item.name ?? '-',
                                     style: TextStyle(
-                                      color: item.id == state.selectedCategoryId
+                                      color: selected
                                           ? Colors.white
                                           : Colors.black,
                                       fontWeight: FontWeight.w600,

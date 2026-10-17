@@ -21,7 +21,7 @@ import '../search_cubits.dart';
 import '../widgets/product_grid_card.dart';
 import '../widgets/search_filter_sheet.dart';
 
-/// Danh mục để gợi ý / lọc: danh mục con nếu có (cụ thể hơn), không thì danh mục gốc — giống trang chủ.
+/// Danh mục để gợi ý / lọc: mọi danh mục, danh mục gốc đứng trước các danh mục con của nó.
 @injectable
 class SearchCategoriesCubit extends LoadCubit<List<CategoryResponse>> {
   SearchCategoriesCubit(this._categories);
@@ -30,9 +30,7 @@ class SearchCategoriesCubit extends LoadCubit<List<CategoryResponse>> {
 
   @override
   Future<void> load() => guard(() async {
-        final all = await _categories();
-        final children = all.where((c) => c.parentId != null).toList();
-        return children.isEmpty ? all : children;
+        return (await _categories()).grouped;
       });
 }
 

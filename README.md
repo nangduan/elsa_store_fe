@@ -237,9 +237,13 @@ xem; ảnh hiện ở trang cửa hàng công khai và khung chat. Bộ chọn �
 ## Tìm kiếm
 
 Tab **Tìm kiếm** (`SearchScreen`) gọi `POST /products/search`: chưa nhập gì thì hiện tìm gần đây (lưu trên máy, tối đa 10,
-xoá từng mục hoặc tất cả) và danh mục gợi ý; đã tìm thì lưới sản phẩm (giá khuyến mãi, hết hàng), số kết quả, sắp xếp
+xoá từng mục hoặc tất cả) và danh mục gợi ý (mọi danh mục, danh mục con đứng sau danh mục gốc); đã tìm thì lưới sản phẩm (giá khuyến mãi, hết hàng), số kết quả, sắp xếp
 (mới nhất, giá, tên), bộ lọc danh mục / khoảng giá và tự tải trang sau khi cuộn. "Xem tất cả" ở trang chủ mở
 `SearchRoute(showAll: true)`. Tìm "giày" hay "giay" như nhau nhờ collation không phân biệt dấu của MySQL.
+
+Dải **Danh mục** ở trang chủ có chip "Tất cả" rồi các danh mục gốc (`CategoryTree.roots`); chọn danh mục gốc thì BE trả
+cả sản phẩm của danh mục con. Đổi chip không hiện vòng tải toàn màn nên trang không nhảy về đầu; kết quả của chip bấm
+trước về muộn bị bỏ.
 
 **Đổi / trả hàng** (`features/returns`): đơn đã hoàn thành còn trong hạn (`returnDeadline` của BE, mặc định 7 ngày) có nút
 **Yêu cầu trả hàng** → `ReturnFormScreen` (chọn món và số lượng, lý do gợi ý hoặc tự nhập, mô tả); gửi xong mở
