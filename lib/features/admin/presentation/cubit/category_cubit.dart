@@ -31,9 +31,9 @@ class CategoryCubit extends Cubit<CategoryState> {
     emit(state.copyWith(status: CategoryStatus.loading));
     try {
       final items = await _getCategories();
-      emit(state.copyWith(status: CategoryStatus.success, categories: items));
+      emit(state.copyWith(status: CategoryStatus.success, categories: items, loadError: null));
     } on AppException catch (e) {
-      emit(state.copyWith(status: CategoryStatus.failure, errorMessage: e.message));
+      emit(state.copyWith(status: CategoryStatus.failure, errorMessage: e.message, loadError: e));
     }
   }
 

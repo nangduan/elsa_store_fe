@@ -24,6 +24,9 @@ class ProductState {
   final List<ProductResponse> products;
   final String? errorMessage;
 
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  final AppException? loadError;
+
   /// Từ khoá ô tìm kiếm (lọc trên máy theo tên, danh mục, mô tả; không phân biệt dấu).
   final String query;
 
@@ -31,6 +34,7 @@ class ProductState {
     this.status = ProductStatus.initial,
     this.products = const [],
     this.errorMessage,
+    this.loadError,
     this.query = '',
   });
 
@@ -42,12 +46,15 @@ class ProductState {
     ProductStatus? status,
     List<ProductResponse>? products,
     String? errorMessage,
+    AppException? loadError,
+    bool clearLoadError = false,
     String? query,
   }) {
     return ProductState(
       status: status ?? this.status,
       products: products ?? this.products,
       errorMessage: errorMessage ?? this.errorMessage,
+      loadError: clearLoadError ? null : loadError ?? this.loadError,
       query: query ?? this.query,
     );
   }
@@ -73,10 +80,10 @@ class ProductCubit extends Cubit<ProductState> {
     emit(state.copyWith(status: ProductStatus.loading));
     try {
       final items = await _getProducts.call();
-      emit(state.copyWith(status: ProductStatus.success, products: items));
+      emit(state.copyWith(status: ProductStatus.success, products: items, clearLoadError: true));
     } on AppException catch (e) {
       emit(
-        state.copyWith(status: ProductStatus.failure, errorMessage: e.message),
+        state.copyWith(status: ProductStatus.failure, errorMessage: e.message, loadError: e),
       );
     }
   }

@@ -21,7 +21,12 @@ mixin _$HomeState {
   List<CategoryResponse> get categories => throw _privateConstructorUsedError;
   List<ProductResponse> get products => throw _privateConstructorUsedError;
   int? get selectedCategoryId => throw _privateConstructorUsedError;
-  String? get errorMessage => throw _privateConstructorUsedError;
+
+  /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
+  AppException? get loadError => throw _privateConstructorUsedError;
+
+  /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
+  AppException? get productsError => throw _privateConstructorUsedError;
 
   /// Create a copy of HomeState
   /// with the given fields replaced by the non-null parameter values.
@@ -40,7 +45,8 @@ abstract class $HomeStateCopyWith<$Res> {
     List<CategoryResponse> categories,
     List<ProductResponse> products,
     int? selectedCategoryId,
-    String? errorMessage,
+    AppException? loadError,
+    AppException? productsError,
   });
 }
 
@@ -63,7 +69,8 @@ class _$HomeStateCopyWithImpl<$Res, $Val extends HomeState>
     Object? categories = null,
     Object? products = null,
     Object? selectedCategoryId = freezed,
-    Object? errorMessage = freezed,
+    Object? loadError = freezed,
+    Object? productsError = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -83,10 +90,14 @@ class _$HomeStateCopyWithImpl<$Res, $Val extends HomeState>
                 ? _value.selectedCategoryId
                 : selectedCategoryId // ignore: cast_nullable_to_non_nullable
                       as int?,
-            errorMessage: freezed == errorMessage
-                ? _value.errorMessage
-                : errorMessage // ignore: cast_nullable_to_non_nullable
-                      as String?,
+            loadError: freezed == loadError
+                ? _value.loadError
+                : loadError // ignore: cast_nullable_to_non_nullable
+                      as AppException?,
+            productsError: freezed == productsError
+                ? _value.productsError
+                : productsError // ignore: cast_nullable_to_non_nullable
+                      as AppException?,
           )
           as $Val,
     );
@@ -107,7 +118,8 @@ abstract class _$$InitialImplCopyWith<$Res>
     List<CategoryResponse> categories,
     List<ProductResponse> products,
     int? selectedCategoryId,
-    String? errorMessage,
+    AppException? loadError,
+    AppException? productsError,
   });
 }
 
@@ -129,7 +141,8 @@ class __$$InitialImplCopyWithImpl<$Res>
     Object? categories = null,
     Object? products = null,
     Object? selectedCategoryId = freezed,
-    Object? errorMessage = freezed,
+    Object? loadError = freezed,
+    Object? productsError = freezed,
   }) {
     return _then(
       _$InitialImpl(
@@ -149,10 +162,14 @@ class __$$InitialImplCopyWithImpl<$Res>
             ? _value.selectedCategoryId
             : selectedCategoryId // ignore: cast_nullable_to_non_nullable
                   as int?,
-        errorMessage: freezed == errorMessage
-            ? _value.errorMessage
-            : errorMessage // ignore: cast_nullable_to_non_nullable
-                  as String?,
+        loadError: freezed == loadError
+            ? _value.loadError
+            : loadError // ignore: cast_nullable_to_non_nullable
+                  as AppException?,
+        productsError: freezed == productsError
+            ? _value.productsError
+            : productsError // ignore: cast_nullable_to_non_nullable
+                  as AppException?,
       ),
     );
   }
@@ -166,7 +183,8 @@ class _$InitialImpl implements _Initial {
     final List<CategoryResponse> categories = const [],
     final List<ProductResponse> products = const [],
     this.selectedCategoryId,
-    this.errorMessage,
+    this.loadError,
+    this.productsError,
   }) : _categories = categories,
        _products = products;
 
@@ -193,12 +211,18 @@ class _$InitialImpl implements _Initial {
 
   @override
   final int? selectedCategoryId;
+
+  /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
   @override
-  final String? errorMessage;
+  final AppException? loadError;
+
+  /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
+  @override
+  final AppException? productsError;
 
   @override
   String toString() {
-    return 'HomeState(status: $status, categories: $categories, products: $products, selectedCategoryId: $selectedCategoryId, errorMessage: $errorMessage)';
+    return 'HomeState(status: $status, categories: $categories, products: $products, selectedCategoryId: $selectedCategoryId, loadError: $loadError, productsError: $productsError)';
   }
 
   @override
@@ -214,8 +238,10 @@ class _$InitialImpl implements _Initial {
             const DeepCollectionEquality().equals(other._products, _products) &&
             (identical(other.selectedCategoryId, selectedCategoryId) ||
                 other.selectedCategoryId == selectedCategoryId) &&
-            (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+            (identical(other.loadError, loadError) ||
+                other.loadError == loadError) &&
+            (identical(other.productsError, productsError) ||
+                other.productsError == productsError));
   }
 
   @override
@@ -225,7 +251,8 @@ class _$InitialImpl implements _Initial {
     const DeepCollectionEquality().hash(_categories),
     const DeepCollectionEquality().hash(_products),
     selectedCategoryId,
-    errorMessage,
+    loadError,
+    productsError,
   );
 
   /// Create a copy of HomeState
@@ -243,7 +270,8 @@ abstract class _Initial implements HomeState {
     final List<CategoryResponse> categories,
     final List<ProductResponse> products,
     final int? selectedCategoryId,
-    final String? errorMessage,
+    final AppException? loadError,
+    final AppException? productsError,
   }) = _$InitialImpl;
 
   @override
@@ -254,8 +282,14 @@ abstract class _Initial implements HomeState {
   List<ProductResponse> get products;
   @override
   int? get selectedCategoryId;
+
+  /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
   @override
-  String? get errorMessage;
+  AppException? get loadError;
+
+  /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
+  @override
+  AppException? get productsError;
 
   /// Create a copy of HomeState
   /// with the given fields replaced by the non-null parameter values.

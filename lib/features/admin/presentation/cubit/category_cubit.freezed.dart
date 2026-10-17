@@ -21,6 +21,9 @@ mixin _$CategoryState {
   List<CategoryResponse> get categories => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
 
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  AppException? get loadError => throw _privateConstructorUsedError;
+
   /// Create a copy of CategoryState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -39,6 +42,7 @@ abstract class $CategoryStateCopyWith<$Res> {
     CategoryStatus status,
     List<CategoryResponse> categories,
     String? errorMessage,
+    AppException? loadError,
   });
 }
 
@@ -60,6 +64,7 @@ class _$CategoryStateCopyWithImpl<$Res, $Val extends CategoryState>
     Object? status = null,
     Object? categories = null,
     Object? errorMessage = freezed,
+    Object? loadError = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -75,6 +80,10 @@ class _$CategoryStateCopyWithImpl<$Res, $Val extends CategoryState>
                 ? _value.errorMessage
                 : errorMessage // ignore: cast_nullable_to_non_nullable
                       as String?,
+            loadError: freezed == loadError
+                ? _value.loadError
+                : loadError // ignore: cast_nullable_to_non_nullable
+                      as AppException?,
           )
           as $Val,
     );
@@ -94,6 +103,7 @@ abstract class _$$InitialImplCopyWith<$Res>
     CategoryStatus status,
     List<CategoryResponse> categories,
     String? errorMessage,
+    AppException? loadError,
   });
 }
 
@@ -114,6 +124,7 @@ class __$$InitialImplCopyWithImpl<$Res>
     Object? status = null,
     Object? categories = null,
     Object? errorMessage = freezed,
+    Object? loadError = freezed,
   }) {
     return _then(
       _$InitialImpl(
@@ -129,6 +140,10 @@ class __$$InitialImplCopyWithImpl<$Res>
             ? _value.errorMessage
             : errorMessage // ignore: cast_nullable_to_non_nullable
                   as String?,
+        loadError: freezed == loadError
+            ? _value.loadError
+            : loadError // ignore: cast_nullable_to_non_nullable
+                  as AppException?,
       ),
     );
   }
@@ -141,6 +156,7 @@ class _$InitialImpl implements _Initial {
     this.status = CategoryStatus.initial,
     final List<CategoryResponse> categories = const [],
     this.errorMessage,
+    this.loadError,
   }) : _categories = categories;
 
   @override
@@ -158,9 +174,13 @@ class _$InitialImpl implements _Initial {
   @override
   final String? errorMessage;
 
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  @override
+  final AppException? loadError;
+
   @override
   String toString() {
-    return 'CategoryState(status: $status, categories: $categories, errorMessage: $errorMessage)';
+    return 'CategoryState(status: $status, categories: $categories, errorMessage: $errorMessage, loadError: $loadError)';
   }
 
   @override
@@ -174,7 +194,9 @@ class _$InitialImpl implements _Initial {
               _categories,
             ) &&
             (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+                other.errorMessage == errorMessage) &&
+            (identical(other.loadError, loadError) ||
+                other.loadError == loadError));
   }
 
   @override
@@ -183,6 +205,7 @@ class _$InitialImpl implements _Initial {
     status,
     const DeepCollectionEquality().hash(_categories),
     errorMessage,
+    loadError,
   );
 
   /// Create a copy of CategoryState
@@ -199,6 +222,7 @@ abstract class _Initial implements CategoryState {
     final CategoryStatus status,
     final List<CategoryResponse> categories,
     final String? errorMessage,
+    final AppException? loadError,
   }) = _$InitialImpl;
 
   @override
@@ -207,6 +231,10 @@ abstract class _Initial implements CategoryState {
   List<CategoryResponse> get categories;
   @override
   String? get errorMessage;
+
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  @override
+  AppException? get loadError;
 
   /// Create a copy of CategoryState
   /// with the given fields replaced by the non-null parameter values.

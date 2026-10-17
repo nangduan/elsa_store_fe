@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/component/component.dart';
 import '../../../../core/utils/formatters.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -37,7 +38,8 @@ class ProductManagementScreen extends StatelessWidget {
         backgroundColor: const Color(0xFFE64A19),
         body: BlocConsumer<ProductCubit, ProductState>(
           listener: (context, state) {
-            if (state.status.isFailure) {
+            // Tải danh sách lỗi khi chưa có dữ liệu đã hiện component lỗi giữa màn; snackbar chỉ cho lỗi thao tác.
+            if (state.status.isFailure && !(state.products.isEmpty && state.loadError != null)) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(state.errorMessage ?? 'Thao tác thất bại'),
@@ -62,8 +64,17 @@ class ProductManagementScreen extends StatelessWidget {
                       child: CircularProgressIndicator(color: Colors.black),
                     ),
                   )
+                else if (state.products.isEmpty && state.loadError != null)
+                  SliverFillRemaining(
+                    child: AppFailureView.fromError(state.loadError!, onRetry: context.read<ProductCubit>().load),
+                  )
                 else if (state.products.isEmpty)
-                  SliverFillRemaining(child: _buildEmptyState())
+                  SliverFillRemaining(
+                    child: AppNoProductsView(
+                      message: 'Bấm nút thêm để đăng sản phẩm đầu tiên, hoặc "Tải lại" nếu vừa thêm trên máy khác.',
+                      onRetry: context.read<ProductCubit>().load,
+                    ),
+                  )
                 else if (state.visible.isEmpty)
                   SliverFillRemaining(
                     child: _buildEmptyState(message: 'Không có sản phẩm khớp "${state.query.trim()}"'),
@@ -434,7 +445,7 @@ class ProductManagementScreen extends StatelessWidget {
     return baseUrl;
   }
 
-  Widget _buildEmptyState({String message = 'Kho hàng trống'}) {
+  Widget _buildEmptyState({required String message}) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

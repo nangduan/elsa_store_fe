@@ -18,6 +18,11 @@ abstract final class StateStrings {
   static const emptyTitle = 'Chưa có dữ liệu';
   static const emptyMessage = 'Dữ liệu sẽ hiển thị ở đây khi được thêm.';
 
+  // Chưa có sản phẩm
+  static const noProductsTitle = 'Chưa có sản phẩm nào';
+  static const noProductsMessage = 'Sản phẩm sẽ hiển thị ở đây khi cửa hàng mở bán. Bấm "Tải lại" để cập nhật.';
+  static String noProductsIn(String category) => 'Danh mục "$category" chưa có sản phẩm nào đang bán.';
+
   // Nút
   static const reload = 'Tải lại';
   static const addNew = 'Thêm mới';

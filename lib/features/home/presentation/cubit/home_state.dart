@@ -16,6 +16,11 @@ class HomeState with _$HomeState {
     @Default([]) List<CategoryResponse> categories,
     @Default([]) List<ProductResponse> products,
     int? selectedCategoryId,
-    String? errorMessage,
+
+    /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
+    AppException? loadError,
+
+    /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
+    AppException? productsError,
   }) = _Initial;
 }

@@ -1,8 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/component/price_text.dart';
+import '../../../../core/component/component.dart';
 import '../../../../core/text/checkout_strings.dart';
+import '../../../../core/text/state_strings.dart';
 import '../../../../core/navigation/app_router.dart';
 
 import '../../../../core/config/app_config.dart';
@@ -57,15 +58,20 @@ class HomeScreen extends StatelessWidget {
               );
             }
 
+            // Mất mạng / máy chủ lỗi / lỗi yêu cầu: component theo nhóm lỗi, nút "Tải lại" gọi lại API.
             if (state.status == HomeStatus.failure) {
-              return Center(
-                child: Text(state.errorMessage ?? 'Tải dữ liệu thất bại'),
-              );
+              return state.loadError == null
+                  ? AppErrorView(onRetry: context.read<HomeCubit>().retry)
+                  : AppFailureView.fromError(state.loadError!, onRetry: context.read<HomeCubit>().retry);
             }
 
+            final reloadProducts = context.read<HomeCubit>().refresh;
+            final category = state.categories.where((c) => c.id == state.selectedCategoryId).firstOrNull;
+
             return RefreshIndicator(
+              // Kéo xuống: tải lại danh mục (ADMIN vừa thêm) và sản phẩm của chip đang chọn, giữ nguyên chip.
               onRefresh: () => Future.wait([
-                context.read<HomeCubit>().selectedCategory(),
+                context.read<HomeCubit>().refresh(),
                 context.read<HomeHighlightsCubit>().load(),
               ]),
               color: Colors.black,
@@ -146,7 +152,18 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Product Grid (Thay thế ListTile cũ)
+                  // Lưới sản phẩm; lỗi hoặc chưa có sản phẩm thì hiện component trạng thái kèm nút "Tải lại".
+                  if (state.productsError != null)
+                    AppFailureView.fromError(state.productsError!, compact: true, onRetry: reloadProducts)
+                  else if (state.products.isEmpty)
+                    AppNoProductsView(
+                      compact: true,
+                      message: category?.name == null
+                          ? StateStrings.noProductsMessage
+                          : StateStrings.noProductsIn(category!.name!),
+                      onRetry: reloadProducts,
+                    )
+                  else
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),

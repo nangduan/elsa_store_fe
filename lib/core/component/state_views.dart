@@ -321,7 +321,8 @@ class _AppOfflineViewState extends State<AppOfflineView> {
   }
 }
 
-/// Dữ liệu trống. Truyền [onAdd] để hiện nút "Thêm mới" (đổi chữ bằng [addLabel]).
+/// Dữ liệu trống. Truyền [onAdd] để hiện nút "Thêm mới" (đổi chữ bằng [addLabel]); không có [onAdd] mà có
+/// [onRetry] thì hiện nút "Tải lại" để gọi lại API.
 class AppEmptyView extends StatelessWidget {
   const AppEmptyView({
     super.key,
@@ -331,6 +332,8 @@ class AppEmptyView extends StatelessWidget {
     this.onAdd,
     this.addLabel = StateStrings.addNew,
     this.addIcon = Icons.add_rounded,
+    this.onRetry,
+    this.retryLabel = StateStrings.reload,
     this.action,
     this.image,
     this.imageAsset,
@@ -352,6 +355,10 @@ class AppEmptyView extends StatelessWidget {
   final String addLabel;
   final IconData addIcon;
 
+  /// Gọi lại API — dùng khi danh sách trống có thể do dữ liệu chưa kịp cập nhật.
+  final VoidCallback? onRetry;
+  final String retryLabel;
+
   /// Khối hành động tuỳ chỉnh thay cho nút "Thêm mới" (ví dụ "Khám phá cơ sở").
   final Widget? action;
   final Widget? image;
@@ -371,15 +378,70 @@ class AppEmptyView extends StatelessWidget {
       imageAsset: imageAsset,
       title: title,
       description: message,
-      buttonLabel: addLabel,
-      buttonIcon: addIcon,
-      onPressed: onAdd,
+      buttonLabel: onAdd == null && onRetry != null ? retryLabel : addLabel,
+      buttonIcon: onAdd == null && onRetry != null ? Icons.refresh_rounded : addIcon,
+      buttonVariant: onAdd == null && onRetry != null ? AppButtonVariant.secondary : AppButtonVariant.primary,
+      onPressed: onAdd ?? onRetry,
       action: action,
       showImage: showImage,
       showTitle: showTitle,
       showDescription: showDescription,
       showButton: showButton,
       compact: compact,
+    );
+  }
+}
+
+/// Chưa có sản phẩm nào (danh mục, cửa hàng, trang chủ…) kèm nút "Tải lại" gọi lại API khi truyền [onRetry].
+class AppNoProductsView extends StatelessWidget {
+  const AppNoProductsView({
+    super.key,
+    this.title = StateStrings.noProductsTitle,
+    this.message = StateStrings.noProductsMessage,
+    this.onRetry,
+    this.compact = false,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppEmptyView(
+      icon: Icons.inventory_2_outlined,
+      title: title,
+      message: message,
+      onRetry: onRetry,
+      compact: compact,
+    );
+  }
+}
+
+/// Lỗi gọn một dòng cho khối nhỏ trong trang (đánh giá, gợi ý danh mục…), kèm nút "Tải lại" khi truyền [onRetry].
+/// Khối chiếm cả màn thì dùng [AppFailureView].
+class AppInlineError extends StatelessWidget {
+  const AppInlineError({super.key, required this.message, this.onRetry, this.retryLabel = StateStrings.reload});
+
+  final String message;
+  final VoidCallback? onRetry;
+  final String retryLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.error_outline_rounded, size: 18, color: Theme.of(context).colorScheme.error),
+        const Gap(AppSpacing.xs),
+        Expanded(child: Text(message, style: AppTextStyles.bodySmall)),
+        if (onRetry != null)
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: Text(retryLabel),
+          ),
+      ],
     );
   }
 }

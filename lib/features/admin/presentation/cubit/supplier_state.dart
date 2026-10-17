@@ -15,5 +15,8 @@ class SupplierState with _$SupplierState {
     @Default(SupplierStatus.initial) SupplierStatus status,
     @Default([]) List<SupplierResponse> suppliers,
     String? errorMessage,
+
+    /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+    AppException? loadError,
   }) = _Initial;
 }

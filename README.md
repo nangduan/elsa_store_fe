@@ -434,10 +434,20 @@ và "BE không phản hồi" hiện hai màn khác nhau.
 |---|---|---|
 | `AppErrorView` | BE không chạy, máy chủ lỗi 5xx, lỗi không xác định | Tải lại |
 | `AppOfflineView` | Thiết bị mất mạng; có mạng lại thì tự tải lại | Tải lại |
-| `AppEmptyView` | Danh sách trống | Thêm mới (khi truyền `onAdd`) |
-| `AppFailureView` | Tự chọn một trong các màn trên theo nhóm lỗi | — |
+| `AppEmptyView` | Danh sách trống | Thêm mới (khi truyền `onAdd`), không thì Tải lại (khi truyền `onRetry`) |
+| `AppNoProductsView` | Chưa có sản phẩm nào (trang chủ, danh mục, quản lý sản phẩm) | Tải lại |
+| `AppFailureView` | Tự chọn một trong các màn trên theo nhóm lỗi | Tải lại |
+| `AppInlineError` | Lỗi gọn một dòng trong khối nhỏ (đánh giá, gợi ý danh mục) | Tải lại |
 
-Cubit báo lỗi bằng `state.toError(error)`; `LoadStateView` tự hiện đúng component.
+Cubit báo lỗi bằng `state.toError(error)`; `LoadStateView` tự hiện đúng component. Màn tự dựng trạng thái thì giữ lỗi
+tải danh sách riêng với lỗi thao tác (`loadError` ở cubit quản lý sản phẩm, phân loại, nhà cung cấp, danh mục): tải lỗi
+khi chưa có dữ liệu thì hiện `AppFailureView` giữa màn, không hiện "trống" gây hiểu nhầm; lỗi thêm / sửa / xoá vẫn báo
+bằng snackbar.
+
+Trang chủ: mở trang lỗi thì cả trang là `AppFailureView` (`HomeCubit.retry`); đã hiện trang mà đổi danh mục / kéo làm
+mới bị lỗi thì chỉ khối "Hàng mới" báo lỗi, chip đang chọn giữ nguyên; danh mục chưa có sản phẩm hiện
+`AppNoProductsView`. "Tải lại" ở khối sản phẩm và kéo xuống đều gọi `HomeCubit.refresh` (tải lại cả danh mục ADMIN vừa
+thêm, không vòng tải toàn màn).
 
 ## CI
 

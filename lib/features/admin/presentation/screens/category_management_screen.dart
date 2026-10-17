@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
 import '../../data/models/category_request.dart';
 import '../../data/models/category_response.dart';
@@ -34,6 +35,10 @@ class CategoryManagementScreen extends StatelessWidget {
                         strokeWidth: 3,
                       ),
                     ),
+                  )
+                else if (state.categories.isEmpty && state.loadError != null)
+                  SliverFillRemaining(
+                    child: AppFailureView.fromError(state.loadError!, onRetry: context.read<CategoryCubit>().load),
                   )
                 else if (state.categories.isEmpty)
                   SliverFillRemaining(child: _buildEmptyState())

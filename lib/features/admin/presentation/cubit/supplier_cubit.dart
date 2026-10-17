@@ -31,9 +31,9 @@ class SupplierCubit extends Cubit<SupplierState> {
     emit(state.copyWith(status: SupplierStatus.loading));
     try {
       final items = await _getSuppliers();
-      emit(state.copyWith(status: SupplierStatus.success, suppliers: items));
+      emit(state.copyWith(status: SupplierStatus.success, suppliers: items, loadError: null));
     } on AppException catch (e) {
-      emit(state.copyWith(status: SupplierStatus.failure, errorMessage: e.message));
+      emit(state.copyWith(status: SupplierStatus.failure, errorMessage: e.message, loadError: e));
     }
   }
 

@@ -23,21 +23,28 @@ class AdminProductVariantState {
   final List<ProductVariantResponse> variants;
   final String? errorMessage;
 
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  final AppException? loadError;
+
   const AdminProductVariantState({
     this.status = AdminProductVariantStatus.initial,
     this.variants = const [],
     this.errorMessage,
+    this.loadError,
   });
 
   AdminProductVariantState copyWith({
     AdminProductVariantStatus? status,
     List<ProductVariantResponse>? variants,
     String? errorMessage,
+    AppException? loadError,
+    bool clearLoadError = false,
   }) {
     return AdminProductVariantState(
       status: status ?? this.status,
       variants: variants ?? this.variants,
       errorMessage: errorMessage ?? this.errorMessage,
+      loadError: clearLoadError ? null : loadError ?? this.loadError,
     );
   }
 }
@@ -76,6 +83,7 @@ class AdminProductVariantCubit extends Cubit<AdminProductVariantState> {
         state.copyWith(
           status: AdminProductVariantStatus.success,
           variants: variants,
+          clearLoadError: true,
         ),
       );
     } on AppException catch (e) {
@@ -83,10 +91,14 @@ class AdminProductVariantCubit extends Cubit<AdminProductVariantState> {
         state.copyWith(
           status: AdminProductVariantStatus.failure,
           errorMessage: e.message,
+          loadError: e,
         ),
       );
     }
   }
+
+  /// Nút "Tải lại" khi tải danh sách lỗi.
+  Future<void> reload() => load(_productId);
 
   Future<void> create(ProductVariantRequest request) async {
     emit(state.copyWith(status: AdminProductVariantStatus.loading));

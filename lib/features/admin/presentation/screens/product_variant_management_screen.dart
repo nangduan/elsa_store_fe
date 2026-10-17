@@ -38,7 +38,8 @@ class ProductVariantManagementScreen extends StatelessWidget {
       create: (_) => getIt<AdminProductVariantCubit>()..load(productId),
       child: BlocConsumer<AdminProductVariantCubit, AdminProductVariantState>(
         listener: (context, state) {
-          if (state.status.isFailure) {
+          // Tải danh sách lỗi khi chưa có dữ liệu đã hiện component lỗi giữa màn; snackbar chỉ cho lỗi thao tác.
+          if (state.status.isFailure && !(state.variants.isEmpty && state.loadError != null)) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.errorMessage ?? 'Thao tác thất bại'),
@@ -133,6 +134,12 @@ class ProductVariantManagementScreen extends StatelessWidget {
                                   child: CircularProgressIndicator(
                                     color: Colors.black,
                                   ),
+                                )
+                              : state.variants.isEmpty && state.loadError != null
+                              ? AppFailureView.fromError(
+                                  state.loadError!,
+                                  compact: true,
+                                  onRetry: context.read<AdminProductVariantCubit>().reload,
                                 )
                               : state.variants.isEmpty
                               ? _buildEmptyState()

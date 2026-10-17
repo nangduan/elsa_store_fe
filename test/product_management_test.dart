@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/enums/app_enums.dart';
+import 'package:flutter_skeleton/core/network/app_exception.dart';
+import 'package:flutter_skeleton/core/text/state_strings.dart';
 import 'package:flutter_skeleton/features/admin/data/models/category_request.dart';
 import 'package:flutter_skeleton/features/admin/data/models/category_response.dart';
 import 'package:flutter_skeleton/features/admin/data/models/product_request.dart';
@@ -30,14 +32,25 @@ class _Signed implements SessionCubit {
 
 class _Products implements ProductRepository {
   final updates = <(int, Map<String, dynamic>)>[];
-  final list = [
+
+  /// Số lần tải danh sách tiếp theo sẽ lỗi máy chủ.
+  int failures = 0;
+  int loads = 0;
+  var list = [
     ProductResponse(id: 1, name: 'Giày chạy bộ Nike', categoryName: 'Giày', categoryId: 5, basePrice: 1000000, status: 1),
     ProductResponse(id: 2, name: 'Dép lê', categoryName: 'Dép', categoryId: 6, basePrice: 90000, status: 0),
     ProductResponse(id: 3, name: 'Tất cổ cao', categoryName: 'Phụ kiện', categoryId: 7, basePrice: 30000),
   ];
 
   @override
-  Future<List<ProductResponse>> getProducts() async => list;
+  Future<List<ProductResponse>> getProducts() async {
+    loads++;
+    if (failures > 0) {
+      failures--;
+      throw const AppException('Máy chủ đang lỗi (500)', kind: AppErrorKind.server);
+    }
+    return list;
+  }
 
   @override
   Future<ProductResponse?> updateProduct(int id, ProductRequest request) async {
@@ -65,8 +78,8 @@ class _Categories implements CategoryRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-Future<_Products> _pump(WidgetTester tester) async {
-  final products = _Products();
+Future<_Products> _pump(WidgetTester tester, [_Products? given]) async {
+  final products = given ?? _Products();
   final categories = _Categories();
   getIt
     ..registerSingleton(GetProductsUseCase(products))
@@ -105,6 +118,31 @@ void main() {
     await tester.enterText(find.byType(TextField), 'khong co');
     await tester.pumpAndSettle();
     expect(find.text('Không có sản phẩm khớp "khong co"'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tải danh sách lỗi: hiện lỗi hệ thống thay vì "trống", bấm Tải lại thì gọi lại API', (tester) async {
+    final products = await _pump(tester, _Products()..failures = 1);
+    expect(find.text(StateStrings.systemErrorTitle), findsOneWidget);
+    expect(find.text('Máy chủ đang lỗi (500)'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing, reason: 'lỗi tải đã hiện giữa màn, không báo thêm snackbar');
+
+    await tester.tap(find.text(StateStrings.reload));
+    await tester.pumpAndSettle();
+    expect(products.loads, 2);
+    expect(find.text('Giày chạy bộ Nike'), findsOneWidget);
+    expect(find.text(StateStrings.systemErrorTitle), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chưa có sản phẩm nào: hiện component trống, Tải lại thấy sản phẩm vừa thêm ở máy khác', (tester) async {
+    final products = await _pump(tester, _Products()..list = []);
+    expect(find.text(StateStrings.noProductsTitle), findsOneWidget);
+
+    products.list = [ProductResponse(id: 9, name: 'Áo mới', categoryName: 'Giày', categoryId: 5, basePrice: 1)];
+    await tester.tap(find.text(StateStrings.reload));
+    await tester.pumpAndSettle();
+    expect(find.text('Áo mới'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

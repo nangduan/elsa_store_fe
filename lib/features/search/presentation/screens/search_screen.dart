@@ -296,7 +296,10 @@ class _Suggestions extends StatelessWidget {
             final categories = state.data;
             if (categories == null) {
               return state.isFailure
-                  ? Text(state.error ?? ErrorStrings.unknown, style: AppTextStyles.bodySmall)
+                  ? AppInlineError(
+                      message: state.error ?? ErrorStrings.unknown,
+                      onRetry: context.read<SearchCategoriesCubit>().load,
+                    )
                   : const Padding(
                       padding: EdgeInsets.all(AppSpacing.md),
                       child: Center(child: CircularProgressIndicator(strokeWidth: 2)),

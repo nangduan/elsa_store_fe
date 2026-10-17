@@ -29,23 +29,48 @@ class HomeCubit extends Cubit<HomeState> {
           status: HomeStatus.success,
           categories: categories.roots,
           products: products,
+          loadError: null,
+          productsError: null,
         ),
       );
     } on AppException catch (e) {
-      emit(state.copyWith(status: HomeStatus.failure, errorMessage: e.message));
+      emit(state.copyWith(status: HomeStatus.failure, loadError: e));
+    }
+  }
+
+  /// Nút "Tải lại" của trang lỗi: tải lại cả trang, giữ danh mục đang chọn.
+  Future<void> retry() => load(categoryId: state.selectedCategoryId);
+
+  /// Làm mới tại chỗ (kéo xuống, nút "Tải lại" của khối sản phẩm): tải lại danh mục và sản phẩm của chip đang chọn,
+  /// không hiện vòng tải toàn màn. Lỗi thì khối sản phẩm hiện component lỗi.
+  Future<void> refresh() async {
+    final categoryId = state.selectedCategoryId;
+    emit(state.copyWith(productsError: null));
+    try {
+      final categories = await _getCategories();
+      final products = await _getProducts(categoryId: categoryId);
+      if (state.selectedCategoryId != categoryId) return;
+      emit(state.copyWith(status: HomeStatus.success, categories: categories.roots, products: products));
+    } on AppException catch (e) {
+      if (state.selectedCategoryId != categoryId) return;
+      emit(state.copyWith(products: const [], productsError: e));
     }
   }
 
   /// Đổi chip ngay và giữ nguyên trang (không hiện vòng tải toàn màn), để trang không nhảy về đầu khi chọn danh mục.
   Future<void> selectedCategory({int? categoryId}) async {
-    emit(state.copyWith(selectedCategoryId: categoryId));
+    emit(state.copyWith(selectedCategoryId: categoryId, productsError: null));
     try {
       final products = await _getProducts(categoryId: categoryId);
       // Đã bấm chip khác trong lúc chờ: bỏ kết quả cũ.
       if (state.selectedCategoryId != categoryId) return;
       emit(state.copyWith(status: HomeStatus.success, products: products));
     } on AppException catch (e) {
-      emit(state.copyWith(status: HomeStatus.failure, errorMessage: e.message));
+      if (state.selectedCategoryId != categoryId) return;
+      // Trang đã hiện được thì chỉ báo lỗi ở khối sản phẩm; chưa hiện được gì (kéo làm mới khi đang lỗi) thì lỗi cả trang.
+      emit(state.status == HomeStatus.success
+          ? state.copyWith(products: const [], productsError: e)
+          : state.copyWith(status: HomeStatus.failure, loadError: e));
     }
   }
 }

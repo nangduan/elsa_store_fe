@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
 import '../../data/models/supplier_request.dart';
 import '../../data/models/supplier_response.dart';
@@ -19,7 +20,8 @@ class SupplierManagementScreen extends StatelessWidget {
         backgroundColor: const Color(0xFFF8F9FA), // Màu nền đồng bộ
         body: BlocConsumer<SupplierCubit, SupplierState>(
           listener: (context, state) {
-            if (state.status.isFailure) {
+            // Tải danh sách lỗi khi chưa có dữ liệu đã hiện component lỗi giữa màn; snackbar chỉ cho lỗi thao tác.
+            if (state.status.isFailure && !(state.suppliers.isEmpty && state.loadError != null)) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(state.errorMessage ?? 'Thao tác thất bại'),
@@ -39,6 +41,10 @@ class SupplierManagementScreen extends StatelessWidget {
                     child: Center(
                       child: CircularProgressIndicator(color: Colors.black),
                     ),
+                  )
+                else if (state.suppliers.isEmpty && state.loadError != null)
+                  SliverFillRemaining(
+                    child: AppFailureView.fromError(state.loadError!, onRetry: context.read<SupplierCubit>().load),
                   )
                 else if (state.suppliers.isEmpty)
                   SliverFillRemaining(child: _buildEmptyState())

@@ -21,6 +21,9 @@ mixin _$SupplierState {
   List<SupplierResponse> get suppliers => throw _privateConstructorUsedError;
   String? get errorMessage => throw _privateConstructorUsedError;
 
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  AppException? get loadError => throw _privateConstructorUsedError;
+
   /// Create a copy of SupplierState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -39,6 +42,7 @@ abstract class $SupplierStateCopyWith<$Res> {
     SupplierStatus status,
     List<SupplierResponse> suppliers,
     String? errorMessage,
+    AppException? loadError,
   });
 }
 
@@ -60,6 +64,7 @@ class _$SupplierStateCopyWithImpl<$Res, $Val extends SupplierState>
     Object? status = null,
     Object? suppliers = null,
     Object? errorMessage = freezed,
+    Object? loadError = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -75,6 +80,10 @@ class _$SupplierStateCopyWithImpl<$Res, $Val extends SupplierState>
                 ? _value.errorMessage
                 : errorMessage // ignore: cast_nullable_to_non_nullable
                       as String?,
+            loadError: freezed == loadError
+                ? _value.loadError
+                : loadError // ignore: cast_nullable_to_non_nullable
+                      as AppException?,
           )
           as $Val,
     );
@@ -94,6 +103,7 @@ abstract class _$$InitialImplCopyWith<$Res>
     SupplierStatus status,
     List<SupplierResponse> suppliers,
     String? errorMessage,
+    AppException? loadError,
   });
 }
 
@@ -114,6 +124,7 @@ class __$$InitialImplCopyWithImpl<$Res>
     Object? status = null,
     Object? suppliers = null,
     Object? errorMessage = freezed,
+    Object? loadError = freezed,
   }) {
     return _then(
       _$InitialImpl(
@@ -129,6 +140,10 @@ class __$$InitialImplCopyWithImpl<$Res>
             ? _value.errorMessage
             : errorMessage // ignore: cast_nullable_to_non_nullable
                   as String?,
+        loadError: freezed == loadError
+            ? _value.loadError
+            : loadError // ignore: cast_nullable_to_non_nullable
+                  as AppException?,
       ),
     );
   }
@@ -141,6 +156,7 @@ class _$InitialImpl implements _Initial {
     this.status = SupplierStatus.initial,
     final List<SupplierResponse> suppliers = const [],
     this.errorMessage,
+    this.loadError,
   }) : _suppliers = suppliers;
 
   @override
@@ -158,9 +174,13 @@ class _$InitialImpl implements _Initial {
   @override
   final String? errorMessage;
 
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  @override
+  final AppException? loadError;
+
   @override
   String toString() {
-    return 'SupplierState(status: $status, suppliers: $suppliers, errorMessage: $errorMessage)';
+    return 'SupplierState(status: $status, suppliers: $suppliers, errorMessage: $errorMessage, loadError: $loadError)';
   }
 
   @override
@@ -174,7 +194,9 @@ class _$InitialImpl implements _Initial {
               _suppliers,
             ) &&
             (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+                other.errorMessage == errorMessage) &&
+            (identical(other.loadError, loadError) ||
+                other.loadError == loadError));
   }
 
   @override
@@ -183,6 +205,7 @@ class _$InitialImpl implements _Initial {
     status,
     const DeepCollectionEquality().hash(_suppliers),
     errorMessage,
+    loadError,
   );
 
   /// Create a copy of SupplierState
@@ -199,6 +222,7 @@ abstract class _Initial implements SupplierState {
     final SupplierStatus status,
     final List<SupplierResponse> suppliers,
     final String? errorMessage,
+    final AppException? loadError,
   }) = _$InitialImpl;
 
   @override
@@ -207,6 +231,10 @@ abstract class _Initial implements SupplierState {
   List<SupplierResponse> get suppliers;
   @override
   String? get errorMessage;
+
+  /// Lỗi khi tải danh sách (khác lỗi thao tác thêm / sửa / xoá): chưa có dữ liệu thì màn hiện component lỗi.
+  @override
+  AppException? get loadError;
 
   /// Create a copy of SupplierState
   /// with the given fields replaced by the non-null parameter values.

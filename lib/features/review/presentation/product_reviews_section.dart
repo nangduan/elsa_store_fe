@@ -90,7 +90,10 @@ class _Section extends StatelessWidget {
         if (state.status == ViewStatus.failure) {
           return Padding(
             padding: AppSpacing.page,
-            child: Text(state.error ?? '', style: AppTextStyles.bodySmall),
+            child: AppInlineError(
+              message: state.error ?? ErrorStrings.unknown,
+              onRetry: context.read<ProductReviewsCubit>().load,
+            ),
           );
         }
         final summary = state.summary;
