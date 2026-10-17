@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:requests_inspector/requests_inspector.dart';
 
 import 'app.dart';
+import 'core/config/app_config.dart';
 import 'core/di/injector.dart';
 import 'features/auth/presentation/session/session_cubit.dart';
 import 'features/notification/services/push_service.dart';
@@ -11,6 +12,8 @@ import 'features/notification/services/push_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('vi');
+  // Xác định emulator hay điện thoại thật để chọn địa chỉ BE, trước khi DI dựng Dio.
+  await AppConfig.init();
   await configureDependencies();
   // Chưa cấu hình Firebase thì thông báo đẩy tự tắt, app vẫn chạy bình thường.
   await getIt<PushService>().init();

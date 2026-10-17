@@ -21,12 +21,25 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-Địa chỉ BE mặc định là `http://192.168.1.16:8080/elsa-store/api` (máy chạy BE trong mạng LAN,
-xem `core/config/app_config.dart`). Đổi địa chỉ khi chạy:
+App tự chọn địa chỉ BE (cổng `8080`, đường dẫn `/elsa-store/api`, xem `core/config/app_config.dart`):
+
+| Chạy trên | Địa chỉ BE |
+|---|---|
+| Điện thoại thật (Android / iOS) | `http://<IPv4 Wi-Fi của laptop>:8080/elsa-store/api` |
+| Android emulator | `http://10.0.2.2:8080/elsa-store/api` |
+| Web, desktop, iOS simulator | `http://localhost:8080/elsa-store/api` |
+
+- IPv4 của laptop nằm trong `lib/core/config/dev_host.dart`. Mỗi lần build Android (bấm Run trong IDE hay
+  `flutter run`), task Gradle `writeDevHost` (`android/app/build.gradle.kts`) đọc dòng `IPv4 Address` của card
+  Wi-Fi trong `ipconfig` rồi ghi lại file này, nên đổi mạng chỉ cần build lại. Không tìm thấy (máy không phải
+  Windows, không có mạng) thì ghi `null` và điện thoại thật dùng địa chỉ của emulator.
+- Lúc mở app, `AppConfig.init()` (`main.dart`, trước khi dựng DI) hỏi `device_info_plus` xem là máy thật hay
+  emulator. Địa chỉ đang dùng in ra log (`BE: …`) và hiện ở **Cài đặt → Máy chủ**.
+- Điện thoại thật phải cùng mạng Wi-Fi với laptop, và Windows Firewall phải cho phép cổng 8080 vào.
+- Trỏ tới máy chủ khác thì truyền URL đầy đủ, ghi đè mọi trường hợp trên:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/elsa-store/api
-# Android emulator: http://10.0.2.2:8080/elsa-store/api
 ```
 
 Mỗi khi sửa lớp có `@RoutePage`, `@injectable`, `@RestApi` hoặc `@freezed`, chạy lại
