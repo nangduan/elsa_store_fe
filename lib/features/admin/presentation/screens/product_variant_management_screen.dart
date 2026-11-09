@@ -255,16 +255,20 @@ class ProductVariantManagementScreen extends StatelessWidget {
               children: [
                 Text(
                   item.sku ?? 'Không có',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
+                // Wrap: màu tên dài / "Không hoạt động" trên máy hẹp thì nhãn xuống dòng thay vì tràn.
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
                   children: [
                     _badge(item.color ?? 'Không Màu', Colors.blueGrey.shade700),
-                    const SizedBox(width: 6),
                     _badge(
                       isActive ? 'Hoạt Động' : 'Không hoạt động',
                       isActive ? Colors.green : Colors.redAccent,
