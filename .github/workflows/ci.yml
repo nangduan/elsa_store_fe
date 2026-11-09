@@ -15,7 +15,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.38.5'
+          flutter-version: '3.47.8'
           cache: true
       # Các file *.g.dart / *.gr.dart / injector.config.dart được commit sẵn nên không cần chạy build_runner.
       - run: flutter pub get

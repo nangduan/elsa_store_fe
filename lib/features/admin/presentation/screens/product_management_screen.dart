@@ -556,14 +556,18 @@ class ProductManagementScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               StatefulBuilder(
-                builder: (context, setSheetState) => SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Đang bán'),
-                  subtitle: Text(
-                    onSale ? 'Khách tìm thấy và đặt mua được' : 'Đang ẩn: khách không thấy sản phẩm này',
+                // Sheet có nền trắng (Container) nên ListTile cần Material riêng để hiện hiệu ứng chạm.
+                builder: (context, setSheetState) => Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Đang bán'),
+                    subtitle: Text(
+                      onSale ? 'Khách tìm thấy và đặt mua được' : 'Đang ẩn: khách không thấy sản phẩm này',
+                    ),
+                    value: onSale,
+                    onChanged: (value) => setSheetState(() => onSale = value),
                   ),
-                  value: onSale,
-                  onChanged: (value) => setSheetState(() => onSale = value),
                 ),
               ),
               const SizedBox(height: 20),

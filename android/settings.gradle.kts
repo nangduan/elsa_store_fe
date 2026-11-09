@@ -19,8 +19,9 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "8.9.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+    // Flutter 3.47 cần tối thiểu Gradle 8.14, AGP 8.11.1, Kotlin 2.2.20; giữ AGP 8.x để chưa phải đổi sang DSL mới của AGP 9.
+    id("com.android.application") version "8.13.2" apply false
+    id("org.jetbrains.kotlin.android") version "2.3.20" apply false
     // Firebase Cloud Messaging — chỉ được áp dụng khi có app/google-services.json.
     id("com.google.gms.google-services") version "4.4.2" apply false
 }

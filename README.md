@@ -12,8 +12,13 @@ tới khung làm việc của vai trò đó.
 
 ## Chạy app
 
-Cần Flutter 3.38 (Dart 3.10) và BE đang chạy. Tài khoản quản trị mặc định của BE:
+Cần Flutter 3.47 (Dart 3.13), JDK 17 trở lên và BE đang chạy. Tài khoản quản trị mặc định của BE:
 `admin123` / `admin123`.
+
+Bản Android build bằng Gradle 8.14.3, Android Gradle Plugin 8.13.2, Kotlin 2.3.20 — mức tối thiểu Flutter 3.47 chấp
+nhận là Gradle 8.14, AGP 8.11.1, Kotlin 2.2.20 (thấp hơn thì `flutter run` báo lỗi ngay ở bước Gradle). Flutter còn
+cảnh báo "sắp ngừng hỗ trợ" dưới Gradle 9.1 / AGP 9.0.1; lên AGP 9 phải đổi sang DSL mới, hiện tạm tắt bằng
+`android.newDsl=false`, `android.builtInKotlin=false` trong `android/gradle.properties` (Flutter tự thêm).
 
 ```bash
 flutter pub get
@@ -452,7 +457,8 @@ thêm, không vòng tải toàn màn).
 ## CI
 
 `.github/workflows/ci.yml` (GitHub Actions): mỗi lần push lên `main` / `develop` / `nang-cap` hoặc mở pull request thì
-chạy `flutter analyze` (phải sạch, kể cả mức info) và `flutter test` trên Flutter 3.38.5. Các file sinh mã (`*.g.dart`,
+chạy `flutter analyze` (phải sạch, kể cả mức info) và `flutter test` trên Flutter 3.47.8 — phải cùng bản với máy
+dev, vì `pubspec.lock` ghim các gói đi kèm SDK (`meta`, `intl`, `vector_math`…). Các file sinh mã (`*.g.dart`,
 `*.gr.dart`, `injector.config.dart`) được commit sẵn nên CI không chạy build_runner — sửa route / DI / Retrofit thì nhớ
 chạy build_runner và commit kèm.
 
