@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../data/models/cart_response.dart';
@@ -60,7 +61,7 @@ class CartState extends Equatable {
 }
 
 @injectable
-class CartCubit extends Cubit<CartState> {
+class CartCubit extends Cubit<CartState> with SafeEmit<CartState> {
   final GetCartUseCase _getCart;
   final AddCartItemUseCase _addItem;
   final UpdateCartItemQuantityUseCase _updateItem;

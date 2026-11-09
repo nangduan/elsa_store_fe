@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../data/models/product_variant_request.dart';
 import '../../../product/data/models/product_variant_response.dart';
@@ -50,7 +51,7 @@ class AdminProductVariantState {
 }
 
 @injectable
-class AdminProductVariantCubit extends Cubit<AdminProductVariantState> {
+class AdminProductVariantCubit extends Cubit<AdminProductVariantState> with SafeEmit<AdminProductVariantState> {
   final GetAdminProductVariantsUseCase _getVariants;
   final CreateProductVariantUseCase _createVariant;
   final UpdateProductVariantUseCase _updateVariant;

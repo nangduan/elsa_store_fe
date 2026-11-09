@@ -58,7 +58,7 @@ restart không nạp plugin mới.
 lib/
 ├── main.dart, app.dart   # DI, Firebase, locale tiếng Việt, router, phiên hết hạn, thông báo
 ├── core/
-│   ├── bloc/        # LoadState, LoadCubit, PagedCubit, ActionResult
+│   ├── bloc/        # LoadState, LoadCubit, PagedCubit, ActionResult, SafeEmit (bỏ emit sau khi cubit đã đóng)
 │   ├── color/       # AppColors — bảng màu duy nhất; StatusTone cho trạng thái
 │   ├── component/   # widget dùng chung: nút, thẻ, toast/hộp thoại, trạng thái
 │   │                #   tải/lỗi/mất mạng/rỗng, danh sách phân trang, các widget cũ của app
@@ -444,7 +444,9 @@ và "BE không phản hồi" hiện hai màn khác nhau.
 | `AppFailureView` | Tự chọn một trong các màn trên theo nhóm lỗi | Tải lại |
 | `AppInlineError` | Lỗi gọn một dòng trong khối nhỏ (đánh giá, gợi ý danh mục) | Tải lại |
 
-Cubit báo lỗi bằng `state.toError(error)`; `LoadStateView` tự hiện đúng component. Màn tự dựng trạng thái thì giữ lỗi
+Cubit báo lỗi bằng `state.toError(error)`; `LoadStateView` tự hiện đúng component. Cubit viết tay (không dựa trên
+`LoadCubit` / `PagedCubit`) thêm `with SafeEmit<State>`: rời màn khi API còn chạy thì kết quả về muộn bị bỏ, không ném
+`Bad state: Cannot emit new states after calling close`. Màn tự dựng trạng thái thì giữ lỗi
 tải danh sách riêng với lỗi thao tác (`loadError` ở cubit quản lý sản phẩm, phân loại, nhà cung cấp, danh mục): tải lỗi
 khi chưa có dữ liệu thì hiện `AppFailureView` giữa màn, không hiện "trống" gây hiểu nhầm; lỗi thêm / sửa / xoá vẫn báo
 bằng snackbar.

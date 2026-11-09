@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../../../core/utils/text_search.dart';
 import '../../data/models/product_request.dart';
@@ -61,7 +62,7 @@ class ProductState {
 }
 
 @injectable
-class ProductCubit extends Cubit<ProductState> {
+class ProductCubit extends Cubit<ProductState> with SafeEmit<ProductState> {
   final GetProductsUseCase _getProducts;
   final CreateProductUseCase _createProduct;
   final UpdateProductUseCase _updateProduct;

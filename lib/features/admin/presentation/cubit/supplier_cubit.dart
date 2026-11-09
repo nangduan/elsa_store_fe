@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../data/models/supplier_request.dart';
 import '../../data/models/supplier_response.dart';
@@ -14,7 +15,7 @@ part 'supplier_state.dart';
 part 'supplier_cubit.freezed.dart';
 
 @injectable
-class SupplierCubit extends Cubit<SupplierState> {
+class SupplierCubit extends Cubit<SupplierState> with SafeEmit<SupplierState> {
   final GetSuppliersUseCase _getSuppliers;
   final CreateSupplierUseCase _createSupplier;
   final UpdateSupplierUseCase _updateSupplier;

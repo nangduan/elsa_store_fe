@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../data/models/category_response.dart';
 import '../../data/models/product_response.dart';
@@ -12,7 +13,7 @@ part 'home_state.dart';
 part 'home_cubit.freezed.dart';
 
 @injectable
-class HomeCubit extends Cubit<HomeState> {
+class HomeCubit extends Cubit<HomeState> with SafeEmit<HomeState> {
   final GetCategoriesUseCase _getCategories;
   final GetProductsUseCase _getProducts;
 

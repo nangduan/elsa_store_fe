@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../data/models/category_request.dart';
 import '../../data/models/category_response.dart';
@@ -14,7 +15,7 @@ part 'category_state.dart';
 part 'category_cubit.freezed.dart';
 
 @injectable
-class CategoryCubit extends Cubit<CategoryState> {
+class CategoryCubit extends Cubit<CategoryState> with SafeEmit<CategoryState> {
   final GetCategoriesUseCase _getCategories;
   final CreateCategoryUseCase _createCategory;
   final UpdateCategoryUseCase _updateCategory;
