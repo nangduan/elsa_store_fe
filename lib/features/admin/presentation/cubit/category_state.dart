@@ -10,7 +10,7 @@ extension CategoryStatusX on CategoryStatus {
 }
 
 @freezed
-class CategoryState with _$CategoryState {
+abstract class CategoryState with _$CategoryState {
   const factory CategoryState({
     @Default(CategoryStatus.initial) CategoryStatus status,
     @Default([]) List<CategoryResponse> categories,

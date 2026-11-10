@@ -10,7 +10,7 @@ extension SupplierStatusX on SupplierStatus {
 }
 
 @freezed
-class SupplierState with _$SupplierState {
+abstract class SupplierState with _$SupplierState {
   const factory SupplierState({
     @Default(SupplierStatus.initial) SupplierStatus status,
     @Default([]) List<SupplierResponse> suppliers,

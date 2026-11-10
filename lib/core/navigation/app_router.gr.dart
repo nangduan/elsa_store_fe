@@ -422,13 +422,15 @@ class CheckoutRouteArgs {
     if (identical(this, other)) return true;
     if (other is! CheckoutRouteArgs) return false;
     return key == other.key &&
-        const ListEquality().equals(lines, other.lines) &&
+        const ListEquality<CheckoutLine>().equals(lines, other.lines) &&
         fromCart == other.fromCart;
   }
 
   @override
   int get hashCode =>
-      key.hashCode ^ const ListEquality().hash(lines) ^ fromCart.hashCode;
+      key.hashCode ^
+      const ListEquality<CheckoutLine>().hash(lines) ^
+      fromCart.hashCode;
 }
 
 /// generated route for

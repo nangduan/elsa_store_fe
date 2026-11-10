@@ -1,5 +1,5 @@
-// dart format width=80
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
 
 // **************************************************************************
 // InjectableConfigGenerator
@@ -369,33 +369,33 @@ extension GetItInjectableX on _i174.GetIt {
     final adminProductApiModule = _$AdminProductApiModule();
     final adminProductVariantApiModule = _$AdminProductVariantApiModule();
     final supplierApiModule = _$SupplierApiModule();
+    final aiApiModule = _$AiApiModule();
     final authApiModule = _$AuthApiModule();
+    final passwordApiModule = _$PasswordApiModule();
     final cartApiModule = _$CartApiModule();
+    final chatApiModule = _$ChatApiModule();
+    final quickReplyApiModule = _$QuickReplyApiModule();
+    final checkoutApiModule = _$CheckoutApiModule();
+    final coinApiModule = _$CoinApiModule();
     final customerApiModule = _$CustomerApiModule();
+    final bannerApiModule = _$BannerApiModule();
     final homeApiModule = _$HomeApiModule();
+    final highlightsApiModule = _$HighlightsApiModule();
+    final inventoryApiModule = _$InventoryApiModule();
     final memberApiModule = _$MemberApiModule();
     final notificationApiModule = _$NotificationApiModule();
     final orderApiModule = _$OrderApiModule();
     final productApiModule = _$ProductApiModule();
-    final reportApiModule = _$ReportApiModule();
-    final storeApiModule = _$StoreApiModule();
-    final aiApiModule = _$AiApiModule();
-    final chatApiModule = _$ChatApiModule();
-    final checkoutApiModule = _$CheckoutApiModule();
-    final inventoryApiModule = _$InventoryApiModule();
-    final promotionApiModule = _$PromotionApiModule();
-    final passwordApiModule = _$PasswordApiModule();
-    final searchApiModule = _$SearchApiModule();
-    final reviewApiModule = _$ReviewApiModule();
-    final wishlistApiModule = _$WishlistApiModule();
-    final returnApiModule = _$ReturnApiModule();
     final productImageApiModule = _$ProductImageApiModule();
-    final highlightsApiModule = _$HighlightsApiModule();
-    final coinApiModule = _$CoinApiModule();
+    final promotionApiModule = _$PromotionApiModule();
     final questionApiModule = _$QuestionApiModule();
+    final reportApiModule = _$ReportApiModule();
+    final returnApiModule = _$ReturnApiModule();
+    final reviewApiModule = _$ReviewApiModule();
+    final searchApiModule = _$SearchApiModule();
+    final storeApiModule = _$StoreApiModule();
     final violationApiModule = _$ViolationApiModule();
-    final quickReplyApiModule = _$QuickReplyApiModule();
-    final bannerApiModule = _$BannerApiModule();
+    final wishlistApiModule = _$WishlistApiModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => appModule.preferences,
       preResolve: true,
@@ -406,31 +406,34 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i89.SessionEvents(),
       dispose: (i) => i.dispose(),
     );
+    gh.lazySingleton<_i737.ImageFilePicker>(() => _i737.ImageFilePicker());
+    gh.lazySingleton<_i1067.BackgroundDelivery>(
+      () => _i1067.BackgroundDelivery(),
+    );
     gh.lazySingleton<_i756.DeepLinkService>(() => _i756.DeepLinkService());
     gh.lazySingleton<_i890.NotificationEvents>(
       () => _i890.NotificationEvents(),
     );
-    gh.lazySingleton<_i1067.BackgroundDelivery>(
-      () => _i1067.BackgroundDelivery(),
-    );
-    gh.lazySingleton<_i737.ImageFilePicker>(() => _i737.ImageFilePicker());
-    gh.lazySingleton<_i860.AppPreferences>(
-      () => _i860.AppPreferences(gh<_i460.SharedPreferences>()),
-    );
     gh.lazySingleton<_i164.TokenStorage>(
       () => _i164.TokenStorage(gh<_i558.FlutterSecureStorage>()),
-    );
-    gh.lazySingleton<_i139.ChatSocket>(
-      () => _i139.ChatSocket(gh<_i164.TokenStorage>()),
     );
     gh.lazySingleton<_i629.NetworkStatus>(
       () => _i629.NetworkStatus(gh<_i895.Connectivity>()),
     );
-    gh.lazySingleton<_i674.RecentlyViewedStore>(
-      () => _i674.RecentlyViewedStore(gh<_i860.AppPreferences>()),
+    gh.lazySingleton<_i860.AppPreferences>(
+      () => _i860.AppPreferences(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i139.ChatSocket>(
+      () => _i139.ChatSocket(gh<_i164.TokenStorage>()),
     );
     gh.lazySingleton<_i896.SearchHistory>(
       () => _i954.SearchHistoryStore(gh<_i860.AppPreferences>()),
+    );
+    gh.lazySingleton<_i674.RecentlyViewedStore>(
+      () => _i674.RecentlyViewedStore(gh<_i860.AppPreferences>()),
+    );
+    gh.factory<_i858.SearchHistoryCubit>(
+      () => _i858.SearchHistoryCubit(gh<_i896.SearchHistory>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => appModule.dio(
@@ -438,6 +441,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i89.SessionEvents>(),
         gh<_i629.NetworkStatus>(),
       ),
+    );
+    gh.lazySingleton<_i674.RecentlyViewedCubit>(
+      () => _i674.RecentlyViewedCubit(gh<_i674.RecentlyViewedStore>()),
     );
     gh.lazySingleton<_i128.DioClient>(
       () => appModule.dioClient(gh<_i361.Dio>()),
@@ -455,17 +461,42 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i237.SupplierApi>(
       () => supplierApiModule.supplierApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i838.AiApi>(() => aiApiModule.aiApi(gh<_i361.Dio>()));
     gh.lazySingleton<_i949.AuthApi>(
       () => authApiModule.authApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i157.PasswordApi>(
+      () => passwordApiModule.passwordApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i628.CartApi>(
       () => cartApiModule.cartApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i43.ChatApi>(
+      () => chatApiModule.chatApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i543.QuickReplyApi>(
+      () => quickReplyApiModule.quickReplyApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i458.CheckoutApi>(
+      () => checkoutApiModule.checkoutApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i100.CoinApi>(
+      () => coinApiModule.coinApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i177.CustomerApi>(
       () => customerApiModule.customerApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i608.BannerApi>(
+      () => bannerApiModule.bannerApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i38.HomeApi>(
       () => homeApiModule.homeApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i220.HighlightsApi>(
+      () => highlightsApiModule.highlightsApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i978.InventoryApi>(
+      () => inventoryApiModule.inventoryApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i132.MemberApi>(
       () => memberApiModule.memberApi(gh<_i361.Dio>()),
@@ -479,72 +510,205 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1043.ProductApi>(
       () => productApiModule.productApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i283.ReportApi>(
-      () => reportApiModule.reportApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i214.StoreApi>(
-      () => storeApiModule.storeApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i838.AiApi>(() => aiApiModule.aiApi(gh<_i361.Dio>()));
-    gh.lazySingleton<_i43.ChatApi>(
-      () => chatApiModule.chatApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i458.CheckoutApi>(
-      () => checkoutApiModule.checkoutApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i978.InventoryApi>(
-      () => inventoryApiModule.inventoryApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i193.ProductImageApi>(
+      () => productImageApiModule.productImageApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i1050.PromotionApi>(
       () => promotionApiModule.promotionApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i157.PasswordApi>(
-      () => passwordApiModule.passwordApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i156.QuestionApi>(
+      () => questionApiModule.questionApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i954.SearchApi>(
-      () => searchApiModule.searchApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i685.ReviewApi>(
-      () => reviewApiModule.reviewApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i1034.WishlistApi>(
-      () => wishlistApiModule.wishlistApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i283.ReportApi>(
+      () => reportApiModule.reportApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i311.ReturnApi>(
       () => returnApiModule.returnApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i193.ProductImageApi>(
-      () => productImageApiModule.productImageApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i685.ReviewApi>(
+      () => reviewApiModule.reviewApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i220.HighlightsApi>(
-      () => highlightsApiModule.highlightsApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i954.SearchApi>(
+      () => searchApiModule.searchApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i100.CoinApi>(
-      () => coinApiModule.coinApi(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i156.QuestionApi>(
-      () => questionApiModule.questionApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i214.StoreApi>(
+      () => storeApiModule.storeApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i506.ViolationApi>(
       () => violationApiModule.violationApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i543.QuickReplyApi>(
-      () => quickReplyApiModule.quickReplyApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i1034.WishlistApi>(
+      () => wishlistApiModule.wishlistApi(gh<_i361.Dio>()),
     );
-    gh.lazySingleton<_i608.BannerApi>(
-      () => bannerApiModule.bannerApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i663.PromotionRepository>(
+      () => _i1050.PromotionRepositoryImpl(gh<_i1050.PromotionApi>()),
     );
-    gh.lazySingleton<_i661.ProductImageRepository>(
-      () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
+    gh.lazySingleton<_i518.AuthRepository>(
+      () => _i755.AuthRepositoryImpl(
+        gh<_i949.AuthApi>(),
+        gh<_i128.DioClient>(),
+        gh<_i558.FlutterSecureStorage>(),
+        gh<_i164.TokenStorage>(),
+      ),
+    );
+    gh.lazySingleton<_i65.QuestionRepository>(
+      () => _i156.QuestionRepositoryImpl(gh<_i156.QuestionApi>()),
+    );
+    gh.lazySingleton<_i258.CustomerRepository>(
+      () => _i686.CustomerRepositoryImpl(gh<_i177.CustomerApi>()),
+    );
+    gh.lazySingleton<_i896.SearchRepository>(
+      () => _i954.SearchRepositoryImpl(gh<_i954.SearchApi>()),
+    );
+    gh.factory<_i858.SearchResultsCubit>(
+      () => _i858.SearchResultsCubit(gh<_i896.SearchRepository>()),
+    );
+    gh.factory<_i345.StoreProductsCubit>(
+      () => _i345.StoreProductsCubit(gh<_i896.SearchRepository>()),
+    );
+    gh.lazySingleton<_i1034.WishlistRepository>(
+      () => _i1034.WishlistRepositoryImpl(gh<_i1034.WishlistApi>()),
     );
     gh.lazySingleton<_i571.InventoryRepository>(
       () => _i517.InventoryRepositoryImpl(gh<_i978.InventoryApi>()),
     );
+    gh.lazySingleton<_i564.ProductRepository>(
+      () => _i809.ProductRepositoryImpl(
+        gh<_i1043.ProductApi>(),
+        gh<_i128.DioClient>(),
+      ),
+    );
+    gh.factory<_i481.GetProductDetailUseCase>(
+      () => _i481.GetProductDetailUseCase(gh<_i564.ProductRepository>()),
+    );
+    gh.factory<_i983.GetProductVariantsUseCase>(
+      () => _i983.GetProductVariantsUseCase(gh<_i564.ProductRepository>()),
+    );
+    gh.lazySingleton<_i906.AiRepository>(
+      () => _i1047.AiRepositoryImpl(gh<_i838.AiApi>()),
+    );
+    gh.lazySingleton<_i521.NotificationRepository>(
+      () => _i407.NotificationRepositoryImpl(gh<_i687.NotificationApi>()),
+    );
+    gh.lazySingleton<_i818.ReturnRepository>(
+      () => _i311.ReturnRepositoryImpl(gh<_i311.ReturnApi>()),
+    );
+    gh.lazySingleton<_i275.HomeRepository>(
+      () => _i276.HomeRepositoryImpl(gh<_i38.HomeApi>(), gh<_i128.DioClient>()),
+    );
+    gh.lazySingleton<_i100.CoinRepository>(
+      () => _i100.CoinRepositoryImpl(gh<_i100.CoinApi>()),
+    );
+    gh.factory<_i666.ProductQuestionsCubit>(
+      () => _i666.ProductQuestionsCubit(gh<_i65.QuestionRepository>()),
+    );
+    gh.factory<_i666.StoreQuestionsCubit>(
+      () => _i666.StoreQuestionsCubit(gh<_i65.QuestionRepository>()),
+    );
+    gh.lazySingleton<_i987.ProductVariantRepository>(
+      () => _i1049.ProductVariantRepositoryImpl(
+        gh<_i775.AdminProductVariantApi>(),
+        gh<_i128.DioClient>(),
+      ),
+    );
+    gh.lazySingleton<_i88.CategoryRepository>(
+      () => _i474.CategoryRepositoryImpl(
+        gh<_i1030.CategoryApi>(),
+        gh<_i128.DioClient>(),
+      ),
+    );
+    gh.lazySingleton<_i998.ChatRepository>(
+      () => _i320.ChatRepositoryImpl(gh<_i43.ChatApi>()),
+    );
+    gh.lazySingleton<_i207.CartRepository>(
+      () =>
+          _i658.CartRepositoryImpl(gh<_i628.CartApi>(), gh<_i128.DioClient>()),
+    );
+    gh.lazySingleton<_i220.HomeHighlightsRepository>(
+      () => _i220.HomeHighlightsRepositoryImpl(gh<_i220.HighlightsApi>()),
+    );
+    gh.lazySingleton<_i543.QuickReplyRepository>(
+      () => _i543.QuickReplyRepositoryImpl(gh<_i543.QuickReplyApi>()),
+    );
+    gh.factory<_i106.GetNotificationsPage>(
+      () => _i106.GetNotificationsPage(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i106.GetUnreadNotificationCount>(
+      () =>
+          _i106.GetUnreadNotificationCount(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i106.MarkNotificationRead>(
+      () => _i106.MarkNotificationRead(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i106.MarkAllNotificationsRead>(
+      () => _i106.MarkAllNotificationsRead(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i106.SendTestPush>(
+      () => _i106.SendTestPush(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i106.RegisterPushDevice>(
+      () => _i106.RegisterPushDevice(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i106.UnregisterPushDevice>(
+      () => _i106.UnregisterPushDevice(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i707.NotificationSettingsCubit>(
+      () => _i707.NotificationSettingsCubit(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i701.ProductDetailCubit>(
+      () => _i701.ProductDetailCubit(gh<_i481.GetProductDetailUseCase>()),
+    );
+    gh.factory<_i363.ProductVariantCubit>(
+      () => _i363.ProductVariantCubit(gh<_i983.GetProductVariantsUseCase>()),
+    );
+    gh.lazySingleton<_i195.ProductRepository>(
+      () => _i938.ProductRepositoryImpl(
+        gh<_i1067.AdminProductApi>(),
+        gh<_i128.DioClient>(),
+      ),
+    );
+    gh.factory<_i144.CoinsCubit>(
+      () => _i144.CoinsCubit(gh<_i100.CoinRepository>()),
+    );
+    gh.lazySingleton<_i896.SearchSuggestionRepository>(
+      () => _i954.SearchSuggestionRepositoryImpl(gh<_i954.SearchApi>()),
+    );
     gh.lazySingleton<_i981.CheckoutRepository>(
       () => _i681.CheckoutRepositoryImpl(gh<_i458.CheckoutApi>()),
     );
-    gh.lazySingleton<_i674.RecentlyViewedCubit>(
-      () => _i674.RecentlyViewedCubit(gh<_i674.RecentlyViewedStore>()),
+    gh.factory<_i633.LoginUseCase>(
+      () => _i633.LoginUseCase(gh<_i518.AuthRepository>()),
+    );
+    gh.factory<_i381.LogoutUseCase>(
+      () => _i381.LogoutUseCase(gh<_i518.AuthRepository>()),
+    );
+    gh.factory<_i929.PersistSessionUseCase>(
+      () => _i929.PersistSessionUseCase(gh<_i518.AuthRepository>()),
+    );
+    gh.factory<_i235.RegisterUseCase>(
+      () => _i235.RegisterUseCase(gh<_i518.AuthRepository>()),
+    );
+    gh.factory<_i385.RestoreSessionUseCase>(
+      () => _i385.RestoreSessionUseCase(gh<_i518.AuthRepository>()),
+    );
+    gh.factory<_i107.PromotionsCubit>(
+      () => _i107.PromotionsCubit(gh<_i663.PromotionRepository>()),
+    );
+    gh.factory<_i107.PromotionFormCubit>(
+      () => _i107.PromotionFormCubit(gh<_i663.PromotionRepository>()),
+    );
+    gh.lazySingleton<_i722.ReviewRepository>(
+      () => _i685.ReviewRepositoryImpl(gh<_i685.ReviewApi>()),
+    );
+    gh.lazySingleton<_i838.NotificationBadgeCubit>(
+      () => _i838.NotificationBadgeCubit(
+        gh<_i106.GetUnreadNotificationCount>(),
+        gh<_i106.GetNotificationsPage>(),
+      ),
+    );
+    gh.factory<_i858.SearchSuggestionsCubit>(
+      () =>
+          _i858.SearchSuggestionsCubit(gh<_i896.SearchSuggestionRepository>()),
     );
     gh.lazySingleton<_i413.SupplierRepository>(
       () => _i593.SupplierRepositoryImpl(
@@ -552,18 +716,178 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i128.DioClient>(),
       ),
     );
-    gh.lazySingleton<_i207.CartRepository>(
-      () =>
-          _i658.CartRepositoryImpl(gh<_i628.CartApi>(), gh<_i128.DioClient>()),
+    gh.factory<_i767.CreateProductVariantUseCase>(
+      () => _i767.CreateProductVariantUseCase(
+        gh<_i987.ProductVariantRepository>(),
+      ),
+    );
+    gh.factory<_i119.DeleteProductVariantUseCase>(
+      () => _i119.DeleteProductVariantUseCase(
+        gh<_i987.ProductVariantRepository>(),
+      ),
+    );
+    gh.factory<_i726.GetAdminProductVariantsUseCase>(
+      () => _i726.GetAdminProductVariantsUseCase(
+        gh<_i987.ProductVariantRepository>(),
+      ),
+    );
+    gh.factory<_i919.UpdateProductVariantUseCase>(
+      () => _i919.UpdateProductVariantUseCase(
+        gh<_i987.ProductVariantRepository>(),
+      ),
+    );
+    gh.factory<_i595.QuickRepliesCubit>(
+      () => _i595.QuickRepliesCubit(gh<_i543.QuickReplyRepository>()),
+    );
+    gh.lazySingleton<_i825.OrderRepository>(
+      () => _i72.OrderRepositoryImpl(gh<_i958.OrderApi>(), gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i448.PushService>(
+      () => _i448.PushService(
+        gh<_i106.RegisterPushDevice>(),
+        gh<_i106.UnregisterPushDevice>(),
+      ),
+    );
+    gh.lazySingleton<_i760.AiAvailability>(
+      () => _i760.AiAvailability(gh<_i906.AiRepository>()),
+    );
+    gh.factory<_i760.AskShoppingAssistant>(
+      () => _i760.AskShoppingAssistant(gh<_i906.AiRepository>()),
+    );
+    gh.factory<_i760.SuggestChatReply>(
+      () => _i760.SuggestChatReply(gh<_i906.AiRepository>()),
+    );
+    gh.factory<_i760.GetAiStoreSettings>(
+      () => _i760.GetAiStoreSettings(gh<_i906.AiRepository>()),
+    );
+    gh.factory<_i760.SetAiAutoReply>(
+      () => _i760.SetAiAutoReply(gh<_i906.AiRepository>()),
+    );
+    gh.lazySingleton<_i608.BannerRepository>(
+      () => _i608.BannerRepositoryImpl(gh<_i608.BannerApi>()),
+    );
+    gh.lazySingleton<_i1033.ReportRepository>(
+      () => _i700.ReportRepositoryImpl(gh<_i283.ReportApi>(), gh<_i361.Dio>()),
+    );
+    gh.factory<_i76.GetDashboard>(
+      () => _i76.GetDashboard(gh<_i1033.ReportRepository>()),
+    );
+    gh.factory<_i76.GetReportBundle>(
+      () => _i76.GetReportBundle(gh<_i1033.ReportRepository>()),
+    );
+    gh.factory<_i76.ExportReport>(
+      () => _i76.ExportReport(gh<_i1033.ReportRepository>()),
+    );
+    gh.factory<_i4.RelatedProductsCubit>(
+      () => _i4.RelatedProductsCubit(gh<_i564.ProductRepository>()),
+    );
+    gh.factory<_i184.ShoppingAssistantCubit>(
+      () => _i184.ShoppingAssistantCubit(gh<_i760.AskShoppingAssistant>()),
+    );
+    gh.lazySingleton<_i661.ProductImageRepository>(
+      () => _i193.ProductImageRepositoryImpl(gh<_i193.ProductImageApi>()),
     );
     gh.lazySingleton<_i815.StoreRepository>(
       () => _i885.StoreRepositoryImpl(gh<_i214.StoreApi>()),
     );
-    gh.lazySingleton<_i65.QuestionRepository>(
-      () => _i156.QuestionRepositoryImpl(gh<_i156.QuestionApi>()),
+    gh.factory<_i525.ProductImagesCubit>(
+      () => _i525.ProductImagesCubit(gh<_i661.ProductImageRepository>()),
     );
-    gh.lazySingleton<_i608.BannerRepository>(
-      () => _i608.BannerRepositoryImpl(gh<_i608.BannerApi>()),
+    gh.factory<_i1051.CreateProductUseCase>(
+      () => _i1051.CreateProductUseCase(gh<_i195.ProductRepository>()),
+    );
+    gh.factory<_i474.DeleteProductUseCase>(
+      () => _i474.DeleteProductUseCase(gh<_i195.ProductRepository>()),
+    );
+    gh.factory<_i695.GetProductsUseCase>(
+      () => _i695.GetProductsUseCase(gh<_i195.ProductRepository>()),
+    );
+    gh.factory<_i973.UpdateProductUseCase>(
+      () => _i973.UpdateProductUseCase(gh<_i195.ProductRepository>()),
+    );
+    gh.lazySingleton<_i506.ViolationRepository>(
+      () => _i506.ViolationRepositoryImpl(gh<_i506.ViolationApi>()),
+    );
+    gh.factory<_i423.AddCartItemUseCase>(
+      () => _i423.AddCartItemUseCase(gh<_i207.CartRepository>()),
+    );
+    gh.factory<_i273.DeleteCartItemUseCase>(
+      () => _i273.DeleteCartItemUseCase(gh<_i207.CartRepository>()),
+    );
+    gh.factory<_i1052.GetCartUseCase>(
+      () => _i1052.GetCartUseCase(gh<_i207.CartRepository>()),
+    );
+    gh.factory<_i1002.UpdateCartItemQuantityUseCase>(
+      () => _i1002.UpdateCartItemQuantityUseCase(gh<_i207.CartRepository>()),
+    );
+    gh.lazySingleton<_i348.PasswordRepository>(
+      () => _i157.PasswordRepositoryImpl(
+        gh<_i157.PasswordApi>(),
+        gh<_i164.TokenStorage>(),
+      ),
+    );
+    gh.factory<_i167.OpenConversation>(
+      () => _i167.OpenConversation(gh<_i998.ChatRepository>()),
+    );
+    gh.factory<_i167.GetConversations>(
+      () => _i167.GetConversations(gh<_i998.ChatRepository>()),
+    );
+    gh.factory<_i167.GetConversation>(
+      () => _i167.GetConversation(gh<_i998.ChatRepository>()),
+    );
+    gh.factory<_i167.GetChatMessages>(
+      () => _i167.GetChatMessages(gh<_i998.ChatRepository>()),
+    );
+    gh.factory<_i167.SendChatMessage>(
+      () => _i167.SendChatMessage(gh<_i998.ChatRepository>()),
+    );
+    gh.factory<_i167.MarkConversationRead>(
+      () => _i167.MarkConversationRead(gh<_i998.ChatRepository>()),
+    );
+    gh.factory<_i167.GetChatUnreadCount>(
+      () => _i167.GetChatUnreadCount(gh<_i998.ChatRepository>()),
+    );
+    gh.lazySingleton<_i240.MemberRepository>(
+      () => _i497.MemberRepositoryImpl(gh<_i132.MemberApi>()),
+    );
+    gh.factory<_i1033.ForYouCubit>(
+      () => _i1033.ForYouCubit(
+        gh<_i220.HomeHighlightsRepository>(),
+        gh<_i674.RecentlyViewedCubit>(),
+      ),
+    );
+    gh.factory<_i751.BannerManagementCubit>(
+      () => _i751.BannerManagementCubit(gh<_i608.BannerRepository>()),
+    );
+    gh.factory<_i348.HomeBannersCubit>(
+      () => _i348.HomeBannersCubit(gh<_i608.BannerRepository>()),
+    );
+    gh.factory<_i937.GetCustomers>(
+      () => _i937.GetCustomers(gh<_i258.CustomerRepository>()),
+    );
+    gh.factory<_i937.SearchCustomers>(
+      () => _i937.SearchCustomers(gh<_i258.CustomerRepository>()),
+    );
+    gh.factory<_i937.CreateCustomer>(
+      () => _i937.CreateCustomer(gh<_i258.CustomerRepository>()),
+    );
+    gh.factory<_i937.UpdateCustomer>(
+      () => _i937.UpdateCustomer(gh<_i258.CustomerRepository>()),
+    );
+    gh.factory<_i937.DeleteCustomer>(
+      () => _i937.DeleteCustomer(gh<_i258.CustomerRepository>()),
+    );
+    gh.factory<_i663.CreateCategoryUseCase>(
+      () => _i663.CreateCategoryUseCase(gh<_i88.CategoryRepository>()),
+    );
+    gh.factory<_i770.DeleteCategoryUseCase>(
+      () => _i770.DeleteCategoryUseCase(gh<_i88.CategoryRepository>()),
+    );
+    gh.factory<_i745.GetCategoriesUseCase>(
+      () => _i745.GetCategoriesUseCase(gh<_i88.CategoryRepository>()),
+    );
+    gh.factory<_i371.UpdateCategoryUseCase>(
+      () => _i371.UpdateCategoryUseCase(gh<_i88.CategoryRepository>()),
     );
     gh.factory<_i176.QuoteCheckout>(
       () => _i176.QuoteCheckout(gh<_i981.CheckoutRepository>()),
@@ -591,21 +915,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i176.GetPlacedOrder>(
       () => _i176.GetPlacedOrder(gh<_i981.CheckoutRepository>()),
-    );
-    gh.lazySingleton<_i506.ViolationRepository>(
-      () => _i506.ViolationRepositoryImpl(gh<_i506.ViolationApi>()),
-    );
-    gh.lazySingleton<_i987.ProductVariantRepository>(
-      () => _i1049.ProductVariantRepositoryImpl(
-        gh<_i775.AdminProductVariantApi>(),
-        gh<_i128.DioClient>(),
-      ),
-    );
-    gh.lazySingleton<_i818.ReturnRepository>(
-      () => _i311.ReturnRepositoryImpl(gh<_i311.ReturnApi>()),
-    );
-    gh.factory<_i858.SearchHistoryCubit>(
-      () => _i858.SearchHistoryCubit(gh<_i896.SearchHistory>()),
     );
     gh.factory<_i425.GetStock>(
       () => _i425.GetStock(gh<_i571.InventoryRepository>()),
@@ -643,14 +952,37 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i425.GetSupplierOptions>(
       () => _i425.GetSupplierOptions(gh<_i571.InventoryRepository>()),
     );
-    gh.lazySingleton<_i825.OrderRepository>(
-      () => _i72.OrderRepositoryImpl(gh<_i958.OrderApi>(), gh<_i361.Dio>()),
+    gh.lazySingleton<_i385.SessionCubit>(
+      () => _i385.SessionCubit(
+        gh<_i385.RestoreSessionUseCase>(),
+        gh<_i381.LogoutUseCase>(),
+        gh<_i929.PersistSessionUseCase>(),
+        gh<_i89.SessionEvents>(),
+      ),
     );
-    gh.factory<_i501.ReturnsCubit>(
-      () => _i501.ReturnsCubit(gh<_i818.ReturnRepository>()),
+    gh.factory<_i719.GetMyProfile>(
+      () => _i719.GetMyProfile(gh<_i240.MemberRepository>()),
     );
-    gh.factory<_i501.ReturnDetailCubit>(
-      () => _i501.ReturnDetailCubit(gh<_i818.ReturnRepository>()),
+    gh.factory<_i719.SetMyAvatar>(
+      () => _i719.SetMyAvatar(gh<_i240.MemberRepository>()),
+    );
+    gh.factory<_i719.GetMembers>(
+      () => _i719.GetMembers(gh<_i240.MemberRepository>()),
+    );
+    gh.factory<_i719.CreateMember>(
+      () => _i719.CreateMember(gh<_i240.MemberRepository>()),
+    );
+    gh.factory<_i719.UpdateMember>(
+      () => _i719.UpdateMember(gh<_i240.MemberRepository>()),
+    );
+    gh.factory<_i719.DeleteMember>(
+      () => _i719.DeleteMember(gh<_i240.MemberRepository>()),
+    );
+    gh.factory<_i719.GetAccounts>(
+      () => _i719.GetAccounts(gh<_i240.MemberRepository>()),
+    );
+    gh.factory<_i719.SetAccountEnabled>(
+      () => _i719.SetAccountEnabled(gh<_i240.MemberRepository>()),
     );
     gh.factory<_i15.PurchaseOrderDetailCubit>(
       () => _i15.PurchaseOrderDetailCubit(
@@ -660,238 +992,35 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i425.DeletePurchaseOrder>(),
       ),
     );
-    gh.lazySingleton<_i100.CoinRepository>(
-      () => _i100.CoinRepositoryImpl(gh<_i100.CoinApi>()),
-    );
-    gh.lazySingleton<_i896.SearchRepository>(
-      () => _i954.SearchRepositoryImpl(gh<_i954.SearchApi>()),
-    );
-    gh.lazySingleton<_i518.AuthRepository>(
-      () => _i755.AuthRepositoryImpl(
-        gh<_i949.AuthApi>(),
-        gh<_i128.DioClient>(),
-        gh<_i558.FlutterSecureStorage>(),
-        gh<_i164.TokenStorage>(),
-      ),
-    );
-    gh.lazySingleton<_i348.PasswordRepository>(
-      () => _i157.PasswordRepositoryImpl(
-        gh<_i157.PasswordApi>(),
-        gh<_i164.TokenStorage>(),
-      ),
-    );
-    gh.lazySingleton<_i896.SearchSuggestionRepository>(
-      () => _i954.SearchSuggestionRepositoryImpl(gh<_i954.SearchApi>()),
-    );
-    gh.factory<_i858.SearchSuggestionsCubit>(
-      () =>
-          _i858.SearchSuggestionsCubit(gh<_i896.SearchSuggestionRepository>()),
-    );
-    gh.factory<_i144.CoinsCubit>(
-      () => _i144.CoinsCubit(gh<_i100.CoinRepository>()),
-    );
-    gh.lazySingleton<_i564.ProductRepository>(
-      () => _i809.ProductRepositoryImpl(
-        gh<_i1043.ProductApi>(),
-        gh<_i128.DioClient>(),
-      ),
-    );
-    gh.lazySingleton<_i906.AiRepository>(
-      () => _i1047.AiRepositoryImpl(gh<_i838.AiApi>()),
-    );
-    gh.lazySingleton<_i521.NotificationRepository>(
-      () => _i407.NotificationRepositoryImpl(gh<_i687.NotificationApi>()),
-    );
-    gh.lazySingleton<_i663.PromotionRepository>(
-      () => _i1050.PromotionRepositoryImpl(gh<_i1050.PromotionApi>()),
-    );
-    gh.factory<_i427.ViolationsCubit>(
-      () => _i427.ViolationsCubit(gh<_i506.ViolationRepository>()),
-    );
-    gh.factory<_i525.ProductImagesCubit>(
-      () => _i525.ProductImagesCubit(gh<_i661.ProductImageRepository>()),
-    );
-    gh.lazySingleton<_i195.ProductRepository>(
-      () => _i938.ProductRepositoryImpl(
-        gh<_i1067.AdminProductApi>(),
-        gh<_i128.DioClient>(),
-      ),
-    );
-    gh.lazySingleton<_i1034.WishlistRepository>(
-      () => _i1034.WishlistRepositoryImpl(gh<_i1034.WishlistApi>()),
-    );
-    gh.lazySingleton<_i722.ReviewRepository>(
-      () => _i685.ReviewRepositoryImpl(gh<_i685.ReviewApi>()),
-    );
-    gh.factory<_i4.RelatedProductsCubit>(
-      () => _i4.RelatedProductsCubit(gh<_i564.ProductRepository>()),
-    );
-    gh.lazySingleton<_i88.CategoryRepository>(
-      () => _i474.CategoryRepositoryImpl(
-        gh<_i1030.CategoryApi>(),
-        gh<_i128.DioClient>(),
-      ),
-    );
-    gh.lazySingleton<_i543.QuickReplyRepository>(
-      () => _i543.QuickReplyRepositoryImpl(gh<_i543.QuickReplyApi>()),
-    );
-    gh.factory<_i925.StockHistoryCubit>(
-      () => _i925.StockHistoryCubit(gh<_i425.GetStockMovements>()),
-    );
-    gh.lazySingleton<_i240.MemberRepository>(
-      () => _i497.MemberRepositoryImpl(gh<_i132.MemberApi>()),
-    );
-    gh.factory<_i988.PurchaseEditorCubit>(
-      () => _i988.PurchaseEditorCubit(
-        gh<_i425.GetSupplierOptions>(),
-        gh<_i425.GetPurchaseOrder>(),
-        gh<_i425.SavePurchaseOrder>(),
-      ),
-    );
-    gh.factory<_i996.ResetCodeCubit>(
-      () => _i996.ResetCodeCubit(gh<_i348.PasswordRepository>()),
-    );
-    gh.factory<_i996.PasswordCubit>(
-      () => _i996.PasswordCubit(gh<_i348.PasswordRepository>()),
-    );
-    gh.lazySingleton<_i275.HomeRepository>(
-      () => _i276.HomeRepositoryImpl(gh<_i38.HomeApi>(), gh<_i128.DioClient>()),
-    );
     gh.factory<_i813.StoreCouponsCubit>(
       () => _i813.StoreCouponsCubit(gh<_i176.GetCoupons>()),
     );
-    gh.factory<_i423.AddCartItemUseCase>(
-      () => _i423.AddCartItemUseCase(gh<_i207.CartRepository>()),
-    );
-    gh.factory<_i273.DeleteCartItemUseCase>(
-      () => _i273.DeleteCartItemUseCase(gh<_i207.CartRepository>()),
-    );
-    gh.factory<_i1052.GetCartUseCase>(
-      () => _i1052.GetCartUseCase(gh<_i207.CartRepository>()),
-    );
-    gh.factory<_i1002.UpdateCartItemQuantityUseCase>(
-      () => _i1002.UpdateCartItemQuantityUseCase(gh<_i207.CartRepository>()),
-    );
-    gh.factory<_i466.GetOrderUseCase>(
-      () => _i466.GetOrderUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.CreateCounterOrderUseCase>(
-      () => _i466.CreateCounterOrderUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.UpdateOrderStatusUseCase>(
-      () => _i466.UpdateOrderStatusUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.UpdateOrderPaymentUseCase>(
-      () => _i466.UpdateOrderPaymentUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i466.DeleteOrderUseCase>(
-      () => _i466.DeleteOrderUseCase(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i513.OrdersCubit>(
-      () => _i513.OrdersCubit(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i513.OrderCountsCubit>(
-      () => _i513.OrderCountsCubit(gh<_i825.OrderRepository>()),
-    );
-    gh.factory<_i1059.CheckoutCubit>(
-      () => _i1059.CheckoutCubit(
-        gh<_i176.QuoteCheckout>(),
-        gh<_i176.GetAddresses>(),
-        gh<_i176.PlaceOrder>(),
+    gh.factory<_i617.VariantPickerCubit>(
+      () => _i617.VariantPickerCubit(
+        gh<_i695.GetProductsUseCase>(),
+        gh<_i726.GetAdminProductVariantsUseCase>(),
       ),
     );
-    gh.lazySingleton<_i258.CustomerRepository>(
-      () => _i686.CustomerRepositoryImpl(gh<_i177.CustomerApi>()),
+    gh.factory<_i1034.WishlistProductsCubit>(
+      () => _i1034.WishlistProductsCubit(gh<_i1034.WishlistRepository>()),
     );
-    gh.factory<_i1051.CreateProductUseCase>(
-      () => _i1051.CreateProductUseCase(gh<_i195.ProductRepository>()),
-    );
-    gh.factory<_i474.DeleteProductUseCase>(
-      () => _i474.DeleteProductUseCase(gh<_i195.ProductRepository>()),
-    );
-    gh.factory<_i695.GetProductsUseCase>(
-      () => _i695.GetProductsUseCase(gh<_i195.ProductRepository>()),
-    );
-    gh.factory<_i973.UpdateProductUseCase>(
-      () => _i973.UpdateProductUseCase(gh<_i195.ProductRepository>()),
-    );
-    gh.factory<_i1025.StockListCubit>(
-      () => _i1025.StockListCubit(
-        gh<_i425.GetStock>(),
-        gh<_i425.AdjustStock>(),
-        gh<_i425.StopTrackingStock>(),
+    gh.factory<_i246.AccountsCubit>(
+      () => _i246.AccountsCubit(
+        gh<_i719.GetAccounts>(),
+        gh<_i719.SetAccountEnabled>(),
       ),
     );
-    gh.factory<_i797.PurchaseOrdersCubit>(
-      () => _i797.PurchaseOrdersCubit(gh<_i425.GetPurchaseOrders>()),
+    gh.factory<_i501.ReturnsCubit>(
+      () => _i501.ReturnsCubit(gh<_i818.ReturnRepository>()),
     );
-    gh.factory<_i937.GetCustomers>(
-      () => _i937.GetCustomers(gh<_i258.CustomerRepository>()),
+    gh.factory<_i501.ReturnDetailCubit>(
+      () => _i501.ReturnDetailCubit(gh<_i818.ReturnRepository>()),
     );
-    gh.factory<_i937.SearchCustomers>(
-      () => _i937.SearchCustomers(gh<_i258.CustomerRepository>()),
-    );
-    gh.factory<_i937.CreateCustomer>(
-      () => _i937.CreateCustomer(gh<_i258.CustomerRepository>()),
-    );
-    gh.factory<_i937.UpdateCustomer>(
-      () => _i937.UpdateCustomer(gh<_i258.CustomerRepository>()),
-    );
-    gh.factory<_i937.DeleteCustomer>(
-      () => _i937.DeleteCustomer(gh<_i258.CustomerRepository>()),
-    );
-    gh.lazySingleton<_i1033.ReportRepository>(
-      () => _i700.ReportRepositoryImpl(gh<_i283.ReportApi>(), gh<_i361.Dio>()),
-    );
-    gh.factory<_i107.PromotionsCubit>(
-      () => _i107.PromotionsCubit(gh<_i663.PromotionRepository>()),
-    );
-    gh.factory<_i107.PromotionFormCubit>(
-      () => _i107.PromotionFormCubit(gh<_i663.PromotionRepository>()),
-    );
-    gh.factory<_i767.CreateProductVariantUseCase>(
-      () => _i767.CreateProductVariantUseCase(
-        gh<_i987.ProductVariantRepository>(),
+    gh.factory<_i678.ConversationsCubit>(
+      () => _i678.ConversationsCubit(
+        gh<_i167.GetConversations>(),
+        gh<_i139.ChatSocket>(),
       ),
-    );
-    gh.factory<_i119.DeleteProductVariantUseCase>(
-      () => _i119.DeleteProductVariantUseCase(
-        gh<_i987.ProductVariantRepository>(),
-      ),
-    );
-    gh.factory<_i726.GetAdminProductVariantsUseCase>(
-      () => _i726.GetAdminProductVariantsUseCase(
-        gh<_i987.ProductVariantRepository>(),
-      ),
-    );
-    gh.factory<_i919.UpdateProductVariantUseCase>(
-      () => _i919.UpdateProductVariantUseCase(
-        gh<_i987.ProductVariantRepository>(),
-      ),
-    );
-    gh.factory<_i751.BannerManagementCubit>(
-      () => _i751.BannerManagementCubit(gh<_i608.BannerRepository>()),
-    );
-    gh.factory<_i348.HomeBannersCubit>(
-      () => _i348.HomeBannersCubit(gh<_i608.BannerRepository>()),
-    );
-    gh.lazySingleton<_i220.HomeHighlightsRepository>(
-      () => _i220.HomeHighlightsRepositoryImpl(gh<_i220.HighlightsApi>()),
-    );
-    gh.factory<_i73.CreateSupplierUseCase>(
-      () => _i73.CreateSupplierUseCase(gh<_i413.SupplierRepository>()),
-    );
-    gh.factory<_i244.DeleteSupplierUseCase>(
-      () => _i244.DeleteSupplierUseCase(gh<_i413.SupplierRepository>()),
-    );
-    gh.factory<_i990.GetSuppliersUseCase>(
-      () => _i990.GetSuppliersUseCase(gh<_i413.SupplierRepository>()),
-    );
-    gh.factory<_i1046.UpdateSupplierUseCase>(
-      () => _i1046.UpdateSupplierUseCase(gh<_i413.SupplierRepository>()),
-    );
-    gh.lazySingleton<_i998.ChatRepository>(
-      () => _i320.ChatRepositoryImpl(gh<_i43.ChatApi>()),
     );
     gh.factory<_i367.RegisterStore>(
       () => _i367.RegisterStore(gh<_i815.StoreRepository>()),
@@ -932,27 +1061,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i367.UpdateStoreImage>(
       () => _i367.UpdateStoreImage(gh<_i815.StoreRepository>()),
     );
-    gh.factory<_i345.StorePageCubit>(
-      () => _i345.StorePageCubit(gh<_i815.StoreRepository>()),
-    );
     gh.factory<_i613.FollowingStoresCubit>(
       () => _i613.FollowingStoresCubit(gh<_i815.StoreRepository>()),
     );
-    gh.factory<_i666.ProductQuestionsCubit>(
-      () => _i666.ProductQuestionsCubit(gh<_i65.QuestionRepository>()),
+    gh.factory<_i345.StorePageCubit>(
+      () => _i345.StorePageCubit(gh<_i815.StoreRepository>()),
     );
-    gh.factory<_i666.StoreQuestionsCubit>(
-      () => _i666.StoreQuestionsCubit(gh<_i65.QuestionRepository>()),
+    gh.lazySingleton<_i1003.ChatUnreadCubit>(
+      () => _i1003.ChatUnreadCubit(gh<_i167.GetChatUnreadCount>()),
     );
-    gh.factory<_i1034.WishlistProductsCubit>(
-      () => _i1034.WishlistProductsCubit(gh<_i1034.WishlistRepository>()),
+    gh.factory<_i617.CustomerPickerCubit>(
+      () => _i617.CustomerPickerCubit(gh<_i937.GetCustomers>()),
     );
-    gh.factory<_i444.AddressBookCubit>(
-      () => _i444.AddressBookCubit(
-        gh<_i176.GetAddresses>(),
-        gh<_i176.SaveAddress>(),
-        gh<_i176.DeleteAddress>(),
-      ),
+    gh.factory<_i797.PurchaseOrdersCubit>(
+      () => _i797.PurchaseOrdersCubit(gh<_i425.GetPurchaseOrders>()),
     );
     gh.factory<_i702.PendingStoresCubit>(
       () => _i702.PendingStoresCubit(gh<_i367.GetStoreRegistrations>()),
@@ -960,143 +1082,21 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i713.StoreApprovalsCubit>(
       () => _i713.StoreApprovalsCubit(gh<_i367.GetStoreRegistrations>()),
     );
-    gh.factory<_i927.StoreApprovalDetailCubit>(
-      () => _i927.StoreApprovalDetailCubit(
-        gh<_i367.GetStoreRegistration>(),
-        gh<_i367.ApproveStore>(),
-        gh<_i367.RejectStore>(),
-        gh<_i367.SetStoreSuspended>(),
-      ),
-    );
     gh.factory<_i1033.HomeHighlightsCubit>(
       () => _i1033.HomeHighlightsCubit(gh<_i220.HomeHighlightsRepository>()),
     );
-    gh.factory<_i245.AdminProductVariantCubit>(
-      () => _i245.AdminProductVariantCubit(
-        gh<_i726.GetAdminProductVariantsUseCase>(),
-        gh<_i767.CreateProductVariantUseCase>(),
-        gh<_i919.UpdateProductVariantUseCase>(),
-        gh<_i119.DeleteProductVariantUseCase>(),
+    gh.factory<_i602.GetCategoriesUseCase>(
+      () => _i602.GetCategoriesUseCase(gh<_i275.HomeRepository>()),
+    );
+    gh.factory<_i131.GetProductsUseCase>(
+      () => _i131.GetProductsUseCase(gh<_i275.HomeRepository>()),
+    );
+    gh.factory<_i1059.CheckoutCubit>(
+      () => _i1059.CheckoutCubit(
+        gh<_i176.QuoteCheckout>(),
+        gh<_i176.GetAddresses>(),
+        gh<_i176.PlaceOrder>(),
       ),
-    );
-    gh.factory<_i663.CreateCategoryUseCase>(
-      () => _i663.CreateCategoryUseCase(gh<_i88.CategoryRepository>()),
-    );
-    gh.factory<_i770.DeleteCategoryUseCase>(
-      () => _i770.DeleteCategoryUseCase(gh<_i88.CategoryRepository>()),
-    );
-    gh.factory<_i745.GetCategoriesUseCase>(
-      () => _i745.GetCategoriesUseCase(gh<_i88.CategoryRepository>()),
-    );
-    gh.factory<_i371.UpdateCategoryUseCase>(
-      () => _i371.UpdateCategoryUseCase(gh<_i88.CategoryRepository>()),
-    );
-    gh.factory<_i318.ProductCubit>(
-      () => _i318.ProductCubit(
-        gh<_i695.GetProductsUseCase>(),
-        gh<_i1051.CreateProductUseCase>(),
-        gh<_i973.UpdateProductUseCase>(),
-        gh<_i474.DeleteProductUseCase>(),
-      ),
-    );
-    gh.factory<_i106.GetNotificationsPage>(
-      () => _i106.GetNotificationsPage(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i106.GetUnreadNotificationCount>(
-      () =>
-          _i106.GetUnreadNotificationCount(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i106.MarkNotificationRead>(
-      () => _i106.MarkNotificationRead(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i106.MarkAllNotificationsRead>(
-      () => _i106.MarkAllNotificationsRead(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i106.SendTestPush>(
-      () => _i106.SendTestPush(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i106.RegisterPushDevice>(
-      () => _i106.RegisterPushDevice(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i106.UnregisterPushDevice>(
-      () => _i106.UnregisterPushDevice(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i707.NotificationSettingsCubit>(
-      () => _i707.NotificationSettingsCubit(gh<_i521.NotificationRepository>()),
-    );
-    gh.factory<_i947.SupplierCubit>(
-      () => _i947.SupplierCubit(
-        gh<_i990.GetSuppliersUseCase>(),
-        gh<_i73.CreateSupplierUseCase>(),
-        gh<_i1046.UpdateSupplierUseCase>(),
-        gh<_i244.DeleteSupplierUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i448.PushService>(
-      () => _i448.PushService(
-        gh<_i106.RegisterPushDevice>(),
-        gh<_i106.UnregisterPushDevice>(),
-      ),
-    );
-    gh.factory<_i1045.NotificationsCubit>(
-      () => _i1045.NotificationsCubit(
-        gh<_i106.GetNotificationsPage>(),
-        gh<_i106.MarkNotificationRead>(),
-        gh<_i106.MarkAllNotificationsRead>(),
-      ),
-    );
-    gh.factory<_i646.CategoryCubit>(
-      () => _i646.CategoryCubit(
-        gh<_i745.GetCategoriesUseCase>(),
-        gh<_i663.CreateCategoryUseCase>(),
-        gh<_i371.UpdateCategoryUseCase>(),
-        gh<_i770.DeleteCategoryUseCase>(),
-      ),
-    );
-    gh.factory<_i633.LoginUseCase>(
-      () => _i633.LoginUseCase(gh<_i518.AuthRepository>()),
-    );
-    gh.factory<_i381.LogoutUseCase>(
-      () => _i381.LogoutUseCase(gh<_i518.AuthRepository>()),
-    );
-    gh.factory<_i929.PersistSessionUseCase>(
-      () => _i929.PersistSessionUseCase(gh<_i518.AuthRepository>()),
-    );
-    gh.factory<_i235.RegisterUseCase>(
-      () => _i235.RegisterUseCase(gh<_i518.AuthRepository>()),
-    );
-    gh.factory<_i385.RestoreSessionUseCase>(
-      () => _i385.RestoreSessionUseCase(gh<_i518.AuthRepository>()),
-    );
-    gh.factory<_i50.CustomersCubit>(
-      () => _i50.CustomersCubit(
-        gh<_i937.GetCustomers>(),
-        gh<_i937.DeleteCustomer>(),
-      ),
-    );
-    gh.factory<_i719.GetMyProfile>(
-      () => _i719.GetMyProfile(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.SetMyAvatar>(
-      () => _i719.SetMyAvatar(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.GetMembers>(
-      () => _i719.GetMembers(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.CreateMember>(
-      () => _i719.CreateMember(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.UpdateMember>(
-      () => _i719.UpdateMember(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.DeleteMember>(
-      () => _i719.DeleteMember(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.GetAccounts>(
-      () => _i719.GetAccounts(gh<_i240.MemberRepository>()),
-    );
-    gh.factory<_i719.SetAccountEnabled>(
-      () => _i719.SetAccountEnabled(gh<_i240.MemberRepository>()),
     );
     gh.factory<_i307.CartCubit>(
       () => _i307.CartCubit(
@@ -1107,29 +1107,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i558.FlutterSecureStorage>(),
       ),
     );
-    gh.factory<_i1025.StockOverviewCubit>(
-      () => _i1025.StockOverviewCubit(gh<_i425.GetStockOverview>()),
+    gh.factory<_i245.AdminProductVariantCubit>(
+      () => _i245.AdminProductVariantCubit(
+        gh<_i726.GetAdminProductVariantsUseCase>(),
+        gh<_i767.CreateProductVariantUseCase>(),
+        gh<_i919.UpdateProductVariantUseCase>(),
+        gh<_i119.DeleteProductVariantUseCase>(),
+      ),
     );
-    gh.factory<_i858.SearchResultsCubit>(
-      () => _i858.SearchResultsCubit(gh<_i896.SearchRepository>()),
-    );
-    gh.factory<_i345.StoreProductsCubit>(
-      () => _i345.StoreProductsCubit(gh<_i896.SearchRepository>()),
-    );
-    gh.lazySingleton<_i760.AiAvailability>(
-      () => _i760.AiAvailability(gh<_i906.AiRepository>()),
-    );
-    gh.factory<_i760.AskShoppingAssistant>(
-      () => _i760.AskShoppingAssistant(gh<_i906.AiRepository>()),
-    );
-    gh.factory<_i760.SuggestChatReply>(
-      () => _i760.SuggestChatReply(gh<_i906.AiRepository>()),
-    );
-    gh.factory<_i760.GetAiStoreSettings>(
-      () => _i760.GetAiStoreSettings(gh<_i906.AiRepository>()),
-    );
-    gh.factory<_i760.SetAiAutoReply>(
-      () => _i760.SetAiAutoReply(gh<_i906.AiRepository>()),
+    gh.lazySingleton<_i1003.ChatHub>(
+      () =>
+          _i1003.ChatHub(gh<_i139.ChatSocket>(), gh<_i1003.ChatUnreadCubit>()),
     );
     gh.factory<_i501.ProductReviewsCubit>(
       () => _i501.ProductReviewsCubit(gh<_i722.ReviewRepository>()),
@@ -1140,63 +1128,54 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i501.StoreReviewsCubit>(
       () => _i501.StoreReviewsCubit(gh<_i722.ReviewRepository>()),
     );
-    gh.factory<_i366.ProfileCubit>(
-      () => _i366.ProfileCubit(gh<_i719.GetMyProfile>()),
-    );
-    gh.factory<_i617.VariantPickerCubit>(
-      () => _i617.VariantPickerCubit(
-        gh<_i695.GetProductsUseCase>(),
-        gh<_i726.GetAdminProductVariantsUseCase>(),
+    gh.factory<_i646.CategoryCubit>(
+      () => _i646.CategoryCubit(
+        gh<_i745.GetCategoriesUseCase>(),
+        gh<_i663.CreateCategoryUseCase>(),
+        gh<_i371.UpdateCategoryUseCase>(),
+        gh<_i770.DeleteCategoryUseCase>(),
       ),
     );
-    gh.factory<_i246.AccountsCubit>(
-      () => _i246.AccountsCubit(
-        gh<_i719.GetAccounts>(),
-        gh<_i719.SetAccountEnabled>(),
+    gh.factory<_i466.GetOrderUseCase>(
+      () => _i466.GetOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.CreateCounterOrderUseCase>(
+      () => _i466.CreateCounterOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.UpdateOrderStatusUseCase>(
+      () => _i466.UpdateOrderStatusUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.UpdateOrderPaymentUseCase>(
+      () => _i466.UpdateOrderPaymentUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i466.DeleteOrderUseCase>(
+      () => _i466.DeleteOrderUseCase(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i513.OrdersCubit>(
+      () => _i513.OrdersCubit(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i513.OrderCountsCubit>(
+      () => _i513.OrderCountsCubit(gh<_i825.OrderRepository>()),
+    );
+    gh.factory<_i988.PurchaseEditorCubit>(
+      () => _i988.PurchaseEditorCubit(
+        gh<_i425.GetSupplierOptions>(),
+        gh<_i425.GetPurchaseOrder>(),
+        gh<_i425.SavePurchaseOrder>(),
       ),
     );
-    gh.factory<_i481.GetProductDetailUseCase>(
-      () => _i481.GetProductDetailUseCase(gh<_i564.ProductRepository>()),
+    gh.factory<_i702.DashboardCubit>(
+      () => _i702.DashboardCubit(gh<_i76.GetDashboard>()),
     );
-    gh.factory<_i983.GetProductVariantsUseCase>(
-      () => _i983.GetProductVariantsUseCase(gh<_i564.ProductRepository>()),
-    );
-    gh.factory<_i595.QuickRepliesCubit>(
-      () => _i595.QuickRepliesCubit(gh<_i543.QuickReplyRepository>()),
-    );
-    gh.factory<_i602.GetCategoriesUseCase>(
-      () => _i602.GetCategoriesUseCase(gh<_i275.HomeRepository>()),
-    );
-    gh.factory<_i131.GetProductsUseCase>(
-      () => _i131.GetProductsUseCase(gh<_i275.HomeRepository>()),
-    );
-    gh.factory<_i25.MembersCubit>(
-      () => _i25.MembersCubit(
-        gh<_i719.GetMembers>(),
-        gh<_i719.UpdateMember>(),
-        gh<_i719.DeleteMember>(),
+    gh.factory<_i1045.NotificationsCubit>(
+      () => _i1045.NotificationsCubit(
+        gh<_i106.GetNotificationsPage>(),
+        gh<_i106.MarkNotificationRead>(),
+        gh<_i106.MarkAllNotificationsRead>(),
       ),
     );
-    gh.factory<_i167.OpenConversation>(
-      () => _i167.OpenConversation(gh<_i998.ChatRepository>()),
-    );
-    gh.factory<_i167.GetConversations>(
-      () => _i167.GetConversations(gh<_i998.ChatRepository>()),
-    );
-    gh.factory<_i167.GetConversation>(
-      () => _i167.GetConversation(gh<_i998.ChatRepository>()),
-    );
-    gh.factory<_i167.GetChatMessages>(
-      () => _i167.GetChatMessages(gh<_i998.ChatRepository>()),
-    );
-    gh.factory<_i167.SendChatMessage>(
-      () => _i167.SendChatMessage(gh<_i998.ChatRepository>()),
-    );
-    gh.factory<_i167.MarkConversationRead>(
-      () => _i167.MarkConversationRead(gh<_i998.ChatRepository>()),
-    );
-    gh.factory<_i167.GetChatUnreadCount>(
-      () => _i167.GetChatUnreadCount(gh<_i998.ChatRepository>()),
+    gh.factory<_i1025.StockOverviewCubit>(
+      () => _i1025.StockOverviewCubit(gh<_i425.GetStockOverview>()),
     );
     gh.factory<_i260.OrderDetailCubit>(
       () => _i260.OrderDetailCubit(
@@ -1206,45 +1185,56 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i466.DeleteOrderUseCase>(),
       ),
     );
-    gh.lazySingleton<_i838.NotificationBadgeCubit>(
-      () => _i838.NotificationBadgeCubit(
-        gh<_i106.GetUnreadNotificationCount>(),
-        gh<_i106.GetNotificationsPage>(),
+    gh.factory<_i366.ProfileCubit>(
+      () => _i366.ProfileCubit(gh<_i719.GetMyProfile>()),
+    );
+    gh.factory<_i73.CreateSupplierUseCase>(
+      () => _i73.CreateSupplierUseCase(gh<_i413.SupplierRepository>()),
+    );
+    gh.factory<_i244.DeleteSupplierUseCase>(
+      () => _i244.DeleteSupplierUseCase(gh<_i413.SupplierRepository>()),
+    );
+    gh.factory<_i990.GetSuppliersUseCase>(
+      () => _i990.GetSuppliersUseCase(gh<_i413.SupplierRepository>()),
+    );
+    gh.factory<_i1046.UpdateSupplierUseCase>(
+      () => _i1046.UpdateSupplierUseCase(gh<_i413.SupplierRepository>()),
+    );
+    gh.factory<_i25.MembersCubit>(
+      () => _i25.MembersCubit(
+        gh<_i719.GetMembers>(),
+        gh<_i719.UpdateMember>(),
+        gh<_i719.DeleteMember>(),
       ),
     );
-    gh.factory<_i617.CustomerPickerCubit>(
-      () => _i617.CustomerPickerCubit(gh<_i937.GetCustomers>()),
-    );
-    gh.factory<_i701.ProductDetailCubit>(
-      () => _i701.ProductDetailCubit(gh<_i481.GetProductDetailUseCase>()),
-    );
-    gh.factory<_i76.GetDashboard>(
-      () => _i76.GetDashboard(gh<_i1033.ReportRepository>()),
-    );
-    gh.factory<_i76.GetReportBundle>(
-      () => _i76.GetReportBundle(gh<_i1033.ReportRepository>()),
-    );
-    gh.factory<_i76.ExportReport>(
-      () => _i76.ExportReport(gh<_i1033.ReportRepository>()),
-    );
-    gh.factory<_i184.ShoppingAssistantCubit>(
-      () => _i184.ShoppingAssistantCubit(gh<_i760.AskShoppingAssistant>()),
-    );
-    gh.factory<_i817.SearchCategoriesCubit>(
-      () => _i817.SearchCategoriesCubit(gh<_i602.GetCategoriesUseCase>()),
-    );
-    gh.factory<_i1033.ForYouCubit>(
-      () => _i1033.ForYouCubit(
-        gh<_i220.HomeHighlightsRepository>(),
-        gh<_i674.RecentlyViewedCubit>(),
+    gh.lazySingleton<_i1034.WishlistCubit>(
+      () => _i1034.WishlistCubit(
+        gh<_i1034.WishlistRepository>(),
+        gh<_i385.SessionCubit>(),
       ),
     );
-    gh.lazySingleton<_i385.SessionCubit>(
-      () => _i385.SessionCubit(
-        gh<_i385.RestoreSessionUseCase>(),
-        gh<_i381.LogoutUseCase>(),
-        gh<_i929.PersistSessionUseCase>(),
-        gh<_i89.SessionEvents>(),
+    gh.factory<_i335.ReportsCubit>(
+      () => _i335.ReportsCubit(
+        gh<_i76.GetReportBundle>(),
+        gh<_i76.ExportReport>(),
+      ),
+    );
+    gh.factory<_i925.StockHistoryCubit>(
+      () => _i925.StockHistoryCubit(gh<_i425.GetStockMovements>()),
+    );
+    gh.factory<_i1025.StockListCubit>(
+      () => _i1025.StockListCubit(
+        gh<_i425.GetStock>(),
+        gh<_i425.AdjustStock>(),
+        gh<_i425.StopTrackingStock>(),
+      ),
+    );
+    gh.factory<_i318.ProductCubit>(
+      () => _i318.ProductCubit(
+        gh<_i695.GetProductsUseCase>(),
+        gh<_i1051.CreateProductUseCase>(),
+        gh<_i973.UpdateProductUseCase>(),
+        gh<_i474.DeleteProductUseCase>(),
       ),
     );
     gh.factory<_i233.HomeCubit>(
@@ -1253,36 +1243,38 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i131.GetProductsUseCase>(),
       ),
     );
-    gh.lazySingleton<_i1003.ChatUnreadCubit>(
-      () => _i1003.ChatUnreadCubit(gh<_i167.GetChatUnreadCount>()),
-    );
-    gh.factory<_i363.ProductVariantCubit>(
-      () => _i363.ProductVariantCubit(gh<_i983.GetProductVariantsUseCase>()),
-    );
-    gh.factory<_i702.DashboardCubit>(
-      () => _i702.DashboardCubit(gh<_i76.GetDashboard>()),
-    );
-    gh.factory<_i678.ConversationsCubit>(
-      () => _i678.ConversationsCubit(
-        gh<_i167.GetConversations>(),
-        gh<_i139.ChatSocket>(),
+    gh.factory<_i927.StoreApprovalDetailCubit>(
+      () => _i927.StoreApprovalDetailCubit(
+        gh<_i367.GetStoreRegistration>(),
+        gh<_i367.ApproveStore>(),
+        gh<_i367.RejectStore>(),
+        gh<_i367.SetStoreSuspended>(),
       ),
     );
-    gh.lazySingleton<_i1003.ChatHub>(
-      () =>
-          _i1003.ChatHub(gh<_i139.ChatSocket>(), gh<_i1003.ChatUnreadCubit>()),
-    );
-    gh.factory<_i335.ReportsCubit>(
-      () => _i335.ReportsCubit(
-        gh<_i76.GetReportBundle>(),
-        gh<_i76.ExportReport>(),
+    gh.factory<_i444.AddressBookCubit>(
+      () => _i444.AddressBookCubit(
+        gh<_i176.GetAddresses>(),
+        gh<_i176.SaveAddress>(),
+        gh<_i176.DeleteAddress>(),
       ),
     );
-    gh.lazySingleton<_i1034.WishlistCubit>(
-      () => _i1034.WishlistCubit(
-        gh<_i1034.WishlistRepository>(),
-        gh<_i385.SessionCubit>(),
+    gh.factory<_i996.ResetCodeCubit>(
+      () => _i996.ResetCodeCubit(gh<_i348.PasswordRepository>()),
+    );
+    gh.factory<_i996.PasswordCubit>(
+      () => _i996.PasswordCubit(gh<_i348.PasswordRepository>()),
+    );
+    gh.factory<_i427.ViolationsCubit>(
+      () => _i427.ViolationsCubit(gh<_i506.ViolationRepository>()),
+    );
+    gh.factory<_i50.CustomersCubit>(
+      () => _i50.CustomersCubit(
+        gh<_i937.GetCustomers>(),
+        gh<_i937.DeleteCustomer>(),
       ),
+    );
+    gh.factory<_i817.SearchCategoriesCubit>(
+      () => _i817.SearchCategoriesCubit(gh<_i602.GetCategoriesUseCase>()),
     );
     gh.factory<_i617.ChatCubit>(
       () => _i617.ChatCubit(
@@ -1292,6 +1284,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i167.MarkConversationRead>(),
         gh<_i139.ChatSocket>(),
         gh<_i1003.ChatHub>(),
+      ),
+    );
+    gh.factory<_i947.SupplierCubit>(
+      () => _i947.SupplierCubit(
+        gh<_i990.GetSuppliersUseCase>(),
+        gh<_i73.CreateSupplierUseCase>(),
+        gh<_i1046.UpdateSupplierUseCase>(),
+        gh<_i244.DeleteSupplierUseCase>(),
       ),
     );
     return this;
@@ -1309,13 +1309,31 @@ class _$AdminProductVariantApiModule
 
 class _$SupplierApiModule extends _i237.SupplierApiModule {}
 
+class _$AiApiModule extends _i838.AiApiModule {}
+
 class _$AuthApiModule extends _i949.AuthApiModule {}
+
+class _$PasswordApiModule extends _i157.PasswordApiModule {}
 
 class _$CartApiModule extends _i628.CartApiModule {}
 
+class _$ChatApiModule extends _i43.ChatApiModule {}
+
+class _$QuickReplyApiModule extends _i543.QuickReplyApiModule {}
+
+class _$CheckoutApiModule extends _i458.CheckoutApiModule {}
+
+class _$CoinApiModule extends _i100.CoinApiModule {}
+
 class _$CustomerApiModule extends _i177.CustomerApiModule {}
 
+class _$BannerApiModule extends _i608.BannerApiModule {}
+
 class _$HomeApiModule extends _i38.HomeApiModule {}
+
+class _$HighlightsApiModule extends _i220.HighlightsApiModule {}
+
+class _$InventoryApiModule extends _i978.InventoryApiModule {}
 
 class _$MemberApiModule extends _i132.MemberApiModule {}
 
@@ -1325,40 +1343,22 @@ class _$OrderApiModule extends _i958.OrderApiModule {}
 
 class _$ProductApiModule extends _i1043.ProductApiModule {}
 
-class _$ReportApiModule extends _i283.ReportApiModule {}
-
-class _$StoreApiModule extends _i214.StoreApiModule {}
-
-class _$AiApiModule extends _i838.AiApiModule {}
-
-class _$ChatApiModule extends _i43.ChatApiModule {}
-
-class _$CheckoutApiModule extends _i458.CheckoutApiModule {}
-
-class _$InventoryApiModule extends _i978.InventoryApiModule {}
+class _$ProductImageApiModule extends _i193.ProductImageApiModule {}
 
 class _$PromotionApiModule extends _i1050.PromotionApiModule {}
 
-class _$PasswordApiModule extends _i157.PasswordApiModule {}
+class _$QuestionApiModule extends _i156.QuestionApiModule {}
 
-class _$SearchApiModule extends _i954.SearchApiModule {}
-
-class _$ReviewApiModule extends _i685.ReviewApiModule {}
-
-class _$WishlistApiModule extends _i1034.WishlistApiModule {}
+class _$ReportApiModule extends _i283.ReportApiModule {}
 
 class _$ReturnApiModule extends _i311.ReturnApiModule {}
 
-class _$ProductImageApiModule extends _i193.ProductImageApiModule {}
+class _$ReviewApiModule extends _i685.ReviewApiModule {}
 
-class _$HighlightsApiModule extends _i220.HighlightsApiModule {}
+class _$SearchApiModule extends _i954.SearchApiModule {}
 
-class _$CoinApiModule extends _i100.CoinApiModule {}
-
-class _$QuestionApiModule extends _i156.QuestionApiModule {}
+class _$StoreApiModule extends _i214.StoreApiModule {}
 
 class _$ViolationApiModule extends _i506.ViolationApiModule {}
 
-class _$QuickReplyApiModule extends _i543.QuickReplyApiModule {}
-
-class _$BannerApiModule extends _i608.BannerApiModule {}
+class _$WishlistApiModule extends _i1034.WishlistApiModule {}

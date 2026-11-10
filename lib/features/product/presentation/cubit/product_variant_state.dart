@@ -10,7 +10,7 @@ extension ProductVariantStatusX on ProductVariantStatus {
 }
 
 @freezed
-class ProductVariantState with _$ProductVariantState {
+abstract class ProductVariantState with _$ProductVariantState {
   const factory ProductVariantState({
     @Default(ProductVariantStatus.initial) ProductVariantStatus status,
     @Default([]) List<ProductVariantResponse> variants,

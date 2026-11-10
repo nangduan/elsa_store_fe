@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,292 +9,294 @@ part of 'home_cubit.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
 /// @nodoc
 mixin _$HomeState {
-  HomeStatus get status => throw _privateConstructorUsedError;
-  List<CategoryResponse> get categories => throw _privateConstructorUsedError;
-  List<ProductResponse> get products => throw _privateConstructorUsedError;
-  int? get selectedCategoryId => throw _privateConstructorUsedError;
 
-  /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
-  AppException? get loadError => throw _privateConstructorUsedError;
+ HomeStatus get status; List<CategoryResponse> get categories; List<ProductResponse> get products; int? get selectedCategoryId;/// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
+ AppException? get loadError;/// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
+ AppException? get productsError;
+/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>(this as HomeState, _$identity);
 
-  /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
-  AppException? get productsError => throw _privateConstructorUsedError;
 
-  /// Create a copy of HomeState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $HomeStateCopyWith<HomeState> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.selectedCategoryId, selectedCategoryId) || other.selectedCategoryId == selectedCategoryId)&&(identical(other.loadError, loadError) || other.loadError == loadError)&&(identical(other.productsError, productsError) || other.productsError == productsError));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(products),selectedCategoryId,loadError,productsError);
+
+@override
+String toString() {
+  return 'HomeState(status: $status, categories: $categories, products: $products, selectedCategoryId: $selectedCategoryId, loadError: $loadError, productsError: $productsError)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $HomeStateCopyWith<$Res> {
-  factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) then) =
-      _$HomeStateCopyWithImpl<$Res, HomeState>;
-  @useResult
-  $Res call({
-    HomeStatus status,
-    List<CategoryResponse> categories,
-    List<ProductResponse> products,
-    int? selectedCategoryId,
-    AppException? loadError,
-    AppException? productsError,
-  });
-}
+abstract mixin class $HomeStateCopyWith<$Res>  {
+  factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
+@useResult
+$Res call({
+ HomeStatus status, List<CategoryResponse> categories, List<ProductResponse> products, int? selectedCategoryId, AppException? loadError, AppException? productsError
+});
 
+
+
+
+}
 /// @nodoc
-class _$HomeStateCopyWithImpl<$Res, $Val extends HomeState>
+class _$HomeStateCopyWithImpl<$Res>
     implements $HomeStateCopyWith<$Res> {
-  _$HomeStateCopyWithImpl(this._value, this._then);
+  _$HomeStateCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final HomeState _self;
+  final $Res Function(HomeState) _then;
 
-  /// Create a copy of HomeState
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? status = null,
-    Object? categories = null,
-    Object? products = null,
-    Object? selectedCategoryId = freezed,
-    Object? loadError = freezed,
-    Object? productsError = freezed,
-  }) {
-    return _then(
-      _value.copyWith(
-            status: null == status
-                ? _value.status
-                : status // ignore: cast_nullable_to_non_nullable
-                      as HomeStatus,
-            categories: null == categories
-                ? _value.categories
-                : categories // ignore: cast_nullable_to_non_nullable
-                      as List<CategoryResponse>,
-            products: null == products
-                ? _value.products
-                : products // ignore: cast_nullable_to_non_nullable
-                      as List<ProductResponse>,
-            selectedCategoryId: freezed == selectedCategoryId
-                ? _value.selectedCategoryId
-                : selectedCategoryId // ignore: cast_nullable_to_non_nullable
-                      as int?,
-            loadError: freezed == loadError
-                ? _value.loadError
-                : loadError // ignore: cast_nullable_to_non_nullable
-                      as AppException?,
-            productsError: freezed == productsError
-                ? _value.productsError
-                : productsError // ignore: cast_nullable_to_non_nullable
-                      as AppException?,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? categories = null,Object? products = null,Object? selectedCategoryId = freezed,Object? loadError = freezed,Object? productsError = freezed,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as HomeStatus,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
+as List<CategoryResponse>,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
+as List<ProductResponse>,selectedCategoryId: freezed == selectedCategoryId ? _self.selectedCategoryId : selectedCategoryId // ignore: cast_nullable_to_non_nullable
+as int?,loadError: freezed == loadError ? _self.loadError : loadError // ignore: cast_nullable_to_non_nullable
+as AppException?,productsError: freezed == productsError ? _self.productsError : productsError // ignore: cast_nullable_to_non_nullable
+as AppException?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [HomeState].
+extension HomeStatePatterns on HomeState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Initial value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Initial() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Initial value)  $default,){
+final _that = this;
+switch (_that) {
+case _Initial():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Initial value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Initial() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( HomeStatus status,  List<CategoryResponse> categories,  List<ProductResponse> products,  int? selectedCategoryId,  AppException? loadError,  AppException? productsError)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Initial() when $default != null:
+return $default(_that.status,_that.categories,_that.products,_that.selectedCategoryId,_that.loadError,_that.productsError);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( HomeStatus status,  List<CategoryResponse> categories,  List<ProductResponse> products,  int? selectedCategoryId,  AppException? loadError,  AppException? productsError)  $default,) {final _that = this;
+switch (_that) {
+case _Initial():
+return $default(_that.status,_that.categories,_that.products,_that.selectedCategoryId,_that.loadError,_that.productsError);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( HomeStatus status,  List<CategoryResponse> categories,  List<ProductResponse> products,  int? selectedCategoryId,  AppException? loadError,  AppException? productsError)?  $default,) {final _that = this;
+switch (_that) {
+case _Initial() when $default != null:
+return $default(_that.status,_that.categories,_that.products,_that.selectedCategoryId,_that.loadError,_that.productsError);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$InitialImplCopyWith<$Res>
-    implements $HomeStateCopyWith<$Res> {
-  factory _$$InitialImplCopyWith(
-    _$InitialImpl value,
-    $Res Function(_$InitialImpl) then,
-  ) = __$$InitialImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    HomeStatus status,
-    List<CategoryResponse> categories,
-    List<ProductResponse> products,
-    int? selectedCategoryId,
-    AppException? loadError,
-    AppException? productsError,
-  });
+
+
+class _Initial implements HomeState {
+  const _Initial({this.status = HomeStatus.initial, final  List<CategoryResponse> categories = const [], final  List<ProductResponse> products = const [], this.selectedCategoryId, this.loadError, this.productsError}): _categories = categories,_products = products;
+  
+
+@override@JsonKey() final  HomeStatus status;
+ final  List<CategoryResponse> _categories;
+@override@JsonKey() List<CategoryResponse> get categories {
+  if (_categories is EqualUnmodifiableListView) return _categories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_categories);
+}
+
+ final  List<ProductResponse> _products;
+@override@JsonKey() List<ProductResponse> get products {
+  if (_products is EqualUnmodifiableListView) return _products;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_products);
+}
+
+@override final  int? selectedCategoryId;
+/// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
+@override final  AppException? loadError;
+/// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
+@override final  AppException? productsError;
+
+/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$InitialCopyWith<_Initial> get copyWith => __$InitialCopyWithImpl<_Initial>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._categories, _categories)&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.selectedCategoryId, selectedCategoryId) || other.selectedCategoryId == selectedCategoryId)&&(identical(other.loadError, loadError) || other.loadError == loadError)&&(identical(other.productsError, productsError) || other.productsError == productsError));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_products),selectedCategoryId,loadError,productsError);
+
+@override
+String toString() {
+  return 'HomeState(status: $status, categories: $categories, products: $products, selectedCategoryId: $selectedCategoryId, loadError: $loadError, productsError: $productsError)';
+}
+
+
 }
 
 /// @nodoc
-class __$$InitialImplCopyWithImpl<$Res>
-    extends _$HomeStateCopyWithImpl<$Res, _$InitialImpl>
-    implements _$$InitialImplCopyWith<$Res> {
-  __$$InitialImplCopyWithImpl(
-    _$InitialImpl _value,
-    $Res Function(_$InitialImpl) _then,
-  ) : super(_value, _then);
+abstract mixin class _$InitialCopyWith<$Res> implements $HomeStateCopyWith<$Res> {
+  factory _$InitialCopyWith(_Initial value, $Res Function(_Initial) _then) = __$InitialCopyWithImpl;
+@override @useResult
+$Res call({
+ HomeStatus status, List<CategoryResponse> categories, List<ProductResponse> products, int? selectedCategoryId, AppException? loadError, AppException? productsError
+});
 
-  /// Create a copy of HomeState
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? status = null,
-    Object? categories = null,
-    Object? products = null,
-    Object? selectedCategoryId = freezed,
-    Object? loadError = freezed,
-    Object? productsError = freezed,
-  }) {
-    return _then(
-      _$InitialImpl(
-        status: null == status
-            ? _value.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as HomeStatus,
-        categories: null == categories
-            ? _value._categories
-            : categories // ignore: cast_nullable_to_non_nullable
-                  as List<CategoryResponse>,
-        products: null == products
-            ? _value._products
-            : products // ignore: cast_nullable_to_non_nullable
-                  as List<ProductResponse>,
-        selectedCategoryId: freezed == selectedCategoryId
-            ? _value.selectedCategoryId
-            : selectedCategoryId // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        loadError: freezed == loadError
-            ? _value.loadError
-            : loadError // ignore: cast_nullable_to_non_nullable
-                  as AppException?,
-        productsError: freezed == productsError
-            ? _value.productsError
-            : productsError // ignore: cast_nullable_to_non_nullable
-                  as AppException?,
-      ),
-    );
-  }
+
+
+
 }
-
 /// @nodoc
+class __$InitialCopyWithImpl<$Res>
+    implements _$InitialCopyWith<$Res> {
+  __$InitialCopyWithImpl(this._self, this._then);
 
-class _$InitialImpl implements _Initial {
-  const _$InitialImpl({
-    this.status = HomeStatus.initial,
-    final List<CategoryResponse> categories = const [],
-    final List<ProductResponse> products = const [],
-    this.selectedCategoryId,
-    this.loadError,
-    this.productsError,
-  }) : _categories = categories,
-       _products = products;
+  final _Initial _self;
+  final $Res Function(_Initial) _then;
 
-  @override
-  @JsonKey()
-  final HomeStatus status;
-  final List<CategoryResponse> _categories;
-  @override
-  @JsonKey()
-  List<CategoryResponse> get categories {
-    if (_categories is EqualUnmodifiableListView) return _categories;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_categories);
-  }
-
-  final List<ProductResponse> _products;
-  @override
-  @JsonKey()
-  List<ProductResponse> get products {
-    if (_products is EqualUnmodifiableListView) return _products;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_products);
-  }
-
-  @override
-  final int? selectedCategoryId;
-
-  /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
-  @override
-  final AppException? loadError;
-
-  /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
-  @override
-  final AppException? productsError;
-
-  @override
-  String toString() {
-    return 'HomeState(status: $status, categories: $categories, products: $products, selectedCategoryId: $selectedCategoryId, loadError: $loadError, productsError: $productsError)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$InitialImpl &&
-            (identical(other.status, status) || other.status == status) &&
-            const DeepCollectionEquality().equals(
-              other._categories,
-              _categories,
-            ) &&
-            const DeepCollectionEquality().equals(other._products, _products) &&
-            (identical(other.selectedCategoryId, selectedCategoryId) ||
-                other.selectedCategoryId == selectedCategoryId) &&
-            (identical(other.loadError, loadError) ||
-                other.loadError == loadError) &&
-            (identical(other.productsError, productsError) ||
-                other.productsError == productsError));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    status,
-    const DeepCollectionEquality().hash(_categories),
-    const DeepCollectionEquality().hash(_products),
-    selectedCategoryId,
-    loadError,
-    productsError,
-  );
-
-  /// Create a copy of HomeState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$InitialImplCopyWith<_$InitialImpl> get copyWith =>
-      __$$InitialImplCopyWithImpl<_$InitialImpl>(this, _$identity);
+/// Create a copy of HomeState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? categories = null,Object? products = null,Object? selectedCategoryId = freezed,Object? loadError = freezed,Object? productsError = freezed,}) {
+  return _then(_Initial(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as HomeStatus,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
+as List<CategoryResponse>,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
+as List<ProductResponse>,selectedCategoryId: freezed == selectedCategoryId ? _self.selectedCategoryId : selectedCategoryId // ignore: cast_nullable_to_non_nullable
+as int?,loadError: freezed == loadError ? _self.loadError : loadError // ignore: cast_nullable_to_non_nullable
+as AppException?,productsError: freezed == productsError ? _self.productsError : productsError // ignore: cast_nullable_to_non_nullable
+as AppException?,
+  ));
 }
 
-abstract class _Initial implements HomeState {
-  const factory _Initial({
-    final HomeStatus status,
-    final List<CategoryResponse> categories,
-    final List<ProductResponse> products,
-    final int? selectedCategoryId,
-    final AppException? loadError,
-    final AppException? productsError,
-  }) = _$InitialImpl;
 
-  @override
-  HomeStatus get status;
-  @override
-  List<CategoryResponse> get categories;
-  @override
-  List<ProductResponse> get products;
-  @override
-  int? get selectedCategoryId;
-
-  /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
-  @override
-  AppException? get loadError;
-
-  /// Lỗi khi đổi danh mục: chỉ khối "Hàng mới" hiện lỗi, phần còn lại của trang giữ nguyên.
-  @override
-  AppException? get productsError;
-
-  /// Create a copy of HomeState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$InitialImplCopyWith<_$InitialImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+// dart format on

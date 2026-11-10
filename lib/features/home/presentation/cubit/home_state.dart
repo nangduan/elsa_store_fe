@@ -10,7 +10,7 @@ extension HomeStatusX on HomeStatus {
 }
 
 @freezed
-class HomeState with _$HomeState {
+abstract class HomeState with _$HomeState {
   const factory HomeState({
     @Default(HomeStatus.initial) HomeStatus status,
     @Default([]) List<CategoryResponse> categories,

@@ -48,7 +48,10 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/elsa-store/api
 ```
 
 Mỗi khi sửa lớp có `@RoutePage`, `@injectable`, `@RestApi` hoặc `@freezed`, chạy lại
-build_runner (hoặc để `dart run build_runner watch` chạy nền). Thêm plugin có mã native
+build_runner (hoặc để `dart run build_runner watch` chạy nền). Bộ sinh mã phải đủ mới để đọc được cú pháp Dart 3.13 của
+Flutter 3.47 (bản cũ dừng ở `analyzer` 7 báo `Missing implementation of visitDotShorthandPropertyAccess` rồi treo):
+build_runner 2.15, freezed 3 (class `@freezed` khai báo `abstract class X with _$X`), retrofit_generator 10 + retrofit
+4.10, injectable_generator 2.11, auto_route_generator 10.3 (còn đi với auto_route 10). Thêm plugin có mã native
 (Firebase, app_links, connectivity_plus…) thì phải dừng hẳn app rồi `flutter run` lại — hot
 restart không nạp plugin mới.
 
