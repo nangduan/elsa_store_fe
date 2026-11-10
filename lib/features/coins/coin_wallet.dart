@@ -16,6 +16,7 @@ enum CoinEntryType {
   revoke('REVOKE', 'Thu lại xu'),
   reviewReward('REVIEW_REWARD', 'Thưởng đánh giá'),
   photoReward('PHOTO_REWARD', 'Thưởng đánh giá có ảnh'),
+  dailyCheckIn('DAILY_CHECK_IN', 'Điểm danh'),
   other('', 'Biến động xu');
 
   const CoinEntryType(this.value, this.label);
@@ -122,8 +123,58 @@ class CoinWallet {
   int get toNextTier => nextTierSpending == null ? 0 : (nextTierSpending! - spending).clamp(0, nextTierSpending!);
 }
 
+/// Điểm danh nhận xu: chuỗi 7 ngày (khớp BE `CheckInResponse`).
+class CheckInStatus {
+  const CheckInStatus({
+    required this.checkedInToday,
+    required this.streak,
+    required this.nextDay,
+    required this.nextReward,
+    required this.rewards,
+    required this.balance,
+    this.awarded,
+  });
+
+  final bool checkedInToday;
+
+  /// Số ngày liên tiếp (tính cả hôm nay nếu đã điểm danh); 0 khi chuỗi đã đứt.
+  final int streak;
+
+  /// Ngày thứ mấy của chuỗi ở lần điểm danh kế tiếp (hôm nay, hoặc ngày mai nếu đã điểm danh).
+  final int nextDay;
+  final int nextReward;
+
+  /// Xu của ngày 1 → 7.
+  final List<int> rewards;
+  final int balance;
+
+  /// Xu vừa nhận (chỉ có ngay sau khi điểm danh).
+  final int? awarded;
+
+  /// Số ô đã tô trong dải 7 ngày của vòng hiện tại. Hôm qua xong ngày 7 thì hôm nay là vòng mới (chưa tô ô nào).
+  int get doneDays => checkedInToday ? streak : (nextDay == 1 ? 0 : streak);
+
+  /// Ô "hôm nay" cần điểm danh (1–7), `null` khi hôm nay đã điểm danh.
+  int? get todayDay => checkedInToday ? null : nextDay;
+
+  factory CheckInStatus.fromJson(Json json) => CheckInStatus(
+        checkedInToday: json['checkedInToday'] == true,
+        streak: json.integer('streak'),
+        nextDay: json.integer('nextDay'),
+        nextReward: json.integer('nextReward'),
+        rewards: [for (final r in (json['rewards'] as List? ?? const [])) (r as num).toInt()],
+        balance: json.integer('balance'),
+        awarded: json.intOrNull('awarded'),
+      );
+}
+
 abstract interface class CoinRepository {
   Future<CoinWallet> wallet({required int page, required int size});
+
+  Future<CheckInStatus> checkInStatus();
+
+  /// Điểm danh hôm nay; đã điểm danh rồi thì BE báo lỗi 1030.
+  Future<CheckInStatus> checkIn();
 }
 
 @RestApi()
@@ -132,6 +183,12 @@ abstract class CoinApi {
 
   @GET('/coins/me')
   Future<ApiResponse> mine(@Query('page') int page, @Query('size') int size);
+
+  @GET('/coins/check-in')
+  Future<ApiResponse> checkInStatus();
+
+  @POST('/coins/check-in')
+  Future<ApiResponse> checkIn();
 }
 
 @module
@@ -172,4 +229,10 @@ class CoinRepositoryImpl implements CoinRepository {
   @override
   Future<CoinWallet> wallet({required int page, required int size}) async =>
       (await _api.mine(page, size)).parse(walletFromJson);
+
+  @override
+  Future<CheckInStatus> checkInStatus() async => (await _api.checkInStatus()).parse(CheckInStatus.fromJson);
+
+  @override
+  Future<CheckInStatus> checkIn() async => (await _api.checkIn()).parse(CheckInStatus.fromJson);
 }

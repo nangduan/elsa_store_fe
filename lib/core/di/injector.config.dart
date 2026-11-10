@@ -164,6 +164,7 @@ import 'package:flutter_skeleton/features/checkout/presentation/address/address_
     as _i444;
 import 'package:flutter_skeleton/features/checkout/presentation/checkout_cubit.dart'
     as _i1059;
+import 'package:flutter_skeleton/features/coins/check_in_card.dart' as _i625;
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart' as _i100;
 import 'package:flutter_skeleton/features/coins/coins_screen.dart' as _i144;
 import 'package:flutter_skeleton/features/customer/data/datasources/customer_api.dart'
@@ -666,6 +667,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1067.AdminProductApi>(),
         gh<_i128.DioClient>(),
       ),
+    );
+    gh.factory<_i625.CheckInCubit>(
+      () => _i625.CheckInCubit(gh<_i100.CoinRepository>()),
     );
     gh.factory<_i144.CoinsCubit>(
       () => _i144.CoinsCubit(gh<_i100.CoinRepository>()),

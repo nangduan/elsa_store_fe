@@ -110,6 +110,7 @@ abstract final class ErrorStrings {
     ('linkValue: search keyword is required', 'Nhập từ khoá tìm kiếm cho banner.'),
     ('linkValue: must be an id', 'Mã liên kết phải là số.'),
     ('endsAt must be after startsAt', 'Thời gian kết thúc phải sau thời gian bắt đầu.'),
+    ('Already checked in today', 'Hôm nay bạn đã điểm danh rồi, quay lại vào ngày mai nhé.'),
     ('You still have orders in progress', 'Bạn còn đơn hàng đang xử lý. Hãy chờ đơn hoàn thành hoặc huỷ đơn rồi xoá tài khoản.'),
     ('not found', notFound),
   ];

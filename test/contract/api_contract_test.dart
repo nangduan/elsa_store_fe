@@ -30,6 +30,7 @@ import 'package:flutter_skeleton/features/chat/domain/repositories/chat_reposito
 import 'package:flutter_skeleton/features/chat/quick_replies.dart';
 import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
+import 'package:flutter_skeleton/core/network/app_exception.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
 import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
@@ -634,5 +635,28 @@ void main() {
     final suggested = await highlights.forYou([productId]);
     expect(suggested.map((p) => p.id), isNot(contains(productId)));
     expect(suggested.map((p) => p.id), containsAll(related.where((p) => p.categoryId == related.first.categoryId).map((p) => p.id).take(1)));
+  }, skip: !_enabled);
+
+  test('Điểm danh nhận xu: ngày 1 +50 xu, lần hai trong ngày bị chặn bằng câu tiếng Việt', () async {
+    await getIt<AuthRepository>().register(
+      RegisterRequest(
+        username: 'cc$suffix',
+        password: '123456',
+        email: 'cc$suffix@example.com',
+        phone: '0934$suffix',
+        fullName: 'Khách Điểm Danh',
+      ),
+    );
+    await loginAs('cc$suffix');
+    final coins = getIt<CoinRepository>();
+    final before = await coins.checkInStatus();
+    expect((before.checkedInToday, before.nextDay, before.nextReward, before.rewards.length), (false, 1, 50, 7));
+    final done = await coins.checkIn();
+    expect((done.awarded, done.checkedInToday, done.streak, done.balance), (50, true, 1, 50));
+    final error = await coins.checkIn().then<Object?>((_) => null, onError: (Object e) => e);
+    expect(error, isNotNull);
+    expect(AppException.from(error!).message, contains('đã điểm danh'));
+    final wallet = await coins.wallet(page: 0, size: 5);
+    expect(wallet.history.items.first.type, CoinEntryType.dailyCheckIn);
   }, skip: !_enabled);
 }

@@ -197,7 +197,7 @@ class _ProfileView extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.monetization_on_outlined, color: AppColors.primary),
                     title: const Text('Xu của tôi'),
-                    subtitle: const Text('Nhận xu khi đơn hoàn thành, dùng xu giảm giá'),
+                    subtitle: const Text('Điểm danh mỗi ngày, nhận xu khi đơn hoàn thành'),
                     trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary),
                     onTap: () => router.push(const CoinsRoute()),
                   ),

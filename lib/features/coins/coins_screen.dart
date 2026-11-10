@@ -10,6 +10,7 @@ import '../../core/di/injector.dart';
 import '../../core/network/paged.dart';
 import '../../core/style/style.dart';
 import '../../core/utils/formatters.dart';
+import 'check_in_card.dart';
 import 'coin_wallet.dart';
 
 /// Lịch sử xu theo trang; [summary] giữ số dư và quy tắc của lần tải gần nhất.
@@ -41,8 +42,11 @@ class CoinsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<CoinsCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<CoinsCubit>()..load()),
+        BlocProvider(create: (_) => getIt<CheckInCubit>()..load()),
+      ],
       child: Builder(
         builder: (context) {
           final cubit = context.read<CoinsCubit>();
@@ -50,6 +54,8 @@ class CoinsScreen extends StatelessWidget {
             title: 'Xu của tôi',
             body: Column(
               children: [
+                // Điểm danh xong thì tải lại số dư và lịch sử xu.
+                CheckInCard(onCheckedIn: cubit.load),
                 ValueListenableBuilder<CoinWallet?>(
                   valueListenable: cubit.summary,
                   builder: (context, wallet, _) => wallet == null
@@ -231,6 +237,7 @@ class _EntryTile extends StatelessWidget {
               CoinEntryType.revoke => Icons.assignment_return_outlined,
               CoinEntryType.reviewReward => Icons.rate_review_outlined,
               CoinEntryType.photoReward => Icons.add_a_photo_outlined,
+              CoinEntryType.dailyCheckIn => Icons.event_available_rounded,
               CoinEntryType.other => Icons.monetization_on_outlined,
             },
             color: plus ? AppColors.success : AppColors.danger,

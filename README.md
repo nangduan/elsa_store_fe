@@ -161,6 +161,10 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   1 xu = 1đ; đổi mã giảm giá vẫn giữ lựa chọn), dòng "Dùng N xu" trong tổng tiền và dòng "Nhận +N xu khi đơn hoàn thành".
   Chi tiết đơn tách dòng xu khỏi khoản giảm giá và ghi xu đã / sẽ nhận. Tài khoản → **Xu của tôi** (`CoinsScreen`,
   `/coins`): số dư, quy tắc, lịch sử nhận / dùng / hoàn / thu lại (cuộn tải thêm).
+- **Điểm danh nhận xu** (`CheckInCard`, `CheckInCubit`): đầu màn Xu của tôi là dải 7 ngày (50, 50, 100, 100, 150, 150,
+  500 xu) — ô đã nhận tô màu, ô "Hôm nay" viền cam; nút **Điểm danh +N xu** gọi `POST /coins/check-in`, xong báo "+N xu"
+  và tải lại số dư / lịch sử (loại "Điểm danh"). Đã điểm danh thì hiện "Quay lại ngày mai để nhận +N xu". BE lỗi thì ẩn
+  khối này, phần còn lại của màn vẫn dùng được. Bỏ lỡ một ngày thì chuỗi bắt đầu lại từ ngày 1.
 - **Hạng thành viên:** màn Xu của tôi có thẻ hạng (`TierCard`: Thành viên / Bạc / Vàng / Kim cương, xu x1 / x1,5 / x2 / x3)
   với thanh tiến độ "còn … để lên hạng …" và nút **Quyền lợi** mở bảng các hạng; số % nhận xu ở thẻ số dư theo hạng.
   Lên hạng thì nhận thông báo "Chúc mừng bạn lên hạng …", chạm mở thẳng màn Xu (`elsastore://coins`).
