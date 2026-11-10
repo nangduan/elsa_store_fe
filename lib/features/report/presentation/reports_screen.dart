@@ -269,6 +269,14 @@ class _ReportsViewState extends State<_ReportsView> {
                         ? Text('Tồn kho đang ổn định.', style: AppTextStyles.bodySmall)
                         : Column(children: [for (final item in bundle.lowStock) _LowStockRow(item: item)]),
                   ),
+                  _Section(
+                    title: 'Hàng chậm bán',
+                    note: 'Còn tồn kho mà ${ReportBundle.slowMoverDays} ngày qua không có đơn nào (không theo kỳ đang '
+                        'chọn), vốn nằm trong kho nhiều nhất trước — cân nhắc giảm giá để xả hàng.',
+                    child: bundle.slowMovers.isEmpty
+                        ? Text('Không có hàng tồn lâu không bán.', style: AppTextStyles.bodySmall)
+                        : Column(children: [for (final item in bundle.slowMovers) _SlowMoverRow(item: item)]),
+                  ),
                   Text(
                     'Doanh thu tính trên các đơn đã hoàn thành, ghi nhận vào ngày hoàn thành. '
                     'Lợi nhuận gộp = doanh thu thực thu − giá vốn lúc bán.',
@@ -614,6 +622,49 @@ class _Section extends StatelessWidget {
             child,
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SlowMoverRow extends StatelessWidget {
+  const _SlowMoverRow({required this.item});
+
+  final SlowMover item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.productName, style: AppTextStyles.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  [if (item.variantLabel.isNotEmpty) item.variantLabel, 'Tồn ${Fmt.number(item.quantity)}', item.lastSaleText]
+                      .join(' · '),
+                  style: AppTextStyles.caption,
+                ),
+                if (item.hidden) Text('Đang ẩn với khách', style: AppTextStyles.caption.colored(AppColors.warning)),
+              ],
+            ),
+          ),
+          const Gap(AppSpacing.xs),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                item.stockValue > 0 ? Fmt.money(item.stockValue) : '—',
+                style: AppTextStyles.bodyStrong,
+              ),
+              Text(item.stockValue > 0 ? 'vốn tồn' : 'chưa có giá vốn', style: AppTextStyles.caption),
+            ],
+          ),
+        ],
       ),
     );
   }

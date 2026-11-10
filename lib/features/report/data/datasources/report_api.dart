@@ -76,6 +76,10 @@ abstract class ReportApi {
   @GET('/reports/low-stock')
   Future<ApiResponse> lowStock(@Query('storeId') int? storeId);
 
+  /// Còn tồn kho mà `days` ngày không bán được, vốn tồn nhiều nhất trước.
+  @GET('/reports/slow-movers')
+  Future<ApiResponse> slowMovers(@Query('days') int days, @Query('limit') int limit, @Query('storeId') int? storeId);
+
   @GET('/reports/product-views')
   Future<ApiResponse> productViews(
     @Query('from') String from,

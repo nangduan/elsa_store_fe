@@ -381,6 +381,46 @@ class LowStockItem {
       [if ((color ?? '').isNotEmpty) color!, if ((size ?? '').isNotEmpty) size!].join(' · ');
 }
 
+/// Phân loại còn tồn kho mà lâu không bán được (BE `SlowMoverResponse`).
+class SlowMover {
+  const SlowMover({
+    required this.productVariantId,
+    required this.productName,
+    required this.quantity,
+    required this.stockValue,
+    this.productId,
+    this.color,
+    this.size,
+    this.sku,
+    this.lastSoldAt,
+    this.daysSinceLastSale,
+    this.hidden = false,
+  });
+
+  final int? productId;
+  final int productVariantId;
+  final String productName;
+  final String? color;
+  final String? size;
+  final String? sku;
+  final int quantity;
+
+  /// Vốn đang nằm trong kho = tồn × giá vốn (0 khi chưa có giá vốn).
+  final double stockValue;
+
+  /// `null` = chưa bán lần nào.
+  final DateTime? lastSoldAt;
+  final int? daysSinceLastSale;
+
+  /// Cửa hàng đang ẩn sản phẩm này với khách.
+  final bool hidden;
+
+  String get variantLabel =>
+      [if ((color ?? '').isNotEmpty) color!, if ((size ?? '').isNotEmpty) size!].join(' · ');
+
+  String get lastSaleText => daysSinceLastSale == null ? 'Chưa bán lần nào' : 'Bán lần cuối $daysSinceLastSale ngày trước';
+}
+
 /// Toàn bộ số liệu của một kỳ báo cáo.
 class ReportBundle {
   const ReportBundle({
@@ -395,6 +435,7 @@ class ReportBundle {
     this.breakdown = const RevenueBreakdown(),
     this.stores = const [],
     this.productViews = const [],
+    this.slowMovers = const [],
   });
 
   final RevenueSummary summary;
@@ -412,4 +453,9 @@ class ReportBundle {
 
   /// Sản phẩm được xem nhiều nhất kèm chuyển đổi.
   final List<ProductViewStat> productViews;
+
+  /// Hàng còn tồn mà [slowMoverDays] ngày không bán được (không theo kỳ đang chọn).
+  final List<SlowMover> slowMovers;
+
+  static const slowMoverDays = 30;
 }

@@ -139,6 +139,20 @@ abstract final class ReportModels {
         ratingCount: json.integer('ratingCount'),
       );
 
+  static SlowMover slowMover(Json json) => SlowMover(
+        productId: json.intOrNull('productId'),
+        productVariantId: json.integer('productVariantId'),
+        productName: json.str('productName', 'Sản phẩm'),
+        color: json.strOrNull('color'),
+        size: json.strOrNull('size'),
+        sku: json.strOrNull('sku'),
+        quantity: json.integer('quantity'),
+        stockValue: json.decimal('stockValue'),
+        lastSoldAt: json.dateTime('lastSoldAt'),
+        daysSinceLastSale: json.intOrNull('daysSinceLastSale'),
+        hidden: json.flag('hidden'),
+      );
+
   static LowStockItem lowStock(Json json) => LowStockItem(
         productVariantId: json.integer('productVariantId'),
         productName: json.str('productName'),
