@@ -326,8 +326,13 @@ void main() {
     expect(page.items.any((o) => o.id == orderId), isTrue);
     expect((await orders.counts())['CHUA_XAC_NHAN'], greaterThanOrEqualTo(1));
     await orders.updateStatus(orderId, 'DA_XAC_NHAN');
-    final shipping = await orders.updateStatus(orderId, 'DANG_GIAO');
+    final shipping = await orders.updateStatus(orderId, 'DANG_GIAO', carrier: 'GHN', trackingCode: 'ghn$suffix');
     expect(shipping.isShipping, isTrue);
+    expect(shipping.shippingCarrier, 'GHN');
+    expect(shipping.trackingCode, 'GHN$suffix', reason: 'BE viết hoa mã vận đơn');
+    final fixed = await orders.updateTracking(orderId, carrier: 'Giao Hàng Nhanh', trackingCode: 'GHN${suffix}X');
+    expect(fixed.shippingCarrier, 'Giao Hàng Nhanh');
+    expect(fixed.trackingCode, 'GHN${suffix}X');
 
     final customers = getIt<CustomerRepository>();
     final walkIn = await customers.create(CustomerInput(fullName: 'Khách lẻ $suffix', phone: '0944$suffix'));

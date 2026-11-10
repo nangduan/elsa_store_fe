@@ -54,6 +54,12 @@ class OrderResponse {
   /// Lý do huỷ (khi đơn đã huỷ và người huỷ có nhập).
   final String? cancelReason;
 
+  /// Đơn vị vận chuyển và mã vận đơn cửa hàng nhập khi giao (có thể trống).
+  final String? shippingCarrier;
+  final String? trackingCode;
+
+  bool get hasTracking => (shippingCarrier ?? '').isNotEmpty || (trackingCode ?? '').isNotEmpty;
+
   /// Xu đã dùng cho đơn (đã gồm trong [discountAmount]).
   final int? coinsUsed;
 
@@ -96,6 +102,8 @@ class OrderResponse {
     this.handledByName,
     this.allowedNextStatuses,
     this.cancelReason,
+    this.shippingCarrier,
+    this.trackingCode,
     this.coinsUsed,
     this.coinsEarned,
     this.coinsReward,
@@ -166,6 +174,8 @@ class OrderResponse {
       handledByName: json.strOrNull('handledByName'),
       allowedNextStatuses: rawAllowed is List ? rawAllowed.map((e) => e.toString()).toList() : null,
       cancelReason: json.strOrNull('cancelReason'),
+      shippingCarrier: json.strOrNull('shippingCarrier'),
+      trackingCode: json.strOrNull('trackingCode'),
       coinsUsed: json.intOrNull('coinsUsed'),
       coinsEarned: json.intOrNull('coinsEarned'),
       coinsReward: json.intOrNull('coinsReward'),

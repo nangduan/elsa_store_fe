@@ -40,6 +40,7 @@ Future<void> _pump(WidgetTester tester, Role role, Map<String, dynamic> order) a
         UpdateOrderStatusUseCase(repo),
         UpdateOrderPaymentUseCase(repo),
         DeleteOrderUseCase(repo),
+        UpdateOrderTrackingUseCase(repo),
       ));
   getIt.registerSingleton<SessionCubit>(_Signed(role));
   addTearDown(() async => getIt.reset());

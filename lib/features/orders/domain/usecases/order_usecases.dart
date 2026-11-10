@@ -34,8 +34,18 @@ class UpdateOrderStatusUseCase {
 
   final OrderRepository _repository;
 
-  Future<OrderResponse> call(int id, String status, {String? reason}) =>
-      _repository.updateStatus(id, status, reason: reason);
+  Future<OrderResponse> call(int id, String status, {String? reason, String? carrier, String? trackingCode}) =>
+      _repository.updateStatus(id, status, reason: reason, carrier: carrier, trackingCode: trackingCode);
+}
+
+@injectable
+class UpdateOrderTrackingUseCase {
+  const UpdateOrderTrackingUseCase(this._repository);
+
+  final OrderRepository _repository;
+
+  Future<OrderResponse> call(int id, {String? carrier, String? trackingCode}) =>
+      _repository.updateTracking(id, carrier: carrier, trackingCode: trackingCode);
 }
 
 @injectable

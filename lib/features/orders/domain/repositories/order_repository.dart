@@ -20,8 +20,12 @@ abstract class OrderRepository {
     int? paymentMethod,
   });
 
-  /// [reason]: lý do huỷ, gửi kèm thông báo cho khách / cửa hàng.
-  Future<OrderResponse> updateStatus(int id, String status, {String? reason});
+  /// [reason]: lý do huỷ, gửi kèm thông báo cho khách / cửa hàng. [carrier] / [trackingCode]: chỉ khi chuyển sang
+  /// đang giao.
+  Future<OrderResponse> updateStatus(int id, String status, {String? reason, String? carrier, String? trackingCode});
+
+  /// Sửa đơn vị vận chuyển / mã vận đơn của đơn đang giao.
+  Future<OrderResponse> updateTracking(int id, {String? carrier, String? trackingCode});
 
   Future<OrderResponse> updatePaymentStatus(int id, String paymentStatus);
 

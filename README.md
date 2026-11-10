@@ -180,6 +180,11 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   đơn vị vận chuyển** (đơn tại quầy không có bước này), rồi **Đã giao xong**; giao không thành thì huỷ để hàng về kho.
   Khách thấy nút **Đã nhận được hàng** khi đơn đang giao. Danh sách đơn có thêm bộ lọc "Đang giao", tổng quan có dòng
   "Đơn đang giao" trong Việc cần làm.
+- **Mã vận đơn** (`TrackingSheet`, `TrackingCard`): bấm **Giao cho đơn vị vận chuyển** mở sheet chọn đơn vị (GHN, GHTK,
+  Viettel Post, J&T, SPX, VNPost, Ninja Van, tự giao hoặc tự nhập) và mã vận đơn (không bắt buộc; chỉ chữ không dấu,
+  số và `- _ . /`, tự viết hoa) — sheet này cũng là bước xác nhận giao. Chi tiết đơn có khối **Vận chuyển** (đơn vị, mã,
+  nút sao chép mã); phía cửa hàng có nút **Sửa / Nhập mã** khi đơn đang giao (`PUT /orders/{id}/tracking`, khách nhận
+  thông báo mã mới). Đơn hoàn thành vẫn giữ mã để khách tra lại.
 - **Huỷ đơn kèm lý do** (`CancelReasonSheet`): khách và cửa hàng chọn lý do gợi ý hoặc tự nhập (≤ 255 ký tự) — sheet này
   cũng là bước xác nhận huỷ. Lý do hiện ở đầu chi tiết đơn và trong thông báo gửi bên kia.
 - **Hành trình đơn hàng** (`OrderTimelineView`): các mốc mới nhất ở trên, kèm giờ và ai làm ("Bạn" / "Cửa hàng" phía

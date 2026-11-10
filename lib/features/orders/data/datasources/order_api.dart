@@ -35,12 +35,19 @@ abstract class OrderApi {
   Future<ApiResponse> createOrder(@Body() CreateOrderRequest body);
 
   /// `status`: CHUA_XAC_NHAN, DA_XAC_NHAN, DANG_GIAO, HOAN_THANH, DA_HUY. `reason`: lý do huỷ (tuỳ chọn).
+  /// `carrier` / `trackingCode`: đơn vị vận chuyển + mã vận đơn, chỉ gửi khi chuyển sang DANG_GIAO.
   @PUT('/orders/{id}/status')
   Future<ApiResponse> updateStatus(
     @Path('id') int id,
     @Query('status') String status, {
     @Query('reason') String? reason,
+    @Query('carrier') String? carrier,
+    @Query('trackingCode') String? trackingCode,
   });
+
+  /// Sửa đơn vị vận chuyển / mã vận đơn của đơn đang giao: `{carrier, trackingCode}` (trống để xoá).
+  @PUT('/orders/{id}/tracking')
+  Future<ApiResponse> updateTracking(@Path('id') int id, @Body() Map<String, dynamic> body);
 
   /// `paymentStatus`: CHUA_THANH_TOAN, CHO_THANH_TOAN, DA_THANH_TOAN, THAT_BAI.
   @PUT('/orders/{id}/status')

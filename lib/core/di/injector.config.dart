@@ -1145,6 +1145,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i466.UpdateOrderStatusUseCase>(
       () => _i466.UpdateOrderStatusUseCase(gh<_i825.OrderRepository>()),
     );
+    gh.factory<_i466.UpdateOrderTrackingUseCase>(
+      () => _i466.UpdateOrderTrackingUseCase(gh<_i825.OrderRepository>()),
+    );
     gh.factory<_i466.UpdateOrderPaymentUseCase>(
       () => _i466.UpdateOrderPaymentUseCase(gh<_i825.OrderRepository>()),
     );
@@ -1176,14 +1179,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1025.StockOverviewCubit>(
       () => _i1025.StockOverviewCubit(gh<_i425.GetStockOverview>()),
-    );
-    gh.factory<_i260.OrderDetailCubit>(
-      () => _i260.OrderDetailCubit(
-        gh<_i466.GetOrderUseCase>(),
-        gh<_i466.UpdateOrderStatusUseCase>(),
-        gh<_i466.UpdateOrderPaymentUseCase>(),
-        gh<_i466.DeleteOrderUseCase>(),
-      ),
     );
     gh.factory<_i366.ProfileCubit>(
       () => _i366.ProfileCubit(gh<_i719.GetMyProfile>()),
@@ -1271,6 +1266,15 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i50.CustomersCubit(
         gh<_i937.GetCustomers>(),
         gh<_i937.DeleteCustomer>(),
+      ),
+    );
+    gh.factory<_i260.OrderDetailCubit>(
+      () => _i260.OrderDetailCubit(
+        gh<_i466.GetOrderUseCase>(),
+        gh<_i466.UpdateOrderStatusUseCase>(),
+        gh<_i466.UpdateOrderPaymentUseCase>(),
+        gh<_i466.DeleteOrderUseCase>(),
+        gh<_i466.UpdateOrderTrackingUseCase>(),
       ),
     );
     gh.factory<_i817.SearchCategoriesCubit>(

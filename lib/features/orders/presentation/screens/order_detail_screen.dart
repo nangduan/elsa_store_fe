@@ -23,17 +23,19 @@ import '../../domain/usecases/order_usecases.dart';
 import '../widgets/cancel_reason_sheet.dart';
 import '../widgets/order_timeline_view.dart';
 import '../widgets/order_widgets.dart';
+import '../widgets/tracking_sheet.dart';
 import '../../../review/domain/review.dart';
 import '../../../review/presentation/widgets/review_form_sheet.dart';
 
 @injectable
 class OrderDetailCubit extends LoadCubit<OrderResponse> {
-  OrderDetailCubit(this._get, this._status, this._payment, this._delete);
+  OrderDetailCubit(this._get, this._status, this._payment, this._delete, this._tracking);
 
   final GetOrderUseCase _get;
   final UpdateOrderStatusUseCase _status;
   final UpdateOrderPaymentUseCase _payment;
   final DeleteOrderUseCase _delete;
+  final UpdateOrderTrackingUseCase _tracking;
 
   int? _id;
 
@@ -45,8 +47,11 @@ class OrderDetailCubit extends LoadCubit<OrderResponse> {
   @override
   Future<void> load() => guard(() => _get(_id!));
 
-  Future<ActionResult<OrderResponse>> setStatus(String status, {String? reason}) =>
-      _apply(() => _status(_id!, status, reason: reason));
+  Future<ActionResult<OrderResponse>> setStatus(String status, {String? reason, String? carrier, String? trackingCode}) =>
+      _apply(() => _status(_id!, status, reason: reason, carrier: carrier, trackingCode: trackingCode));
+
+  Future<ActionResult<OrderResponse>> setTracking({String? carrier, String? trackingCode}) =>
+      _apply(() => _tracking(_id!, carrier: carrier, trackingCode: trackingCode));
 
   Future<ActionResult<OrderResponse>> setPayment(String paymentStatus) =>
       _apply(() => _payment(_id!, paymentStatus));
@@ -132,6 +137,30 @@ class _DetailViewState extends State<_DetailView> {
     final reason = await CancelReasonSheet.show(context, customer: customer);
     if (reason == null || !mounted) return;
     await _run(() => context.read<OrderDetailCubit>().setStatus('DA_HUY', reason: reason), success: 'Đã huỷ đơn hàng');
+  }
+
+  /// Sheet nhập đơn vị + mã vận đơn cũng là bước xác nhận "bắt đầu giao".
+  Future<void> _ship() async {
+    final input = await TrackingSheet.show(context, shipping: true);
+    if (input == null || !mounted) return;
+    await _run(
+      () => context.read<OrderDetailCubit>().setStatus('DANG_GIAO', carrier: input.carrier, trackingCode: input.code),
+      success: 'Đơn đang được giao',
+    );
+  }
+
+  Future<void> _editTracking(OrderResponse order) async {
+    final input = await TrackingSheet.show(
+      context,
+      shipping: false,
+      carrier: order.shippingCarrier,
+      code: order.trackingCode,
+    );
+    if (input == null || !mounted) return;
+    await _run(
+      () => context.read<OrderDetailCubit>().setTracking(carrier: input.carrier, trackingCode: input.code),
+      success: 'Đã lưu mã vận đơn',
+    );
   }
 
   Future<void> _payAgain(OrderResponse order) async {
@@ -224,12 +253,7 @@ class _DetailViewState extends State<_DetailView> {
           label: 'Giao cho đơn vị vận chuyển',
           icon: Icons.local_shipping_outlined,
           expand: true,
-          onPressed: () => _run(
-            () => cubit.setStatus('DANG_GIAO'),
-            success: 'Đơn đang được giao',
-            confirmTitle: 'Bắt đầu giao đơn này?',
-            confirmMessage: 'Khách sẽ được báo đơn đang trên đường giao.',
-          ),
+          onPressed: _ship,
         ),
       if (can('HOAN_THANH', order.isConfirmed || order.isShipping))
         AppButton(
@@ -313,6 +337,15 @@ class _DetailViewState extends State<_DetailView> {
                         const NoticeBanner(
                           text: 'Đơn đang trên đường giao. Nhận được hàng rồi thì bấm "Đã nhận được hàng" ở cuối trang.',
                           icon: Icons.local_shipping_outlined,
+                        ),
+                      ],
+                      // Vận chuyển: có mã thì ai cũng thấy; đang giao thì cửa hàng nhập / sửa được.
+                      if (order.hasTracking || (order.isShipping && storeSide && !_role.isAdmin)) ...[
+                        const Gap(AppSpacing.sm),
+                        TrackingCard(
+                          carrier: order.shippingCarrier,
+                          code: order.trackingCode,
+                          onEdit: order.isShipping && _role.isStoreRole ? () => _editTracking(order) : null,
                         ),
                       ],
                       const Gap(AppSpacing.md),

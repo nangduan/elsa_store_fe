@@ -64,8 +64,20 @@ class OrderRepositoryImpl implements OrderRepository {
           .parse(OrderResponse.fromJson);
 
   @override
-  Future<OrderResponse> updateStatus(int id, String status, {String? reason}) async =>
-      (await _api.updateStatus(id, status, reason: reason)).parse(OrderResponse.fromJson);
+  Future<OrderResponse> updateStatus(
+    int id,
+    String status, {
+    String? reason,
+    String? carrier,
+    String? trackingCode,
+  }) async =>
+      (await _api.updateStatus(id, status, reason: reason, carrier: carrier, trackingCode: trackingCode))
+          .parse(OrderResponse.fromJson);
+
+  @override
+  Future<OrderResponse> updateTracking(int id, {String? carrier, String? trackingCode}) async =>
+      (await _api.updateTracking(id, {'carrier': carrier, 'trackingCode': trackingCode}))
+          .parse(OrderResponse.fromJson);
 
   @override
   Future<OrderResponse> updatePaymentStatus(int id, String paymentStatus) async =>

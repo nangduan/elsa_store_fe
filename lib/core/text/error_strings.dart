@@ -164,6 +164,8 @@ abstract final class ErrorStrings {
     'orderId': 'Đơn hàng',
     'bankCode': 'Ngân hàng',
     'otp': 'Mã xác nhận',
+    'carrier': 'Đơn vị vận chuyển',
+    'trackingCode': 'Mã vận đơn',
   };
 
   /// Chuyển thông báo thô của BE thành câu tiếng Việt cho người dùng.
