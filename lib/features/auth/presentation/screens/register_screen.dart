@@ -24,6 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _referralController = TextEditingController();
   final _fullNameController = TextEditingController();
 
   bool _isPasswordVisible = false;
@@ -37,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passwordController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _referralController.dispose();
     _fullNameController.dispose();
     super.dispose();
   }
@@ -234,6 +236,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               });
                             },
                           ),
+                          const SizedBox(height: 16),
+
+                          _buildModernTextField(
+                            controller: _referralController,
+                            hint: 'Mã giới thiệu (nếu có)',
+                            icon: Icons.card_giftcard_rounded,
+                            optional: true,
+                          ),
 
                           const SizedBox(height: 40),
 
@@ -261,6 +271,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       email: _emailController.text.trim(),
                                       phone: _phoneController.text.trim(),
                                       fullName: _fullNameController.text.trim(),
+                                      referralCode: _referralController.text.trim().isEmpty
+                                          ? null
+                                          : _referralController.text.trim(),
                                     ),
                                   );
                                 }
@@ -287,9 +300,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                           const SizedBox(height: 30),
 
-                          // Footer
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          // Footer — Wrap để máy hẹp / chữ to thì xuống dòng thay vì tràn.
+                          Wrap(
+                            alignment: WrapAlignment.center,
                             children: [
                               Text(
                                 "Đã có tài khoản? ",
@@ -330,6 +343,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     bool isVisible = false,
     VoidCallback? onVisibilityToggle,
     TextInputType inputType = TextInputType.text,
+    bool optional = false,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -375,6 +389,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           contentPadding: const EdgeInsets.symmetric(vertical: 18),
         ),
         validator: (value) {
+          if (optional && (value == null || value.trim().isEmpty)) return null;
           if (value == null || value.isEmpty) {
             return 'Vui lòng nhập $hint';
           }

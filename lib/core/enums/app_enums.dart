@@ -142,6 +142,9 @@ enum NotificationType {
 
   /// Cho khách: đơn đang giao đã lâu — nhắc bấm "Đã nhận hàng" trước khi đơn tự hoàn thành.
   orderDeliveryCheck('ORDER_DELIVERY_CHECK'),
+
+  /// Cho khách: nhận xu giới thiệu bạn bè (người mời và người được mời).
+  referralReward('REFERRAL_REWARD'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

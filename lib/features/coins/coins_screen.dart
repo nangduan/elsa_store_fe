@@ -238,6 +238,7 @@ class _EntryTile extends StatelessWidget {
               CoinEntryType.reviewReward => Icons.rate_review_outlined,
               CoinEntryType.photoReward => Icons.add_a_photo_outlined,
               CoinEntryType.dailyCheckIn => Icons.event_available_rounded,
+              CoinEntryType.referralReward || CoinEntryType.referralWelcome => Icons.card_giftcard_rounded,
               CoinEntryType.other => Icons.monetization_on_outlined,
             },
             color: plus ? AppColors.success : AppColors.danger,

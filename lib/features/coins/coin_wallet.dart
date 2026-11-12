@@ -17,6 +17,8 @@ enum CoinEntryType {
   reviewReward('REVIEW_REWARD', 'Thưởng đánh giá'),
   photoReward('PHOTO_REWARD', 'Thưởng đánh giá có ảnh'),
   dailyCheckIn('DAILY_CHECK_IN', 'Điểm danh'),
+  referralReward('REFERRAL_REWARD', 'Thưởng giới thiệu bạn bè'),
+  referralWelcome('REFERRAL_WELCOME', 'Quà chào mừng bạn mới'),
   other('', 'Biến động xu');
 
   const CoinEntryType(this.value, this.label);

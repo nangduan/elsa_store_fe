@@ -10,12 +10,17 @@ class RegisterRequest {
   final String phone;
   final String fullName;
 
+  /// Mã giới thiệu của bạn bè (tuỳ chọn).
+  @JsonKey(includeIfNull: false)
+  final String? referralCode;
+
   RegisterRequest({
     required this.username,
     required this.password,
     required this.email,
     required this.phone,
     required this.fullName,
+    this.referralCode,
   });
 
   factory RegisterRequest.fromJson(Map<String, dynamic> json) =>

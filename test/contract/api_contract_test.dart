@@ -32,6 +32,7 @@ import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:flutter_skeleton/core/network/app_exception.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
+import 'package:flutter_skeleton/features/referral/referral.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
 import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
 import 'package:flutter_skeleton/features/home/data/banners_data.dart';
@@ -658,5 +659,39 @@ void main() {
     expect(AppException.from(error!).message, contains('đã điểm danh'));
     final wallet = await coins.wallet(page: 0, size: 5);
     expect(wallet.history.items.first.type, CoinEntryType.dailyCheckIn);
+  }, skip: !_enabled);
+
+  test('Giới thiệu bạn bè: đăng ký bằng mã, người mời thấy bạn đã mời; mã sai báo câu tiếng Việt', () async {
+    await loginAs('cc$suffix');
+    final referrals = getIt<ReferralRepository>();
+    final mine = await referrals.mine();
+    expect(mine.code.length, 6);
+    expect((mine.referrerReward, mine.friendReward, mine.invited), (5000, 2000, 0));
+
+    final wrong = await getIt<AuthRepository>()
+        .register(RegisterRequest(
+          username: 'cr$suffix',
+          password: '123456',
+          email: 'cr$suffix@example.com',
+          phone: '0935$suffix',
+          fullName: 'Bạn Được Mời',
+          referralCode: 'ZZZ999',
+        ))
+        .then<Object?>((_) => null, onError: (Object e) => e);
+    expect(AppException.from(wrong!).message, contains('Mã giới thiệu không đúng'));
+
+    await getIt<AuthRepository>().register(RegisterRequest(
+      username: 'cr$suffix',
+      password: '123456',
+      email: 'cr$suffix@example.com',
+      phone: '0935$suffix',
+      fullName: 'Bạn Được Mời',
+      referralCode: mine.code.toLowerCase(),
+    ));
+    await loginAs('cr$suffix');
+    final friend = await referrals.mine();
+    expect((friend.referredBy, friend.canApply), ('Khách Đ*** D***', false));
+    await loginAs('cc$suffix');
+    expect((await referrals.mine()).invited, 1);
   }, skip: !_enabled);
 }

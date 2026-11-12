@@ -165,6 +165,11 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   500 xu) — ô đã nhận tô màu, ô "Hôm nay" viền cam; nút **Điểm danh +N xu** gọi `POST /coins/check-in`, xong báo "+N xu"
   và tải lại số dư / lịch sử (loại "Điểm danh"). Đã điểm danh thì hiện "Quay lại ngày mai để nhận +N xu". BE lỗi thì ẩn
   khối này, phần còn lại của màn vẫn dùng được. Bỏ lỡ một ngày thì chuỗi bắt đầu lại từ ngày 1.
+- **Mời bạn bè** (`ReferralScreen`, `/referrals`, Tài khoản → Mời bạn bè): mã giới thiệu 6 ký tự, nút **Sao chép lời
+  mời** (đoạn văn kèm mã để dán vào Zalo / Messenger), số bạn đã mời / đã mua hàng / xu đã nhận, cách nhận thưởng (theo
+  quy tắc BE trả về), người đã giới thiệu mình (tên đã che); trong 7 ngày đầu khi chưa có đơn hoàn thành có ô **nhập mã
+  của bạn bè**. Màn đăng ký có ô "Mã giới thiệu (nếu có)" không bắt buộc. Loại xu "Thưởng giới thiệu bạn bè" / "Quà chào
+  mừng bạn mới", thông báo `REFERRAL_REWARD` mở màn Xu.
 - **Hạng thành viên:** màn Xu của tôi có thẻ hạng (`TierCard`: Thành viên / Bạc / Vàng / Kim cương, xu x1 / x1,5 / x2 / x3)
   với thanh tiến độ "còn … để lên hạng …" và nút **Quyền lợi** mở bảng các hạng; số % nhận xu ở thẻ số dư theo hạng.
   Lên hạng thì nhận thông báo "Chúc mừng bạn lên hạng …", chạm mở thẳng màn Xu (`elsastore://coins`).

@@ -303,6 +303,9 @@ import 'package:flutter_skeleton/features/question/domain/question.dart'
 import 'package:flutter_skeleton/features/question/presentation/question_cubits.dart'
     as _i666;
 import 'package:flutter_skeleton/features/recent/recently_viewed.dart' as _i674;
+import 'package:flutter_skeleton/features/referral/referral.dart' as _i923;
+import 'package:flutter_skeleton/features/referral/referral_screen.dart'
+    as _i490;
 import 'package:flutter_skeleton/features/report/data/datasources/report_api.dart'
     as _i283;
 import 'package:flutter_skeleton/features/report/data/repositories/report_repository_impl.dart'
@@ -390,6 +393,7 @@ extension GetItInjectableX on _i174.GetIt {
     final productImageApiModule = _$ProductImageApiModule();
     final promotionApiModule = _$PromotionApiModule();
     final questionApiModule = _$QuestionApiModule();
+    final referralApiModule = _$ReferralApiModule();
     final reportApiModule = _$ReportApiModule();
     final returnApiModule = _$ReturnApiModule();
     final reviewApiModule = _$ReviewApiModule();
@@ -520,6 +524,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i156.QuestionApi>(
       () => questionApiModule.questionApi(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i923.ReferralApi>(
+      () => referralApiModule.referralApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i283.ReportApi>(
       () => reportApiModule.reportApi(gh<_i361.Dio>()),
     );
@@ -628,6 +635,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i220.HomeHighlightsRepository>(
       () => _i220.HomeHighlightsRepositoryImpl(gh<_i220.HighlightsApi>()),
     );
+    gh.lazySingleton<_i923.ReferralRepository>(
+      () => _i923.ReferralRepositoryImpl(gh<_i923.ReferralApi>()),
+    );
     gh.lazySingleton<_i543.QuickReplyRepository>(
       () => _i543.QuickReplyRepositoryImpl(gh<_i543.QuickReplyApi>()),
     );
@@ -655,6 +665,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i707.NotificationSettingsCubit>(
       () => _i707.NotificationSettingsCubit(gh<_i521.NotificationRepository>()),
+    );
+    gh.factory<_i490.ReferralCubit>(
+      () => _i490.ReferralCubit(gh<_i923.ReferralRepository>()),
     );
     gh.factory<_i701.ProductDetailCubit>(
       () => _i701.ProductDetailCubit(gh<_i481.GetProductDetailUseCase>()),
@@ -1356,6 +1369,8 @@ class _$ProductImageApiModule extends _i193.ProductImageApiModule {}
 class _$PromotionApiModule extends _i1050.PromotionApiModule {}
 
 class _$QuestionApiModule extends _i156.QuestionApiModule {}
+
+class _$ReferralApiModule extends _i923.ReferralApiModule {}
 
 class _$ReportApiModule extends _i283.ReportApiModule {}
 

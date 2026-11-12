@@ -1736,6 +1736,22 @@ class QuickRepliesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ReferralScreen]
+class ReferralRoute extends PageRouteInfo<void> {
+  const ReferralRoute({List<PageRouteInfo>? children})
+    : super(ReferralRoute.name, initialChildren: children);
+
+  static const String name = 'ReferralRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReferralScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [RegisterScreen]
 class RegisterRoute extends PageRouteInfo<void> {
   const RegisterRoute({List<PageRouteInfo>? children})

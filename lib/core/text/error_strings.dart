@@ -111,6 +111,9 @@ abstract final class ErrorStrings {
     ('linkValue: must be an id', 'Mã liên kết phải là số.'),
     ('endsAt must be after startsAt', 'Thời gian kết thúc phải sau thời gian bắt đầu.'),
     ('Already checked in today', 'Hôm nay bạn đã điểm danh rồi, quay lại vào ngày mai nhé.'),
+    ('Referral code is invalid', 'Mã giới thiệu không đúng. Kiểm tra lại với bạn bè nhé.'),
+    ('Referral code can no longer be added',
+        'Chỉ nhập được mã giới thiệu trong 7 ngày đầu, trước khi có đơn hoàn thành.'),
     ('You still have orders in progress', 'Bạn còn đơn hàng đang xử lý. Hãy chờ đơn hoàn thành hoặc huỷ đơn rồi xoá tài khoản.'),
     ('not found', notFound),
   ];
@@ -167,6 +170,7 @@ abstract final class ErrorStrings {
     'otp': 'Mã xác nhận',
     'carrier': 'Đơn vị vận chuyển',
     'trackingCode': 'Mã vận đơn',
+    'referralCode': 'Mã giới thiệu',
   };
 
   /// Chuyển thông báo thô của BE thành câu tiếng Việt cho người dùng.
