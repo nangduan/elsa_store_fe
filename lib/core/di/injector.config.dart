@@ -780,6 +780,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i760.SuggestChatReply>(
       () => _i760.SuggestChatReply(gh<_i906.AiRepository>()),
     );
+    gh.factory<_i760.GetReportInsights>(
+      () => _i760.GetReportInsights(gh<_i906.AiRepository>()),
+    );
     gh.factory<_i760.GetAiStoreSettings>(
       () => _i760.GetAiStoreSettings(gh<_i906.AiRepository>()),
     );

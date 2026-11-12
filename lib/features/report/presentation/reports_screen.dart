@@ -13,6 +13,7 @@ import '../../../core/style/style.dart';
 import '../../../core/enums/app_enums.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../../core/utils/formatters.dart';
+import 'widgets/report_insight_card.dart';
 import 'widgets/sales_heatmap.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import '../domain/entities/report.dart';
@@ -120,6 +121,13 @@ class _ReportsViewState extends State<_ReportsView> {
                     const Gap(AppSpacing.sm),
                     _UncostedNotice(quantity: bundle.summary.uncostedQuantity),
                   ],
+                  const Gap(AppSpacing.md),
+                  ReportInsightCard(
+                    key: ValueKey('${cubit.range.from}|${cubit.range.to}|${cubit.storeId}'),
+                    from: cubit.range.from,
+                    to: cubit.range.to,
+                    storeId: cubit.storeId,
+                  ),
                   const Gap(AppSpacing.md),
                   _Section(
                     title: 'Doanh thu theo ${cubit.groupBy.label.toLowerCase()}',

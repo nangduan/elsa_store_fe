@@ -42,6 +42,30 @@ class AiStoreSettings extends Equatable {
   List<Object?> get props => [storeId, autoReply, aiEnabled, autoReplyDelaySeconds];
 }
 
+/// Nhận xét báo cáo của một kỳ (BE `ReportInsightResponse`).
+class ReportInsight extends Equatable {
+  const ReportInsight({
+    required this.summary,
+    this.highlights = const [],
+    this.actions = const [],
+    this.ai = false,
+    this.notice,
+  });
+
+  final String summary;
+  final List<String> highlights;
+  final List<String> actions;
+
+  /// true = mô hình AI viết; false = nhận xét tự động theo số liệu.
+  final bool ai;
+
+  /// Lý do dùng nhận xét tự động (chưa bật AI, AI bận, hỏi quá nhiều).
+  final String? notice;
+
+  @override
+  List<Object?> get props => [summary, highlights, actions, ai, notice];
+}
+
 /// Một lượt của trợ lý mua sắm, giữ trên máy (máy chủ không lưu).
 class AiTurn extends Equatable {
   const AiTurn({required this.fromUser, required this.content, this.products = const [], this.failed = false});

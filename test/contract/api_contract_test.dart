@@ -32,6 +32,7 @@ import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:flutter_skeleton/core/network/app_exception.dart';
 import 'package:flutter_skeleton/features/admin/data/product_import.dart';
+import 'package:flutter_skeleton/features/ai/domain/repositories/ai_repository.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/referral/referral.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
@@ -409,6 +410,11 @@ void main() {
     final targeted = await reports.setRevenueTarget(50000000);
     expect((targeted.monthTarget, targeted.neededPerDay! > 0), (50000000.0, true));
     expect((await reports.setRevenueTarget(null)).monthTarget, isNull);
+    // Nhận xét kỳ: có AI hay không đều có tóm tắt và việc nên làm (không AI thì kèm lời báo).
+    final insight = await getIt<AiRepository>().reportInsights(from: today, to: today);
+    expect(insight.summary, isNotEmpty);
+    expect(insight.actions, isNotEmpty);
+    expect(insight.ai || insight.notice != null, isTrue);
     expect(bundle.productViews.map((v) => v.productId), contains(productId), reason: 'khách đã mở trang sản phẩm');
     expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
     expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));

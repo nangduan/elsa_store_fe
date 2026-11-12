@@ -9,6 +9,9 @@ abstract interface class AiRepository {
 
   Future<AiSuggestion> suggestReply(int conversationId);
 
+  /// Nhận xét báo cáo kỳ [from]..[to]; không có AI thì BE trả nhận xét tự động.
+  Future<ReportInsight> reportInsights({required DateTime from, required DateTime to, int? storeId});
+
   Future<AiStoreSettings> settings();
 
   Future<AiStoreSettings> setAutoReply(bool autoReply);

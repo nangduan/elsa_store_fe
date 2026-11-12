@@ -10,6 +10,14 @@ abstract final class AiModels {
         handoffReason: json.strOrNull('handoffReason'),
       );
 
+  static ReportInsight insight(Json json) => ReportInsight(
+        summary: json.str('summary'),
+        highlights: [for (final v in (json['highlights'] as List? ?? const [])) '$v'],
+        actions: [for (final v in (json['actions'] as List? ?? const [])) '$v'],
+        ai: json.flag('ai'),
+        notice: json.strOrNull('notice'),
+      );
+
   static AiStoreSettings settings(Json json) => AiStoreSettings(
         storeId: json.integer('storeId'),
         autoReply: json.flag('autoReply'),

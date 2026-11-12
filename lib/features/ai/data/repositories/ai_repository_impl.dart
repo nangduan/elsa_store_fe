@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/network/json_reader.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/ai.dart';
 import '../../domain/repositories/ai_repository.dart';
 import '../datasources/ai_api.dart';
@@ -28,6 +29,15 @@ class AiRepositoryImpl implements AiRepository {
   @override
   Future<AiSuggestion> suggestReply(int conversationId) async =>
       (await _api.suggestReply(conversationId)).parse(AiModels.suggestion);
+
+  @override
+  Future<ReportInsight> reportInsights({required DateTime from, required DateTime to, int? storeId}) async =>
+      (await _api.reportInsights({
+        'from': Fmt.apiDate(from),
+        'to': Fmt.apiDate(to),
+        if (storeId != null) 'storeId': storeId,
+      }))
+          .parse(AiModels.insight);
 
   @override
   Future<AiStoreSettings> settings() async => (await _api.settings()).parse(AiModels.settings);

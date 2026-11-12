@@ -21,6 +21,10 @@ abstract class AiApi {
   @POST('/ai/conversations/{id}/suggest-reply')
   Future<ApiResponse> suggestReply(@Path('id') int conversationId);
 
+  /// Nhận xét báo cáo kỳ `{from, to, storeId?}` (chủ / quản lý; ADMIN).
+  @POST('/ai/report-insights')
+  Future<ApiResponse> reportInsights(@Body() Map<String, dynamic> body);
+
   @GET('/ai/store-settings')
   Future<ApiResponse> settings();
 

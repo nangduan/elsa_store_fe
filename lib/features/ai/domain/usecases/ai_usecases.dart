@@ -42,6 +42,16 @@ class SuggestChatReply {
 }
 
 @injectable
+class GetReportInsights {
+  const GetReportInsights(this._repository);
+
+  final AiRepository _repository;
+
+  Future<ReportInsight> call({required DateTime from, required DateTime to, int? storeId}) =>
+      _repository.reportInsights(from: from, to: to, storeId: storeId);
+}
+
+@injectable
 class GetAiStoreSettings {
   const GetAiStoreSettings(this._repository);
 

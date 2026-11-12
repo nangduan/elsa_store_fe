@@ -644,6 +644,9 @@ class _FakeAiRepository implements AiRepository {
   @override
   Future<AiStoreSettings> setAutoReply(bool autoReply) async =>
       AiStoreSettings(storeId: 7, autoReply: autoReply, aiEnabled: true, autoReplyDelaySeconds: 60);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 class _FakeAiApi implements AiApi {
@@ -667,4 +670,7 @@ class _FakeAiApi implements AiApi {
 
   @override
   Future<ApiResponse> updateSettings(Map<String, dynamic> body) => throw UnimplementedError();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
