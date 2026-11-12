@@ -229,6 +229,11 @@ không giới hạn), bật / tạm dừng. Sản phẩm được lưu cùng lú
 dấu ("giay" ra "Giày"); form sửa có công tắc **Đang bán** — tắt thì sản phẩm bị ẩn với khách (thẻ có nhãn ĐANG ẨN), BE
 giữ nguyên trạng thái khi app không gửi `status`.
 
+**Nhập từ Excel** (`ProductImportScreen`, `/products/import`, nút tải lên trên thanh tiêu đề màn Quản lý sản phẩm — chỉ
+chủ / quản lý): (1) **Tải tệp mẫu** (lưu `mau-nhap-san-pham.xlsx` bằng `FileSaver`), (2) **Chọn tệp Excel** (`SpreadsheetPicker`,
+chỉ .xlsx) — app gửi `dryRun=true` để xem trước: hợp lệ thì báo sẽ tạo bao nhiêu sản phẩm / phân loại / theo dõi kho, có
+lỗi thì liệt kê "Dòng N: …" và chưa ghi gì; (3) **Nhập vào cửa hàng** → đóng màn, danh sách sản phẩm tải lại.
+
 **Ảnh sản phẩm** (`ProductImagesScreen`, mở từ nút ảnh trên thẻ sản phẩm, khung ảnh trống "chạm để thêm" hoặc nút ảnh ở
 màn chi tiết sản phẩm): lưới bộ ảnh (tối đa 10), nhãn **Ảnh đại diện**; chạm ảnh để đặt làm ảnh đại diện hoặc gỡ (gỡ ảnh
 đại diện thì ảnh còn lại đầu tiên thay vào). **Thêm ảnh** chọn nhiều ảnh bằng `file_picker` (thư viện ảnh trên điện thoại,

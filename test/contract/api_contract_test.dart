@@ -31,6 +31,7 @@ import 'package:flutter_skeleton/features/chat/quick_replies.dart';
 import 'package:flutter_skeleton/features/checkout/domain/entities/checkout.dart';
 import 'package:flutter_skeleton/features/checkout/domain/repositories/checkout_repository.dart';
 import 'package:flutter_skeleton/core/network/app_exception.dart';
+import 'package:flutter_skeleton/features/admin/data/product_import.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/referral/referral.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
@@ -693,5 +694,18 @@ void main() {
     expect((friend.referredBy, friend.canApply), ('Khách Đ*** D***', false));
     await loginAs('cc$suffix');
     expect((await referrals.mine()).invited, 1);
+  }, skip: !_enabled);
+
+  test('Nhập sản phẩm từ Excel: tệp mẫu tải về gửi lại xem trước là hợp lệ; nhân viên không nhập được', () async {
+    await loginAs('ct$suffix');
+    final imports = getIt<ProductImportRepository>();
+    final template = await imports.template();
+    expect(template.length, greaterThan(3000));
+    final preview = await imports.upload(bytes: template, fileName: 'mau.xlsx', dryRun: true);
+    expect((preview.ok, preview.applied, preview.productsCreated, preview.variantsCreated), (true, false, 1, 3));
+
+    await loginAs('cs$suffix');
+    final denied = await imports.template().then<Object?>((_) => null, onError: (Object e) => e);
+    expect(denied, isNotNull);
   }, skip: !_enabled);
 }

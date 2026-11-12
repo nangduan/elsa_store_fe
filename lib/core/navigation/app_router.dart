@@ -72,6 +72,7 @@ import '../../features/store/presentation/store_approvals_screen.dart';
 import '../../features/store/presentation/store_info_screen.dart';
 import '../../features/store/presentation/store_page_screen.dart';
 import '../../features/coins/coins_screen.dart';
+import '../../features/admin/presentation/screens/product_import_screen.dart';
 import '../../features/referral/referral_screen.dart';
 import '../../features/store/presentation/following_stores_screen.dart';
 import '../../features/product_images/presentation/product_images_screen.dart';
@@ -189,6 +190,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: StorePageRoute.page, path: '/shops/:storeId'),
     AutoRoute(page: ProductImagesRoute.page, path: '/product-images'),
     AutoRoute(page: CoinsRoute.page, path: '/coins'),
+    AutoRoute(page: ProductImportRoute.page, path: '/products/import'),
     AutoRoute(page: ReferralRoute.page, path: '/referrals'),
     AutoRoute(page: FollowingStoresRoute.page, path: '/following-stores'),
     // Kho hàng và nhập hàng

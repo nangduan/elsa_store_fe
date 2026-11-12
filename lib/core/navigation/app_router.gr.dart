@@ -1266,6 +1266,22 @@ class ProductImagesRouteArgs {
 }
 
 /// generated route for
+/// [ProductImportScreen]
+class ProductImportRoute extends PageRouteInfo<void> {
+  const ProductImportRoute({List<PageRouteInfo>? children})
+    : super(ProductImportRoute.name, initialChildren: children);
+
+  static const String name = 'ProductImportRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProductImportScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [ProductManagementScreen]
 class ProductManagementRoute extends PageRouteInfo<void> {
   const ProductManagementRoute({List<PageRouteInfo>? children})

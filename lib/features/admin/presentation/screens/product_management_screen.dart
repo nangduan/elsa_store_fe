@@ -139,6 +139,13 @@ class ProductManagementScreen extends StatelessWidget {
         ),
       ),
       actions: [
+        // Nhập hàng loạt chỉ dành cho chủ / quản lý (BE cũng chặn nhân viên).
+        if (_canDelete)
+          IconButton(
+            tooltip: 'Nhập từ Excel',
+            onPressed: () => _openImport(context),
+            icon: const Icon(Icons.upload_file_rounded, color: Colors.black, size: 28),
+          ),
         Padding(
           padding: const EdgeInsets.only(right: 16),
           child: IconButton(
@@ -352,6 +359,12 @@ class ProductManagementScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openImport(BuildContext context) async {
+    final products = context.read<ProductCubit>();
+    final imported = await context.router.push<bool>(const ProductImportRoute());
+    if (imported == true && !products.isClosed) products.load();
   }
 
   Future<void> _openImages(BuildContext context, ProductResponse item) async {

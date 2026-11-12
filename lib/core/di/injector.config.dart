@@ -27,6 +27,8 @@ import 'package:flutter_skeleton/features/admin/data/datasources/product_variant
     as _i775;
 import 'package:flutter_skeleton/features/admin/data/datasources/supplier_api.dart'
     as _i237;
+import 'package:flutter_skeleton/features/admin/data/product_import.dart'
+    as _i458;
 import 'package:flutter_skeleton/features/admin/data/repositories/category_repository_impl.dart'
     as _i474;
 import 'package:flutter_skeleton/features/admin/data/repositories/product_repository_impl.dart'
@@ -412,6 +414,7 @@ extension GetItInjectableX on _i174.GetIt {
       dispose: (i) => i.dispose(),
     );
     gh.lazySingleton<_i737.ImageFilePicker>(() => _i737.ImageFilePicker());
+    gh.lazySingleton<_i458.SpreadsheetPicker>(() => _i458.SpreadsheetPicker());
     gh.lazySingleton<_i1067.BackgroundDelivery>(
       () => _i1067.BackgroundDelivery(),
     );
@@ -449,6 +452,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i674.RecentlyViewedCubit>(
       () => _i674.RecentlyViewedCubit(gh<_i674.RecentlyViewedStore>()),
+    );
+    gh.lazySingleton<_i458.ProductImportRepository>(
+      () => _i458.ProductImportRepositoryImpl(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i128.DioClient>(
       () => appModule.dioClient(gh<_i361.Dio>()),
