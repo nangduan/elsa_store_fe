@@ -20,6 +20,10 @@ class ReportRepositoryImpl implements ReportRepository {
       (await _api.dashboard(storeId)).parse(ReportModels.dashboard);
 
   @override
+  Future<DashboardStats> setRevenueTarget(double? target) async =>
+      (await _api.setRevenueTarget({'target': target})).parse(ReportModels.dashboard);
+
+  @override
   Future<ReportBundle> bundle({
     required DateTime from,
     required DateTime to,
@@ -42,6 +46,7 @@ class ReportRepositoryImpl implements ReportRepository {
       _api.breakdown(f, t, storeId),
       _api.productViews(f, t, 10, storeId),
       _api.slowMovers(ReportBundle.slowMoverDays, 10, storeId),
+      _api.salesByTime(f, t, storeId),
     ]);
     final r = storeRanking ? responses.sublist(1) : responses;
     return ReportBundle(
@@ -56,6 +61,7 @@ class ReportRepositoryImpl implements ReportRepository {
       breakdown: r[8].parse(ReportModels.breakdown),
       productViews: r[9].parseList(ReportModels.productView),
       slowMovers: r[10].parseList(ReportModels.slowMover),
+      salesByTime: r[11].parse(ReportModels.salesByTime),
       stores: storeRanking ? responses[0].parseList(ReportModels.storeRanking) : const [],
     );
   }

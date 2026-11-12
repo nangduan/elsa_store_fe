@@ -795,6 +795,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i76.GetDashboard>(
       () => _i76.GetDashboard(gh<_i1033.ReportRepository>()),
     );
+    gh.factory<_i76.SetRevenueTarget>(
+      () => _i76.SetRevenueTarget(gh<_i1033.ReportRepository>()),
+    );
     gh.factory<_i76.GetReportBundle>(
       () => _i76.GetReportBundle(gh<_i1033.ReportRepository>()),
     );
@@ -1159,6 +1162,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i770.DeleteCategoryUseCase>(),
       ),
     );
+    gh.factory<_i702.DashboardCubit>(
+      () => _i702.DashboardCubit(
+        gh<_i76.GetDashboard>(),
+        gh<_i76.SetRevenueTarget>(),
+      ),
+    );
     gh.factory<_i466.GetOrderUseCase>(
       () => _i466.GetOrderUseCase(gh<_i825.OrderRepository>()),
     );
@@ -1189,9 +1198,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i425.GetPurchaseOrder>(),
         gh<_i425.SavePurchaseOrder>(),
       ),
-    );
-    gh.factory<_i702.DashboardCubit>(
-      () => _i702.DashboardCubit(gh<_i76.GetDashboard>()),
     );
     gh.factory<_i1045.NotificationsCubit>(
       () => _i1045.NotificationsCubit(

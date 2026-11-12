@@ -13,6 +13,7 @@ import '../../../core/style/style.dart';
 import '../../../core/enums/app_enums.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../../core/utils/formatters.dart';
+import 'widgets/sales_heatmap.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import '../domain/entities/report.dart';
 import 'reports_cubit.dart';
@@ -262,6 +263,11 @@ class _ReportsViewState extends State<_ReportsView> {
                         ),
                       ],
                     ),
+                  ),
+                  _Section(
+                    title: 'Giờ vàng',
+                    note: 'Đơn đặt trong kỳ (trừ đơn huỷ) theo thứ và giờ — chọn giờ chạy khuyến mãi, trực chat.',
+                    child: SalesHeatmap(data: bundle.salesByTime),
                   ),
                   _Section(
                     title: 'Sắp hết hàng',

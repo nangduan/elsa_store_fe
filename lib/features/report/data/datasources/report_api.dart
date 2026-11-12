@@ -14,6 +14,14 @@ abstract class ReportApi {
   @GET('/reports/dashboard')
   Future<ApiResponse> dashboard(@Query('storeId') int? storeId);
 
+  /// Mục tiêu doanh thu tháng: `{target}`; trống / 0 = bỏ. Trả tổng quan mới.
+  @PUT('/reports/revenue-target')
+  Future<ApiResponse> setRevenueTarget(@Body() Map<String, dynamic> body);
+
+  /// Giờ vàng: đơn theo thứ và giờ đặt.
+  @GET('/reports/sales-by-time')
+  Future<ApiResponse> salesByTime(@Query('from') String from, @Query('to') String to, @Query('storeId') int? storeId);
+
   @GET('/reports/summary')
   Future<ApiResponse> summary(
     @Query('from') String from,

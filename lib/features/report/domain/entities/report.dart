@@ -41,6 +41,10 @@ class DashboardStats {
     this.lowStockVariants,
     this.outOfStockVariants,
     this.last7Days = const [],
+    this.monthTarget,
+    this.monthForecast,
+    this.daysLeftInMonth,
+    this.neededPerDay,
   });
 
   final double todayRevenue;
@@ -88,6 +92,22 @@ class DashboardStats {
 
   /// Doanh thu 7 ngày gần nhất, cũ trước.
   final List<RevenuePoint> last7Days;
+
+  /// Mục tiêu doanh thu tháng (null = chưa đặt / đang xem toàn sàn).
+  final double? monthTarget;
+
+  /// Dự báo cả tháng theo tốc độ từ đầu tháng tới nay.
+  final double? monthForecast;
+
+  /// Số ngày còn lại của tháng, tính cả hôm nay.
+  final int? daysLeftInMonth;
+
+  /// Mỗi ngày còn lại cần bán bao nhiêu để đạt mục tiêu (0 = đã đạt).
+  final double? neededPerDay;
+
+  /// Tiến độ mục tiêu 0–1 (có thể vượt 1); null khi chưa đặt.
+  double? get targetProgress =>
+      monthTarget == null || monthTarget! <= 0 ? null : monthRevenue / monthTarget!;
 
   double? get todayGrowth => percentChange(todayRevenue, yesterdayRevenue);
 
@@ -421,6 +441,53 @@ class SlowMover {
   String get lastSaleText => daysSinceLastSale == null ? 'Chưa bán lần nào' : 'Bán lần cuối $daysSinceLastSale ngày trước';
 }
 
+/// Giờ vàng: đơn đặt trong kỳ theo thứ (ISO: 1 = Thứ hai … 7 = Chủ nhật) và giờ (BE `SalesByTimeResponse`).
+class SalesByTime {
+  const SalesByTime({
+    this.cells = const [],
+    this.byHour = const [],
+    this.byWeekday = const [],
+    this.totalOrders = 0,
+    this.peak,
+    this.peakHour,
+    this.peakWeekday,
+  });
+
+  final List<SalesTimeCell> cells;
+
+  /// 24 số, giờ 0–23.
+  final List<int> byHour;
+
+  /// 7 số, Thứ hai trước.
+  final List<int> byWeekday;
+  final int totalOrders;
+  final SalesTimeCell? peak;
+  final int? peakHour;
+  final int? peakWeekday;
+
+  bool get isEmpty => totalOrders == 0;
+
+  static const weekdayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  static const weekdayNames = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật'];
+
+  /// Số đơn ở ô (thứ, giờ); 0 khi không có.
+  int ordersAt(int dayOfWeek, int hour) {
+    for (final c in cells) {
+      if (c.dayOfWeek == dayOfWeek && c.hour == hour) return c.orders;
+    }
+    return 0;
+  }
+}
+
+class SalesTimeCell {
+  const SalesTimeCell({required this.dayOfWeek, required this.hour, required this.orders, required this.revenue});
+
+  final int dayOfWeek;
+  final int hour;
+  final int orders;
+  final double revenue;
+}
+
 /// Toàn bộ số liệu của một kỳ báo cáo.
 class ReportBundle {
   const ReportBundle({
@@ -436,6 +503,7 @@ class ReportBundle {
     this.stores = const [],
     this.productViews = const [],
     this.slowMovers = const [],
+    this.salesByTime = const SalesByTime(),
   });
 
   final RevenueSummary summary;
@@ -458,4 +526,7 @@ class ReportBundle {
   final List<SlowMover> slowMovers;
 
   static const slowMoverDays = 30;
+
+  /// Giờ vàng của kỳ.
+  final SalesByTime salesByTime;
 }

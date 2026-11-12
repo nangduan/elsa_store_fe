@@ -24,16 +24,25 @@ import '../../store/domain/usecases/store_usecases.dart';
 import '../domain/entities/report.dart';
 import '../domain/usecases/report_usecases.dart';
 import 'widgets/growth_chip.dart';
+import 'widgets/month_target_card.dart';
 
 /// Số liệu nhanh: doanh thu hôm nay / tháng này (kèm so sánh), lợi nhuận gộp, việc cần làm, doanh thu 7 ngày.
 @injectable
 class DashboardCubit extends LoadCubit<DashboardStats> {
-  DashboardCubit(this._dashboard);
+  DashboardCubit(this._dashboard, this._setTarget);
 
   final GetDashboard _dashboard;
+  final SetRevenueTarget _setTarget;
 
   @override
   Future<void> load() => guard(_dashboard.call);
+
+  /// Đặt / bỏ ([target] null) mục tiêu doanh thu tháng.
+  Future<ActionResult<DashboardStats>> setTarget(double? target) async {
+    final result = await runAction(() => _setTarget(target));
+    if (result.isSuccess && !isClosed) emit(state.toSuccess(result.value!));
+    return result;
+  }
 }
 
 /// Số hồ sơ mở cửa hàng đang chờ ADMIN duyệt.
@@ -142,6 +151,10 @@ class _DashboardBodyState extends State<_DashboardBody> {
                       const Gap(AppSpacing.md),
                     ],
                     _StatsGrid(stats: stats),
+                    if (!widget.admin && role.isStoreManager) ...[
+                      const Gap(AppSpacing.md),
+                      MonthTargetCard(stats: stats),
+                    ],
                     const Gap(AppSpacing.md),
                     _TodoCard(stats: stats, canManageStock: role.isStoreManager, onOpen: _open),
                     const Gap(AppSpacing.md),

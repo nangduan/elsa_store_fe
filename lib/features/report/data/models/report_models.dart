@@ -24,7 +24,32 @@ abstract final class ReportModels {
         lowStockVariants: json.intOrNull('lowStockVariants'),
         outOfStockVariants: json.intOrNull('outOfStockVariants'),
         last7Days: json.listOf('last7Days', point),
+        monthTarget: json.doubleOrNull('monthTarget'),
+        monthForecast: json.doubleOrNull('monthForecast'),
+        daysLeftInMonth: json.intOrNull('daysLeftInMonth'),
+        neededPerDay: json.doubleOrNull('neededPerDay'),
       );
+
+  static SalesTimeCell salesCell(Json json) => SalesTimeCell(
+        dayOfWeek: json.integer('dayOfWeek'),
+        hour: json.integer('hour'),
+        orders: json.integer('orders'),
+        revenue: json.decimal('revenue'),
+      );
+
+  static SalesByTime salesByTime(Json json) {
+    final peak = json.obj('peak');
+    List<int> ints(String key) => [for (final v in (json[key] as List? ?? const [])) (v as num).toInt()];
+    return SalesByTime(
+      cells: json.listOf('cells', salesCell),
+      byHour: ints('byHour'),
+      byWeekday: ints('byWeekday'),
+      totalOrders: json.integer('totalOrders'),
+      peak: peak == null ? null : salesCell(peak),
+      peakHour: json.intOrNull('peakHour'),
+      peakWeekday: json.intOrNull('peakWeekday'),
+    );
+  }
 
   static RevenueSummary summary(Json json) {
     final previous = json.obj('previous');

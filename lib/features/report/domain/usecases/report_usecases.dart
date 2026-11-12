@@ -13,6 +13,15 @@ class GetDashboard {
 }
 
 @injectable
+class SetRevenueTarget {
+  const SetRevenueTarget(this._repository);
+
+  final ReportRepository _repository;
+
+  Future<DashboardStats> call(double? target) => _repository.setRevenueTarget(target);
+}
+
+@injectable
 class GetReportBundle {
   const GetReportBundle(this._repository);
 

@@ -400,6 +400,15 @@ void main() {
     final today = DateTime.now();
     final bundle = await reports.bundle(from: today, to: today, groupBy: ReportGroupBy.day);
     expect(bundle.summary.refundTotal, 280000);
+    // Giờ vàng: các đơn hôm nay nằm ở ô (thứ hôm nay, giờ đặt).
+    expect(bundle.salesByTime.totalOrders, greaterThanOrEqualTo(2));
+    expect(bundle.salesByTime.peak!.dayOfWeek, today.weekday);
+    expect(bundle.salesByTime.byHour.length, 24);
+    // Mục tiêu tháng: có dự báo; đặt thì có số cần bán mỗi ngày, gửi trống thì bỏ.
+    expect(dashboard.monthForecast, isNotNull);
+    final targeted = await reports.setRevenueTarget(50000000);
+    expect((targeted.monthTarget, targeted.neededPerDay! > 0), (50000000.0, true));
+    expect((await reports.setRevenueTarget(null)).monthTarget, isNull);
     expect(bundle.productViews.map((v) => v.productId), contains(productId), reason: 'khách đã mở trang sản phẩm');
     expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
     expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));
