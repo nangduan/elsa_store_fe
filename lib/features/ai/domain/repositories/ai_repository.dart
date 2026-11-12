@@ -12,6 +12,15 @@ abstract interface class AiRepository {
   /// Nhận xét báo cáo kỳ [from]..[to]; không có AI thì BE trả nhận xét tự động.
   Future<ReportInsight> reportInsights({required DateTime from, required DateTime to, int? storeId});
 
+  /// Bản nháp mô tả sản phẩm; [notes] là gợi ý người bán đã gõ.
+  Future<ProductDescriptionDraft> productDescription({
+    required String name,
+    int? categoryId,
+    int? productId,
+    double? price,
+    String? notes,
+  });
+
   Future<AiStoreSettings> settings();
 
   Future<AiStoreSettings> setAutoReply(bool autoReply);

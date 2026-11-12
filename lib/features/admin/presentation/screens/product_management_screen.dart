@@ -8,6 +8,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/enums/app_enums.dart';
+import '../../../ai/presentation/ai_description_button.dart';
 import '../../../auth/presentation/session/session_cubit.dart';
 import '../../data/models/product_request.dart';
 import '../../data/models/product_response.dart';
@@ -543,8 +544,19 @@ class ProductManagementScreen extends StatelessWidget {
                 descriptionController,
                 'Mô tả',
                 Icons.description_outlined,
-                maxLines: 3,
+                maxLines: 6,
+                bottom: 0,
               ),
+              AiDescriptionButton(
+                controller: descriptionController,
+                input: () => (
+                  name: nameController.text,
+                  categoryId: selectedCategoryId,
+                  productId: item?.id,
+                  price: double.tryParse(basePriceController.text),
+                ),
+              ),
+              const SizedBox(height: 12),
               _buildModernField(
                 basePriceController,
                 'Giá gốc',
@@ -639,12 +651,14 @@ class ProductManagementScreen extends StatelessWidget {
     IconData icon, {
     TextInputType? keyboardType,
     int maxLines = 1,
+    double bottom = 20,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: bottom),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
+        minLines: 1,
         maxLines: maxLines,
         decoration: _fieldDecoration(label, icon),
       ),

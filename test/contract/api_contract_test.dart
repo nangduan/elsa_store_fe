@@ -415,6 +415,10 @@ void main() {
     expect(insight.summary, isNotEmpty);
     expect(insight.actions, isNotEmpty);
     expect(insight.ai || insight.notice != null, isTrue);
+    // Bản nháp mô tả cho sản phẩm có sẵn: không AI thì là mẫu có màu / cỡ của phân loại.
+    final draft = await getIt<AiRepository>().productDescription(name: 'Giày thử', productId: productId, notes: 'êm');
+    expect(draft.description, isNotEmpty);
+    if (!draft.ai) expect(draft.description, contains('• Màu:'));
     expect(bundle.productViews.map((v) => v.productId), contains(productId), reason: 'khách đã mở trang sản phẩm');
     expect((await reports.exportExcel(from: today, to: today)).length, greaterThan(1000));
     expect((await getIt<OrderRepository>().exportExcel()).length, greaterThan(1000));

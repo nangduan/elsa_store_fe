@@ -40,6 +40,23 @@ class AiRepositoryImpl implements AiRepository {
           .parse(AiModels.insight);
 
   @override
+  Future<ProductDescriptionDraft> productDescription({
+    required String name,
+    int? categoryId,
+    int? productId,
+    double? price,
+    String? notes,
+  }) async =>
+      (await _api.productDescription({
+        'name': name,
+        if (categoryId != null) 'categoryId': categoryId,
+        if (productId != null) 'productId': productId,
+        if (price != null) 'price': price,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      }))
+          .parse(AiModels.description);
+
+  @override
   Future<AiStoreSettings> settings() async => (await _api.settings()).parse(AiModels.settings);
 
   @override

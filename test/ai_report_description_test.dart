@@ -8,22 +8,37 @@ import 'package:flutter_skeleton/features/ai/data/repositories/ai_repository_imp
 import 'package:flutter_skeleton/features/ai/domain/entities/ai.dart';
 import 'package:flutter_skeleton/features/ai/domain/repositories/ai_repository.dart';
 import 'package:flutter_skeleton/features/ai/domain/usecases/ai_usecases.dart';
+import 'package:flutter_skeleton/features/ai/presentation/ai_description_button.dart';
 import 'package:flutter_skeleton/features/report/presentation/widgets/report_insight_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// AI nhận xét báo cáo (màn Báo cáo).
+/// AI nhận xét báo cáo (màn Báo cáo) và AI viết mô tả sản phẩm (form sản phẩm).
 class _Ai implements AiRepository {
-  _Ai({this.insight, this.fail = false});
+  _Ai({this.insight, this.draft, this.fail = false});
 
   final ReportInsight? insight;
+  final ProductDescriptionDraft? draft;
   final bool fail;
   final insightCalls = <(DateTime, DateTime, int?)>[];
+  final notes = <String?>[];
 
   @override
   Future<ReportInsight> reportInsights({required DateTime from, required DateTime to, int? storeId}) async {
     insightCalls.add((from, to, storeId));
     if (fail) throw StateError('offline');
     return insight!;
+  }
+
+  @override
+  Future<ProductDescriptionDraft> productDescription({
+    required String name,
+    int? categoryId,
+    int? productId,
+    double? price,
+    String? notes,
+  }) async {
+    this.notes.add(notes);
+    return draft!;
   }
 
   @override
@@ -37,6 +52,12 @@ class _Api implements AiApi {
   Future<ApiResponse> reportInsights(Map<String, dynamic> body) async {
     bodies.add(body);
     return const ApiResponse(success: true, code: 1000, data: {'summary': 'Ổn', 'ai': true});
+  }
+
+  @override
+  Future<ApiResponse> productDescription(Map<String, dynamic> body) async {
+    bodies.add(body);
+    return const ApiResponse(success: true, code: 1000, data: {'description': 'Mô tả', 'ai': false, 'notice': 'Mẫu'});
   }
 
   @override
@@ -71,7 +92,7 @@ Future<_Ai> _pumpCard(WidgetTester tester, _Ai ai) async {
 }
 
 void main() {
-  test('đọc nhận xét', () {
+  test('đọc nhận xét và bản nháp mô tả', () {
     final insight = AiModels.insight({
       'summary': 'Tốt',
       'highlights': ['a', 'b'],
@@ -81,17 +102,23 @@ void main() {
     });
     expect(insight, const ReportInsight(summary: 'Tốt', highlights: ['a', 'b'], actions: ['c'], notice: 'Máy chủ chưa bật trợ lý AI'));
     expect(AiModels.insight({'summary': 'x', 'ai': true}).highlights, isEmpty);
+    expect(AiModels.description({'description': 'Mô tả', 'ai': true}), const ProductDescriptionDraft(description: 'Mô tả', ai: true));
   });
 
-  test('gửi đúng kỳ (yyyy-MM-dd), bỏ cửa hàng khi trống', () async {
+  test('gửi đúng kỳ (yyyy-MM-dd) và bỏ trường trống', () async {
     final api = _Api();
     final repo = AiRepositoryImpl(api);
     await repo.reportInsights(from: DateTime(2026, 11, 1), to: DateTime(2026, 11, 12));
     await repo.reportInsights(from: DateTime(2026, 11, 1), to: DateTime(2026, 11, 12), storeId: 4);
+    await repo.productDescription(name: 'Giày', productId: 9, notes: '  ');
+    final draft = await repo.productDescription(name: 'Giày', categoryId: 3, price: 890000, notes: ' êm ');
     expect(api.bodies, [
       {'from': '2026-11-01', 'to': '2026-11-12'},
       {'from': '2026-11-01', 'to': '2026-11-12', 'storeId': 4},
+      {'name': 'Giày', 'productId': 9},
+      {'name': 'Giày', 'categoryId': 3, 'price': 890000.0, 'notes': 'êm'},
     ]);
+    expect((draft.ai, draft.notice), (false, 'Mẫu'));
   });
 
   testWidgets('thẻ nhận xét: bấm thì hiện tóm tắt, điểm nổi bật, việc nên làm; máy hẹp không tràn', (tester) async {
@@ -133,5 +160,61 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(AppInlineError), matching: find.byType(TextButton)));
     await tester.pumpAndSettle();
     expect(ai.insightCalls, hasLength(2));
+  });
+
+  group('nút viết mô tả', () {
+    Future<(_Ai, TextEditingController, TextEditingController)> pump(WidgetTester tester) async {
+      final ai = _Ai(draft: const ProductDescriptionDraft(description: 'Giày chạy bộ nhẹ, êm chân.\n• Màu: Đen', ai: true));
+      getIt.registerFactory<WriteProductDescription>(() => WriteProductDescription(ai));
+      addTearDown(getIt.reset);
+      await _narrow(tester);
+      final name = TextEditingController();
+      final description = TextEditingController(text: 'êm, nhẹ');
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                TextField(controller: description, maxLines: 6),
+                AiDescriptionButton(
+                  controller: description,
+                  input: () => (name: name.text, categoryId: 3, productId: null, price: null),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ));
+      return (ai, name, description);
+    }
+
+    testWidgets('chưa nhập tên thì nhắc, không gọi máy chủ', (tester) async {
+      final (ai, _, description) = await pump(tester);
+      await tester.tap(find.text('Viết mô tả bằng AI'));
+      await tester.pump();
+      expect(find.text('Nhập tên sản phẩm trước để viết mô tả'), findsOneWidget);
+      expect(ai.notes, isEmpty);
+      expect(description.text, 'êm, nhẹ');
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('chữ đang có làm gợi ý, bản nháp thay vào ô; Hoàn tác trả chữ cũ', (tester) async {
+      final (ai, name, description) = await pump(tester);
+      name.text = 'Giày chạy bộ Elsa';
+      await tester.tap(find.text('Viết mô tả bằng AI'));
+      await tester.pumpAndSettle();
+      expect(ai.notes, ['êm, nhẹ']);
+      expect(description.text, 'Giày chạy bộ nhẹ, êm chân.\n• Màu: Đen');
+      expect(find.text('Đã viết mô tả — đọc lại và sửa trước khi lưu'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Hoàn tác'));
+      await tester.pump();
+      expect(description.text, 'êm, nhẹ');
+      expect(find.text('Hoàn tác'), findsNothing);
+      expect(find.text('Đã viết mô tả — đọc lại và sửa trước khi lưu'), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 }

@@ -226,7 +226,7 @@ phân biệt dấu; giảm cả đơn — đơn tối thiểu; mã giảm giá �
 không giới hạn), bật / tạm dừng. Sản phẩm được lưu cùng lúc với khuyến mãi.
 
 **Quản lý sản phẩm** (`ProductManagementScreen`): ô tìm lọc ngay trên máy theo tên / danh mục / mô tả, không phân biệt
-dấu ("giay" ra "Giày"); form sửa có công tắc **Đang bán** — tắt thì sản phẩm bị ẩn với khách (thẻ có nhãn ĐANG ẨN), BE
+dấu ("giay" ra "Giày"); ô Mô tả có nút **Viết mô tả bằng AI** (xem mục trợ lý AI); form sửa có công tắc **Đang bán** — tắt thì sản phẩm bị ẩn với khách (thẻ có nhãn ĐANG ẨN), BE
 giữ nguyên trạng thái khi app không gửi `status`.
 
 **Nhập từ Excel** (`ProductImportScreen`, `/products/import`, nút tải lên trên thanh tiêu đề màn Quản lý sản phẩm — chỉ
@@ -450,6 +450,10 @@ có bong bóng chữ, danh sách trò chuyện ghi "[Ảnh]".
   kỳ đang chọn rồi tóm tắt, nêu điểm nổi bật và việc nên làm (`POST /ai/report-insights`), có nút **Nhận xét lại**. Nhãn
   **AI** hoặc **Tự động**: BE chưa bật AI, AI bận hay hỏi quá nhiều thì vẫn có nhận xét theo số liệu kèm lời báo, nên nút
   này luôn hiện. Đổi kỳ thì thẻ về trạng thái ban đầu.
+- **Viết mô tả bằng AI** (`AiDescriptionButton`, dưới ô Mô tả của form sản phẩm): chữ đang có trong ô được gửi làm gợi ý cùng
+  tên, danh mục, giá và màu / cỡ của các phân loại khi sửa sản phẩm có sẵn (`POST /ai/product-description`); bản nháp thay
+  vào ô để đọc, sửa rồi mới lưu, **Hoàn tác** trả lại chữ cũ. Lời báo hiện ngay dưới nút (form nằm trong bottom sheet nên
+  SnackBar bị che). BE chưa bật AI thì nhận mẫu soạn sẵn từ đúng thông tin đã nhập.
 - Nếu BE chưa có khoá AI (`GET /ai/status` → `enabled: false`) thì các nút AI của chat và trợ lý mua sắm tự ẩn, chat vẫn
   dùng bình thường. Khoá
   Gemini cấu hình ở BE (`GEMINI_API_KEY`), app không giữ khoá nào.

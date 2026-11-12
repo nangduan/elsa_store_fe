@@ -52,6 +52,28 @@ class GetReportInsights {
 }
 
 @injectable
+class WriteProductDescription {
+  const WriteProductDescription(this._repository);
+
+  final AiRepository _repository;
+
+  Future<ProductDescriptionDraft> call({
+    required String name,
+    int? categoryId,
+    int? productId,
+    double? price,
+    String? notes,
+  }) =>
+      _repository.productDescription(
+        name: name.trim(),
+        categoryId: categoryId,
+        productId: productId,
+        price: price,
+        notes: notes,
+      );
+}
+
+@injectable
 class GetAiStoreSettings {
   const GetAiStoreSettings(this._repository);
 

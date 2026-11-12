@@ -25,6 +25,10 @@ abstract class AiApi {
   @POST('/ai/report-insights')
   Future<ApiResponse> reportInsights(@Body() Map<String, dynamic> body);
 
+  /// Bản nháp mô tả sản phẩm `{name, categoryId?, productId?, price?, notes?}` (thành viên cửa hàng).
+  @POST('/ai/product-description')
+  Future<ApiResponse> productDescription(@Body() Map<String, dynamic> body);
+
   @GET('/ai/store-settings')
   Future<ApiResponse> settings();
 
