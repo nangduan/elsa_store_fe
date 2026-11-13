@@ -18,6 +18,12 @@ abstract final class AiModels {
         notice: json.strOrNull('notice'),
       );
 
+  static AiDraft draft(Json json) => AiDraft(
+        text: json.str('text'),
+        ai: json.flag('ai'),
+        notice: json.strOrNull('notice'),
+      );
+
   static ProductDescriptionDraft description(Json json) => ProductDescriptionDraft(
         description: json.str('description'),
         ai: json.flag('ai'),

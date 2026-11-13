@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_skeleton/core/network/api_response.dart';
+import 'package:flutter_skeleton/features/ai/data/datasources/ai_api.dart';
+import 'package:flutter_skeleton/features/ai/data/models/ai_models.dart';
+import 'package:flutter_skeleton/features/ai/data/repositories/ai_repository_impl.dart';
+import 'package:flutter_skeleton/features/ai/domain/entities/ai.dart';
+import 'package:flutter_skeleton/features/review/presentation/store_reviews_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// AI soạn bản nháp cho cửa hàng: phản hồi đánh giá.
+class _Api implements AiApi {
+  final calls = <String>[];
+
+  @override
+  Future<ApiResponse> suggestReviewReply(int reviewId) async {
+    calls.add('review $reviewId');
+    return const ApiResponse(success: true, code: 1000, data: {'text': 'Shop cảm ơn', 'ai': true});
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+Future<void> _narrow(WidgetTester tester) async {
+  await tester.binding.setSurfaceSize(const Size(340, 700));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+}
+
+/// Mở form trong một bottom sheet như màn thật; trả kết quả form trả về khi bấm gửi.
+Future<List<String?>> _pumpSheet(WidgetTester tester, Widget Function() form) async {
+  await _narrow(tester);
+  final results = <String?>[];
+  await tester.pumpWidget(MaterialApp(
+    home: Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => results.add(
+            await showModalBottomSheet<String>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => Padding(padding: const EdgeInsets.all(16), child: form()),
+            ),
+          ),
+          child: const Text('mở'),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.text('mở'));
+  await tester.pumpAndSettle();
+  return results;
+}
+
+void main() {
+  test('đọc bản nháp và gọi đúng API', () async {
+    expect(AiModels.draft({'text': 'Xin lỗi anh/chị', 'ai': false, 'notice': 'Mẫu'}),
+        const AiDraft(text: 'Xin lỗi anh/chị', notice: 'Mẫu'));
+    final api = _Api();
+    final draft = await AiRepositoryImpl(api).suggestReviewReply(12);
+    expect(api.calls, ['review 12']);
+    expect(draft, const AiDraft(text: 'Shop cảm ơn', ai: true));
+  });
+
+  testWidgets('phản hồi đánh giá: Gợi ý bằng AI điền bản nháp rồi gửi; máy hẹp không tràn', (tester) async {
+    var asked = 0;
+    final results = await _pumpSheet(
+      tester,
+      () => ReviewReplyForm(
+        initial: '',
+        onSuggest: () async {
+          asked++;
+          return const AiDraft(text: 'Shop thành thật xin lỗi anh/chị.', notice: 'Máy chủ chưa bật trợ lý AI');
+        },
+      ),
+    );
+    await tester.tap(find.text('Gợi ý bằng AI'));
+    await tester.pumpAndSettle();
+    expect(asked, 1);
+    expect(find.text('Shop thành thật xin lỗi anh/chị.'), findsOneWidget);
+    expect(find.text('Máy chủ chưa bật trợ lý AI'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Gửi phản hồi'));
+    await tester.pumpAndSettle();
+    expect(results, ['Shop thành thật xin lỗi anh/chị.']);
+  });
+
+  testWidgets('phản hồi đánh giá: lỗi mạng báo ngay dưới nút, ô giữ nguyên', (tester) async {
+    await _pumpSheet(
+      tester,
+      () => ReviewReplyForm(initial: 'Cảm ơn', onSuggest: () async => throw StateError('offline')),
+    );
+    await tester.tap(find.text('Gợi ý bằng AI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cảm ơn'), findsOneWidget);
+    expect(find.text('Hoàn tác'), findsNothing);
+  });
+}

@@ -454,6 +454,9 @@ có bong bóng chữ, danh sách trò chuyện ghi "[Ảnh]".
   tên, danh mục, giá và màu / cỡ của các phân loại khi sửa sản phẩm có sẵn (`POST /ai/product-description`); bản nháp thay
   vào ô để đọc, sửa rồi mới lưu, **Hoàn tác** trả lại chữ cũ. Lời báo hiện ngay dưới nút (form nằm trong bottom sheet nên
   SnackBar bị che). BE chưa bật AI thì nhận mẫu soạn sẵn từ đúng thông tin đã nhập.
+- **Gợi ý phản hồi đánh giá** (`ReviewReplyForm` ở màn Đánh giá của khách): nút **Gợi ý bằng AI** dưới ô phản hồi điền bản
+  nháp theo số sao (`POST /ai/reviews/{id}/suggest-reply`) để nhân viên sửa rồi mới gửi; **Hoàn tác** trả chữ cũ. Ba nút AI
+  dạng này dùng chung `AiDraftButton` (lời báo hiện ngay dưới nút).
 - Nếu BE chưa có khoá AI (`GET /ai/status` → `enabled: false`) thì các nút AI của chat và trợ lý mua sắm tự ẩn, chat vẫn
   dùng bình thường. Khoá
   Gemini cấu hình ở BE (`GEMINI_API_KEY`), app không giữ khoá nào.

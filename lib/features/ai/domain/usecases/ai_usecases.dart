@@ -74,6 +74,15 @@ class WriteProductDescription {
 }
 
 @injectable
+class SuggestReviewReply {
+  const SuggestReviewReply(this._repository);
+
+  final AiRepository _repository;
+
+  Future<AiDraft> call(int reviewId) => _repository.suggestReviewReply(reviewId);
+}
+
+@injectable
 class GetAiStoreSettings {
   const GetAiStoreSettings(this._repository);
 

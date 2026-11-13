@@ -57,6 +57,10 @@ class AiRepositoryImpl implements AiRepository {
           .parse(AiModels.description);
 
   @override
+  Future<AiDraft> suggestReviewReply(int reviewId) async =>
+      (await _api.suggestReviewReply(reviewId)).parse(AiModels.draft);
+
+  @override
   Future<AiStoreSettings> settings() async => (await _api.settings()).parse(AiModels.settings);
 
   @override

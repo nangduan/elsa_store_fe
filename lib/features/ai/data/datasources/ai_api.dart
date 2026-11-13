@@ -29,6 +29,10 @@ abstract class AiApi {
   @POST('/ai/product-description')
   Future<ApiResponse> productDescription(@Body() Map<String, dynamic> body);
 
+  /// Bản nháp phản hồi một đánh giá của khách (người của cửa hàng).
+  @POST('/ai/reviews/{id}/suggest-reply')
+  Future<ApiResponse> suggestReviewReply(@Path('id') int reviewId);
+
   @GET('/ai/store-settings')
   Future<ApiResponse> settings();
 

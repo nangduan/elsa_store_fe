@@ -66,6 +66,22 @@ class ReportInsight extends Equatable {
   List<Object?> get props => [summary, highlights, actions, ai, notice];
 }
 
+/// Bản nháp do AI soạn cho người của cửa hàng sửa rồi mới gửi (BE `AiDraftResponse`): phản hồi đánh giá, trả lời câu hỏi.
+class AiDraft extends Equatable {
+  const AiDraft({required this.text, this.ai = false, this.notice});
+
+  final String text;
+
+  /// true = mô hình AI viết; false = mẫu soạn sẵn.
+  final bool ai;
+
+  /// Lý do dùng mẫu soạn sẵn.
+  final String? notice;
+
+  @override
+  List<Object?> get props => [text, ai, notice];
+}
+
 /// Bản nháp mô tả sản phẩm (BE `ProductDescriptionResponse`).
 class ProductDescriptionDraft extends Equatable {
   const ProductDescriptionDraft({required this.description, this.ai = false, this.notice});

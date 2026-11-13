@@ -458,6 +458,10 @@ void main() {
     final reviews = getIt<ReviewRepository>();
     final unreplied = await reviews.storeReviews(unreplied: true, page: 0, size: 20);
     final mine = unreplied.items.firstWhere((r) => r.productId == productId);
+    // Bản nháp AI (hoặc mẫu theo số sao khi chưa bật AI) — chỉ trả về, không gửi gì tới khách.
+    final draft = await getIt<AiRepository>().suggestReviewReply(mine.id);
+    expect(draft.text, isNotEmpty);
+    expect(draft.ai || draft.notice != null, isTrue);
     await reviews.reply(mine.id, 'Cảm ơn bạn đã ủng hộ!');
 
     await loginAs('ck$suffix');

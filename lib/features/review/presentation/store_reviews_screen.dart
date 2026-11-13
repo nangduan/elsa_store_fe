@@ -6,6 +6,9 @@ import '../../../core/bloc/paged_cubit.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/style/style.dart';
+import '../../ai/domain/entities/ai.dart';
+import '../../ai/domain/usecases/ai_usecases.dart';
+import '../../ai/presentation/ai_draft_button.dart';
 import '../domain/review.dart';
 import 'review_cubits.dart';
 import 'widgets/review_tile.dart';
@@ -30,7 +33,10 @@ class _StoreReviewsView extends StatelessWidget {
     final text = await AppDialogs.sheet<String>(
       context,
       title: review.replied ? 'Sửa phản hồi' : 'Trả lời đánh giá',
-      builder: (_) => _ReplyForm(initial: review.storeReply ?? ''),
+      builder: (_) => ReviewReplyForm(
+        initial: review.storeReply ?? '',
+        onSuggest: () => getIt<SuggestReviewReply>()(review.id),
+      ),
     );
     if (text == null || !context.mounted) return;
     await AppAction.run(context, () => cubit.reply(review, text), successMessage: 'Đã gửi phản hồi');
@@ -108,16 +114,19 @@ class _StoreReviewsView extends StatelessWidget {
   }
 }
 
-class _ReplyForm extends StatefulWidget {
-  const _ReplyForm({required this.initial});
+/// Ô phản hồi đánh giá kèm nút "Gợi ý bằng AI" ([onSuggest]) điền bản nháp vào ô.
+@visibleForTesting
+class ReviewReplyForm extends StatefulWidget {
+  const ReviewReplyForm({super.key, required this.initial, this.onSuggest});
 
   final String initial;
+  final Future<AiDraft> Function()? onSuggest;
 
   @override
-  State<_ReplyForm> createState() => _ReplyFormState();
+  State<ReviewReplyForm> createState() => _ReviewReplyFormState();
 }
 
-class _ReplyFormState extends State<_ReplyForm> {
+class _ReviewReplyFormState extends State<ReviewReplyForm> {
   late final _text = TextEditingController(text: widget.initial);
 
   @override
@@ -139,6 +148,8 @@ class _ReplyFormState extends State<_ReplyForm> {
           maxLength: 1000,
           autofocus: true,
         ),
+        if (widget.onSuggest != null)
+          AiDraftButton(controller: _text, request: (_) => widget.onSuggest!()),
         const Gap(AppSpacing.sm),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _text,
