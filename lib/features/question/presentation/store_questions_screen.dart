@@ -6,6 +6,7 @@ import '../../../core/bloc/paged_cubit.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/style/style.dart';
+import '../../ai/domain/usecases/ai_usecases.dart';
 import '../domain/question.dart';
 import 'question_cubits.dart';
 import 'widgets/question_tile.dart';
@@ -35,6 +36,7 @@ class _StoreQuestionsView extends StatelessWidget {
         buttonLabel: 'Gửi câu trả lời',
         maxLength: 1000,
         initial: question.answer ?? '',
+        onSuggest: () => getIt<SuggestQuestionAnswer>()(question.id),
       ),
     );
     if (text == null || !context.mounted) return;

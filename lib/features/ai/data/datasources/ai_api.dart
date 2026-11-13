@@ -33,6 +33,10 @@ abstract class AiApi {
   @POST('/ai/reviews/{id}/suggest-reply')
   Future<ApiResponse> suggestReviewReply(@Path('id') int reviewId);
 
+  /// Bản nháp trả lời câu hỏi của khách, dựa trên hồ sơ thật của sản phẩm (người của cửa hàng).
+  @POST('/ai/questions/{id}/suggest-answer')
+  Future<ApiResponse> suggestQuestionAnswer(@Path('id') int questionId);
+
   @GET('/ai/store-settings')
   Future<ApiResponse> settings();
 

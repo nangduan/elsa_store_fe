@@ -4,6 +4,8 @@ import '../../../../core/color/app_colors.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/style/style.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../ai/domain/entities/ai.dart';
+import '../../../ai/presentation/ai_draft_button.dart';
 import '../../domain/question.dart';
 
 /// Một câu hỏi: người hỏi (đã che tên), nội dung, câu trả lời của cửa hàng hoặc nhãn "Chờ cửa hàng trả lời".
@@ -82,6 +84,7 @@ class QuestionTextForm extends StatefulWidget {
     required this.maxLength,
     this.initial = '',
     this.hint,
+    this.onSuggest,
   });
 
   final String label;
@@ -89,6 +92,9 @@ class QuestionTextForm extends StatefulWidget {
   final int maxLength;
   final String initial;
   final String? hint;
+
+  /// Có thì hiện nút "Gợi ý bằng AI" điền bản nháp vào ô (phía cửa hàng).
+  final Future<AiDraft> Function()? onSuggest;
 
   @override
   State<QuestionTextForm> createState() => _QuestionTextFormState();
@@ -117,6 +123,8 @@ class _QuestionTextFormState extends State<QuestionTextForm> {
           maxLength: widget.maxLength,
           autofocus: true,
         ),
+        if (widget.onSuggest != null)
+          AiDraftButton(controller: _text, request: (_) => widget.onSuggest!()),
         const Gap(AppSpacing.sm),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _text,

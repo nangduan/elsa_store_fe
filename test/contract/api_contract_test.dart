@@ -536,6 +536,8 @@ void main() {
     await loginAs('cs$suffix');
     final pending = await questions.storeQuestions(page: 0, size: 20);
     expect(pending.items.map((q) => q.id), [asked.id]);
+    final suggested = await getIt<AiRepository>().suggestQuestionAnswer(asked.id);
+    expect(suggested.text, isNotEmpty);
     final answered = await questions.answer(asked.id, 'Dạ có size 45 ạ');
     expect(answered.answered, isTrue);
     expect(answered.storeName, isNotEmpty);

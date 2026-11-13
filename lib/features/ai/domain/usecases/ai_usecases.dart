@@ -83,6 +83,15 @@ class SuggestReviewReply {
 }
 
 @injectable
+class SuggestQuestionAnswer {
+  const SuggestQuestionAnswer(this._repository);
+
+  final AiRepository _repository;
+
+  Future<AiDraft> call(int questionId) => _repository.suggestQuestionAnswer(questionId);
+}
+
+@injectable
 class GetAiStoreSettings {
   const GetAiStoreSettings(this._repository);
 

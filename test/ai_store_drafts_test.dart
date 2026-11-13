@@ -4,10 +4,11 @@ import 'package:flutter_skeleton/features/ai/data/datasources/ai_api.dart';
 import 'package:flutter_skeleton/features/ai/data/models/ai_models.dart';
 import 'package:flutter_skeleton/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:flutter_skeleton/features/ai/domain/entities/ai.dart';
+import 'package:flutter_skeleton/features/question/presentation/widgets/question_tile.dart';
 import 'package:flutter_skeleton/features/review/presentation/store_reviews_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// AI soạn bản nháp cho cửa hàng: phản hồi đánh giá.
+/// AI soạn bản nháp cho cửa hàng: phản hồi đánh giá, trả lời câu hỏi.
 class _Api implements AiApi {
   final calls = <String>[];
 
@@ -15,6 +16,12 @@ class _Api implements AiApi {
   Future<ApiResponse> suggestReviewReply(int reviewId) async {
     calls.add('review $reviewId');
     return const ApiResponse(success: true, code: 1000, data: {'text': 'Shop cảm ơn', 'ai': true});
+  }
+
+  @override
+  Future<ApiResponse> suggestQuestionAnswer(int questionId) async {
+    calls.add('question $questionId');
+    return const ApiResponse(success: true, code: 1000, data: {'text': 'Dạ còn size 42', 'ai': true});
   }
 
   @override
@@ -59,6 +66,8 @@ void main() {
     final draft = await AiRepositoryImpl(api).suggestReviewReply(12);
     expect(api.calls, ['review 12']);
     expect(draft, const AiDraft(text: 'Shop cảm ơn', ai: true));
+    expect((await AiRepositoryImpl(api).suggestQuestionAnswer(7)).text, 'Dạ còn size 42');
+    expect(api.calls.last, 'question 7');
   });
 
   testWidgets('phản hồi đánh giá: Gợi ý bằng AI điền bản nháp rồi gửi; máy hẹp không tràn', (tester) async {
@@ -94,5 +103,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cảm ơn'), findsOneWidget);
     expect(find.text('Hoàn tác'), findsNothing);
+  });
+
+  testWidgets('trả lời câu hỏi: phía cửa hàng có nút gợi ý, phía khách thì không', (tester) async {
+    final results = await _pumpSheet(
+      tester,
+      () => QuestionTextForm(
+        label: 'Câu trả lời',
+        buttonLabel: 'Gửi câu trả lời',
+        maxLength: 1000,
+        onSuggest: () async => const AiDraft(text: 'Dạ hiện còn màu Đen size 42 ạ.', ai: true),
+      ),
+    );
+    await tester.tap(find.text('Gợi ý bằng AI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dạ hiện còn màu Đen size 42 ạ.'), findsOneWidget);
+    expect(find.text('Đã soạn bản nháp — đọc lại và sửa trước khi gửi'), findsOneWidget);
+    await tester.tap(find.text('Gửi câu trả lời'));
+    await tester.pumpAndSettle();
+    expect(results, ['Dạ hiện còn màu Đen size 42 ạ.']);
+
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: QuestionTextForm(label: 'Câu hỏi', buttonLabel: 'Gửi câu hỏi', maxLength: 500)),
+    ));
+    expect(find.text('Gợi ý bằng AI'), findsNothing);
   });
 }

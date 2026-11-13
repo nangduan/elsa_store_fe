@@ -24,6 +24,9 @@ abstract interface class AiRepository {
   /// Bản nháp phản hồi đánh giá [reviewId]; không có AI thì là mẫu theo số sao.
   Future<AiDraft> suggestReviewReply(int reviewId);
 
+  /// Bản nháp trả lời câu hỏi [questionId]; không có AI thì là mẫu nêu giá, màu, cỡ.
+  Future<AiDraft> suggestQuestionAnswer(int questionId);
+
   Future<AiStoreSettings> settings();
 
   Future<AiStoreSettings> setAutoReply(bool autoReply);
