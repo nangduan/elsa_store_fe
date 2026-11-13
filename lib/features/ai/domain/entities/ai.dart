@@ -82,6 +82,30 @@ class AiDraft extends Equatable {
   List<Object?> get props => [text, ai, notice];
 }
 
+/// "Khách nói gì": tóm tắt đánh giá của một sản phẩm do AI viết (BE `ReviewDigestResponse`).
+class ReviewDigest extends Equatable {
+  const ReviewDigest({
+    required this.summary,
+    this.pros = const [],
+    this.cons = const [],
+    this.basedOn = 0,
+    this.upToDate = true,
+  });
+
+  final String summary;
+  final List<String> pros;
+  final List<String> cons;
+
+  /// Số đánh giá có nhận xét đã đọc.
+  final int basedOn;
+
+  /// false = chưa tính các đánh giá mới nhất.
+  final bool upToDate;
+
+  @override
+  List<Object?> get props => [summary, pros, cons, basedOn, upToDate];
+}
+
 /// Bản nháp mô tả sản phẩm (BE `ProductDescriptionResponse`).
 class ProductDescriptionDraft extends Equatable {
   const ProductDescriptionDraft({required this.description, this.ai = false, this.notice});

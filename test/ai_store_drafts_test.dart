@@ -6,9 +6,10 @@ import 'package:flutter_skeleton/features/ai/data/repositories/ai_repository_imp
 import 'package:flutter_skeleton/features/ai/domain/entities/ai.dart';
 import 'package:flutter_skeleton/features/question/presentation/widgets/question_tile.dart';
 import 'package:flutter_skeleton/features/review/presentation/store_reviews_screen.dart';
+import 'package:flutter_skeleton/features/review/presentation/widgets/review_digest_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// AI soạn bản nháp cho cửa hàng: phản hồi đánh giá, trả lời câu hỏi.
+/// AI cho đánh giá và hỏi đáp: bản nháp phản hồi / trả lời của cửa hàng, "Khách nói gì" cho khách.
 class _Api implements AiApi {
   final calls = <String>[];
 
@@ -23,6 +24,17 @@ class _Api implements AiApi {
     calls.add('question $questionId');
     return const ApiResponse(success: true, code: 1000, data: {'text': 'Dạ còn size 42', 'ai': true});
   }
+
+  @override
+  Future<ApiResponse> reviewDigest(int productId) async => productId == 1
+      ? const ApiResponse(success: true, code: 1000)
+      : const ApiResponse(success: true, code: 1000, data: {
+          'summary': 'Đa số khen êm.',
+          'pros': ['Êm chân'],
+          'cons': [],
+          'basedOn': 4,
+          'upToDate': false,
+        });
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -68,6 +80,9 @@ void main() {
     expect(draft, const AiDraft(text: 'Shop cảm ơn', ai: true));
     expect((await AiRepositoryImpl(api).suggestQuestionAnswer(7)).text, 'Dạ còn size 42');
     expect(api.calls.last, 'question 7');
+    expect(await AiRepositoryImpl(api).reviewDigest(1), isNull);
+    expect(await AiRepositoryImpl(api).reviewDigest(2),
+        const ReviewDigest(summary: 'Đa số khen êm.', pros: ['Êm chân'], basedOn: 4, upToDate: false));
   });
 
   testWidgets('phản hồi đánh giá: Gợi ý bằng AI điền bản nháp rồi gửi; máy hẹp không tràn', (tester) async {
@@ -127,5 +142,50 @@ void main() {
       home: Scaffold(body: QuestionTextForm(label: 'Câu hỏi', buttonLabel: 'Gửi câu hỏi', maxLength: 500)),
     ));
     expect(find.text('Gợi ý bằng AI'), findsNothing);
+  });
+
+  group('Khách nói gì', () {
+    Future<void> pump(WidgetTester tester, Future<ReviewDigest?> Function(int) load) async {
+      await _narrow(tester);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [ReviewDigestCard(productId: 9, load: load), const Text('cuối')],
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('có bản tóm tắt: câu tóm tắt, ưu điểm, điểm cần lưu ý; máy hẹp không tràn', (tester) async {
+      await pump(
+        tester,
+        (_) async => const ReviewDigest(
+          summary: 'Đa số khách khen giày êm và nhẹ; vài người thấy form hơi nhỏ.',
+          pros: ['Êm chân khi đi lâu', 'Trọng lượng nhẹ'],
+          cons: ['Form hơi nhỏ, nên tăng 1 size'],
+          basedOn: 12,
+        ),
+      );
+      expect(find.text('Khách nói gì'), findsOneWidget);
+      expect(find.text('Tóm tắt bằng AI từ 12 đánh giá'), findsOneWidget);
+      expect(find.text('Êm chân khi đi lâu'), findsOneWidget);
+      expect(find.text('Form hơi nhỏ, nên tăng 1 size'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('bản cũ thì ghi rõ chưa tính đánh giá mới', (tester) async {
+      await pump(tester, (_) async => const ReviewDigest(summary: 'Ổn.', basedOn: 3, upToDate: false));
+      expect(find.text('Tóm tắt bằng AI từ 3 đánh giá — chưa tính các đánh giá mới nhất'), findsOneWidget);
+    });
+
+    testWidgets('chưa có tóm tắt hoặc lỗi mạng thì không hiện gì', (tester) async {
+      await pump(tester, (_) async => null);
+      expect(find.text('Khách nói gì'), findsNothing);
+      await pump(tester, (_) async => throw StateError('offline'));
+      expect(find.text('Khách nói gì'), findsNothing);
+      expect(find.text('cuối'), findsOneWidget);
+    });
   });
 }

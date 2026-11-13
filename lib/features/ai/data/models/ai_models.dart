@@ -24,6 +24,14 @@ abstract final class AiModels {
         notice: json.strOrNull('notice'),
       );
 
+  static ReviewDigest digest(Json json) => ReviewDigest(
+        summary: json.str('summary'),
+        pros: [for (final v in (json['pros'] as List? ?? const [])) '$v'],
+        cons: [for (final v in (json['cons'] as List? ?? const [])) '$v'],
+        basedOn: json.integer('basedOn'),
+        upToDate: json['upToDate'] != false,
+      );
+
   static ProductDescriptionDraft description(Json json) => ProductDescriptionDraft(
         description: json.str('description'),
         ai: json.flag('ai'),

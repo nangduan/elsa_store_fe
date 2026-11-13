@@ -13,6 +13,7 @@ import '../../../core/text/text.dart';
 import '../../auth/presentation/session/session_cubit.dart';
 import '../domain/review.dart';
 import 'review_cubits.dart';
+import 'widgets/review_digest_card.dart';
 import 'widgets/review_form_sheet.dart';
 import 'widgets/review_tile.dart';
 import 'widgets/stars.dart';
@@ -122,6 +123,7 @@ class _Section extends StatelessWidget {
               else ...[
                 const Gap(AppSpacing.xs),
                 _SummaryCard(summary: summary),
+                if (summary.count >= 3) ReviewDigestCard(key: ValueKey(summary.count), productId: productId),
                 if (summary.withImages > 0)
                   Align(
                     alignment: Alignment.centerLeft,

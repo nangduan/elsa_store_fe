@@ -37,6 +37,10 @@ abstract class AiApi {
   @POST('/ai/questions/{id}/suggest-answer')
   Future<ApiResponse> suggestQuestionAnswer(@Path('id') int questionId);
 
+  /// "Khách nói gì" (công khai); `data = null` khi chưa đủ đánh giá / chưa có bản tóm tắt.
+  @GET('/ai/products/{id}/review-digest')
+  Future<ApiResponse> reviewDigest(@Path('id') int productId);
+
   @GET('/ai/store-settings')
   Future<ApiResponse> settings();
 

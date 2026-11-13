@@ -460,6 +460,10 @@ có bong bóng chữ, danh sách trò chuyện ghi "[Ảnh]".
 - **Gợi ý trả lời câu hỏi** (`QuestionTextForm` ở màn Câu hỏi của khách, tham số `onSuggest`): bản nháp chỉ dựa trên hồ sơ
   thật của sản phẩm — giá, màu / cỡ còn hay hết, mô tả (`POST /ai/questions/{id}/suggest-answer`); form hỏi của khách không
   có nút này.
+- **Khách nói gì** (`ReviewDigestCard` dưới điểm trung bình ở mục Đánh giá của trang sản phẩm, khi có ≥ 3 đánh giá): AI tóm tắt
+  cảm nhận chung, ưu điểm (👍) và điểm cần lưu ý (`GET /ai/products/{id}/review-digest`, công khai, BE lưu lại và chỉ viết
+  lại khi có đánh giá mới). Bản cũ ghi "chưa tính các đánh giá mới nhất"; chưa có bản tóm tắt, máy chủ chưa bật AI hay lỗi
+  mạng thì không hiện gì.
 - Nếu BE chưa có khoá AI (`GET /ai/status` → `enabled: false`) thì các nút AI của chat và trợ lý mua sắm tự ẩn, chat vẫn
   dùng bình thường. Khoá
   Gemini cấu hình ở BE (`GEMINI_API_KEY`), app không giữ khoá nào.

@@ -536,6 +536,8 @@ void main() {
     await loginAs('cs$suffix');
     final pending = await questions.storeQuestions(page: 0, size: 20);
     expect(pending.items.map((q) => q.id), [asked.id]);
+    // "Khách nói gì" công khai: sản phẩm mới có 1 đánh giá nên chưa có tóm tắt.
+    expect(await getIt<AiRepository>().reviewDigest(productId), isNull);
     final suggested = await getIt<AiRepository>().suggestQuestionAnswer(asked.id);
     expect(suggested.text, isNotEmpty);
     final answered = await questions.answer(asked.id, 'Dạ có size 45 ạ');

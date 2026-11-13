@@ -92,6 +92,15 @@ class SuggestQuestionAnswer {
 }
 
 @injectable
+class GetReviewDigest {
+  const GetReviewDigest(this._repository);
+
+  final AiRepository _repository;
+
+  Future<ReviewDigest?> call(int productId) => _repository.reviewDigest(productId);
+}
+
+@injectable
 class GetAiStoreSettings {
   const GetAiStoreSettings(this._repository);
 
