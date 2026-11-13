@@ -47,6 +47,7 @@ class ReportRepositoryImpl implements ReportRepository {
       _api.productViews(f, t, 10, storeId),
       _api.slowMovers(ReportBundle.slowMoverDays, 10, storeId),
       _api.salesByTime(f, t, storeId),
+      _api.restockSuggestions(ReportBundle.restockDays, ReportBundle.restockCoverDays, 10, storeId),
     ]);
     final r = storeRanking ? responses.sublist(1) : responses;
     return ReportBundle(
@@ -62,6 +63,7 @@ class ReportRepositoryImpl implements ReportRepository {
       productViews: r[9].parseList(ReportModels.productView),
       slowMovers: r[10].parseList(ReportModels.slowMover),
       salesByTime: r[11].parse(ReportModels.salesByTime),
+      restock: r[12].parseList(ReportModels.restock),
       stores: storeRanking ? responses[0].parseList(ReportModels.storeRanking) : const [],
     );
   }

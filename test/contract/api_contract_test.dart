@@ -405,6 +405,8 @@ void main() {
     expect(bundle.salesByTime.totalOrders, greaterThanOrEqualTo(2));
     expect(bundle.salesByTime.peak!.dayOfWeek, today.weekday);
     expect(bundle.salesByTime.byHour.length, 24);
+    // Gợi ý nhập hàng: kho thử còn nhiều so với vài đơn nên chưa cần nhập; đọc đúng định dạng là đủ.
+    expect(bundle.restock.every((r) => r.suggestedQuantity > 0), isTrue);
     // Mục tiêu tháng: có dự báo; đặt thì có số cần bán mỗi ngày, gửi trống thì bỏ.
     expect(dashboard.monthForecast, isNotNull);
     final targeted = await reports.setRevenueTarget(50000000);

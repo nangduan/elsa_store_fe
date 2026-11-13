@@ -284,6 +284,14 @@ class _ReportsViewState extends State<_ReportsView> {
                         : Column(children: [for (final item in bundle.lowStock) _LowStockRow(item: item)]),
                   ),
                   _Section(
+                    title: 'Nên nhập thêm',
+                    note: 'Theo tốc độ bán ${ReportBundle.restockDays} ngày qua (không theo kỳ đang chọn): hàng sẽ hết trong '
+                        '2 tuần, số nên nhập để đủ bán ${ReportBundle.restockCoverDays} ngày, sắp hết trước.',
+                    child: bundle.restock.isEmpty
+                        ? Text('Chưa có mặt hàng nào cần nhập thêm.', style: AppTextStyles.bodySmall)
+                        : Column(children: [for (final item in bundle.restock) RestockRow(item: item)]),
+                  ),
+                  _Section(
                     title: 'Hàng chậm bán',
                     note: 'Còn tồn kho mà ${ReportBundle.slowMoverDays} ngày qua không có đơn nào (không theo kỳ đang '
                         'chọn), vốn nằm trong kho nhiều nhất trước — cân nhắc giảm giá để xả hàng.',
@@ -636,6 +644,53 @@ class _Section extends StatelessWidget {
             child,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Một dòng "Nên nhập thêm": tồn, tốc độ bán, còn bao lâu thì hết; bên phải số nên nhập và tiền nhập ước tính.
+class RestockRow extends StatelessWidget {
+  const RestockRow({super.key, required this.item});
+
+  final RestockSuggestion item;
+
+  @override
+  Widget build(BuildContext context) {
+    final urgent = item.daysLeft <= 3;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.productName, style: AppTextStyles.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  [
+                    if (item.variantLabel.isNotEmpty) item.variantLabel,
+                    'Tồn ${Fmt.number(item.quantity)}',
+                    'bán ~${item.perDayText}/ngày',
+                  ].join(' · '),
+                  style: AppTextStyles.caption,
+                ),
+                Text(item.runOutText,
+                    style: AppTextStyles.caption.colored(urgent ? AppColors.danger : AppColors.warning)),
+              ],
+            ),
+          ),
+          const Gap(AppSpacing.xs),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('+${Fmt.number(item.suggestedQuantity)}', style: AppTextStyles.bodyStrong),
+              Text(item.estimatedCost == null ? 'chưa có giá vốn' : '≈ ${Fmt.money(item.estimatedCost)}',
+                  style: AppTextStyles.caption),
+            ],
+          ),
+        ],
       ),
     );
   }

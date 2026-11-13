@@ -441,6 +441,54 @@ class SlowMover {
   String get lastSaleText => daysSinceLastSale == null ? 'Chưa bán lần nào' : 'Bán lần cuối $daysSinceLastSale ngày trước';
 }
 
+/// Gợi ý nhập hàng: phân loại sắp hết theo tốc độ bán (BE `RestockSuggestionResponse`).
+class RestockSuggestion {
+  const RestockSuggestion({
+    required this.productVariantId,
+    required this.productName,
+    required this.quantity,
+    required this.soldInWindow,
+    required this.perDay,
+    required this.daysLeft,
+    required this.suggestedQuantity,
+    this.productId,
+    this.color,
+    this.size,
+    this.estimatedCost,
+  });
+
+  final int? productId;
+  final int productVariantId;
+  final String productName;
+  final String? color;
+  final String? size;
+  final int quantity;
+  final int soldInWindow;
+
+  /// Bán trung bình mỗi ngày.
+  final double perDay;
+
+  /// Ước tính còn bao nhiêu ngày thì hết (0 = đã hết).
+  final int daysLeft;
+
+  /// Nên nhập thêm để đủ bán [ReportBundle.restockCoverDays] ngày.
+  final int suggestedQuantity;
+
+  /// Tiền nhập ước tính theo giá vốn; null khi chưa có giá vốn.
+  final double? estimatedCost;
+
+  String get variantLabel =>
+      [if ((color ?? '').isNotEmpty) color!, if ((size ?? '').isNotEmpty) size!].join(' · ');
+
+  /// "1,5", "2" — một chữ số thập phân kiểu Việt Nam.
+  String get perDayText {
+    final text = perDay.toStringAsFixed(1).replaceAll('.', ',');
+    return text.endsWith(',0') ? text.substring(0, text.length - 2) : text;
+  }
+
+  String get runOutText => daysLeft <= 0 ? 'Đã hết hàng' : 'Hết sau khoảng $daysLeft ngày';
+}
+
 /// Giờ vàng: đơn đặt trong kỳ theo thứ (ISO: 1 = Thứ hai … 7 = Chủ nhật) và giờ (BE `SalesByTimeResponse`).
 class SalesByTime {
   const SalesByTime({
@@ -504,6 +552,7 @@ class ReportBundle {
     this.productViews = const [],
     this.slowMovers = const [],
     this.salesByTime = const SalesByTime(),
+    this.restock = const [],
   });
 
   final RevenueSummary summary;
@@ -529,4 +578,9 @@ class ReportBundle {
 
   /// Giờ vàng của kỳ.
   final SalesByTime salesByTime;
+
+  /// Gợi ý nhập hàng (theo tốc độ bán [restockDays] ngày qua, không theo kỳ đang chọn).
+  final List<RestockSuggestion> restock;
+  static const restockDays = 30;
+  static const restockCoverDays = 30;
 }

@@ -178,6 +178,20 @@ abstract final class ReportModels {
         hidden: json.flag('hidden'),
       );
 
+  static RestockSuggestion restock(Json json) => RestockSuggestion(
+        productId: json.intOrNull('productId'),
+        productVariantId: json.integer('productVariantId'),
+        productName: json.str('productName', 'Sản phẩm'),
+        color: json.strOrNull('color'),
+        size: json.strOrNull('size'),
+        quantity: json.integer('quantity'),
+        soldInWindow: json.integer('soldInWindow'),
+        perDay: json.decimal('perDay'),
+        daysLeft: json.integer('daysLeft'),
+        suggestedQuantity: json.integer('suggestedQuantity'),
+        estimatedCost: json.doubleOrNull('estimatedCost'),
+      );
+
   static LowStockItem lowStock(Json json) => LowStockItem(
         productVariantId: json.integer('productVariantId'),
         productName: json.str('productName'),
