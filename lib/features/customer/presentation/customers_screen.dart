@@ -108,6 +108,14 @@ class _CustomersViewState extends State<_CustomersView> {
     return AppPage(
       title: 'Khách hàng',
       automaticallyImplyLeading: !widget.embedded,
+      actions: [
+        if ((getIt<SessionCubit>().session?.role ?? Role.unknown).isStoreManager)
+          IconButton(
+            tooltip: 'Phân nhóm khách',
+            icon: const Icon(Icons.insights_rounded),
+            onPressed: () => context.router.root.push(const CustomerSegmentsRoute()),
+          ),
+      ],
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _edit,
         icon: const Icon(Icons.person_add_alt_1_rounded),

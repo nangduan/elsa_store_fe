@@ -18,6 +18,10 @@ abstract class CustomerApi {
   @GET('/customers/search')
   Future<ApiResponse> search(@Query('phone') String phone);
 
+  /// Phân nhóm khách (chủ / quản lý); [segment] trống = mọi nhóm.
+  @GET('/customers/segments')
+  Future<ApiResponse> segments(@Query('segment') String? segment);
+
   @POST('/customers')
   Future<ApiResponse> create(@Body() Map<String, dynamic> body);
 

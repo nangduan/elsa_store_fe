@@ -229,6 +229,11 @@ không giới hạn), bật / tạm dừng. Sản phẩm được lưu cùng lú
 dấu ("giay" ra "Giày"); ô Mô tả có nút **Viết mô tả bằng AI** (xem mục trợ lý AI); form sửa có công tắc **Đang bán** — tắt thì sản phẩm bị ẩn với khách (thẻ có nhãn ĐANG ẨN), BE
 giữ nguyên trạng thái khi app không gửi `status`.
 
+**Phân nhóm khách** (`CustomerSegmentsScreen`, `/customer-segments`, nút 📈 trên thanh tiêu đề màn Khách hàng — chỉ chủ / quản
+lý): chip có số khách mỗi nhóm (VIP, Thân thiết, Mới, Sắp rời bỏ, Lâu không mua — `GET /customers/segments`, tính theo đơn đã
+hoàn thành ở cửa hàng); chọn một nhóm thì hiện điều kiện vào nhóm và gợi ý chăm sóc; thẻ khách có số đơn, tổng chi, lần mua
+cuối.
+
 **Nhập từ Excel** (`ProductImportScreen`, `/products/import`, nút tải lên trên thanh tiêu đề màn Quản lý sản phẩm — chỉ
 chủ / quản lý): (1) **Tải tệp mẫu** (lưu `mau-nhap-san-pham.xlsx` bằng `FileSaver`), (2) **Chọn tệp Excel** (`SpreadsheetPicker`,
 chỉ .xlsx) — app gửi `dryRun=true` để xem trước: hợp lệ thì báo sẽ tạo bao nhiêu sản phẩm / phân loại / theo dõi kho, có

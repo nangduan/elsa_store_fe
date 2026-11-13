@@ -177,6 +177,8 @@ import 'package:flutter_skeleton/features/customer/domain/repositories/customer_
     as _i258;
 import 'package:flutter_skeleton/features/customer/domain/usecases/customer_usecases.dart'
     as _i937;
+import 'package:flutter_skeleton/features/customer/presentation/customer_segments_screen.dart'
+    as _i341;
 import 'package:flutter_skeleton/features/customer/presentation/customers_screen.dart'
     as _i50;
 import 'package:flutter_skeleton/features/home/data/banners_data.dart' as _i608;
@@ -866,6 +868,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i157.PasswordApi>(),
         gh<_i164.TokenStorage>(),
       ),
+    );
+    gh.factory<_i341.CustomerSegmentsCubit>(
+      () => _i341.CustomerSegmentsCubit(gh<_i177.CustomerApi>()),
     );
     gh.factory<_i167.OpenConversation>(
       () => _i167.OpenConversation(gh<_i998.ChatRepository>()),

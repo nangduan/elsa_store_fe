@@ -515,6 +515,22 @@ class CustomerFormRouteArgs {
 }
 
 /// generated route for
+/// [CustomerSegmentsScreen]
+class CustomerSegmentsRoute extends PageRouteInfo<void> {
+  const CustomerSegmentsRoute({List<PageRouteInfo>? children})
+    : super(CustomerSegmentsRoute.name, initialChildren: children);
+
+  static const String name = 'CustomerSegmentsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CustomerSegmentsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [CustomersScreen]
 class CustomersRoute extends PageRouteInfo<CustomersRouteArgs> {
   CustomersRoute({

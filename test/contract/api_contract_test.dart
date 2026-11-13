@@ -35,7 +35,9 @@ import 'package:flutter_skeleton/features/admin/data/product_import.dart';
 import 'package:flutter_skeleton/features/ai/domain/repositories/ai_repository.dart';
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart';
 import 'package:flutter_skeleton/features/referral/referral.dart';
+import 'package:flutter_skeleton/features/customer/data/datasources/customer_api.dart';
 import 'package:flutter_skeleton/features/customer/domain/entities/customer.dart';
+import 'package:flutter_skeleton/features/customer/presentation/customer_segments_screen.dart';
 import 'package:flutter_skeleton/features/customer/domain/repositories/customer_repository.dart';
 import 'package:flutter_skeleton/features/home/data/banners_data.dart';
 import 'package:flutter_skeleton/features/home/data/highlights_data.dart';
@@ -407,6 +409,10 @@ void main() {
     expect(bundle.salesByTime.byHour.length, 24);
     // Gợi ý nhập hàng: kho thử còn nhiều so với vài đơn nên chưa cần nhập; đọc đúng định dạng là đủ.
     expect(bundle.restock.every((r) => r.suggestedQuantity > 0), isTrue);
+    // Phân nhóm khách: khách đã có đơn hoàn thành ở cửa hàng này nên có ít nhất một nhóm.
+    final segments = (await getIt<CustomerApi>().segments(null)).parse(CustomerSegments.fromJson);
+    expect(segments.total, greaterThanOrEqualTo(1));
+    expect(segments.counts.length, CustomerSegment.values.length);
     // Mục tiêu tháng: có dự báo; đặt thì có số cần bán mỗi ngày, gửi trống thì bỏ.
     expect(dashboard.monthForecast, isNotNull);
     final targeted = await reports.setRevenueTarget(50000000);
