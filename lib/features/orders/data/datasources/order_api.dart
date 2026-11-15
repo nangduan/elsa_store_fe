@@ -56,6 +56,10 @@ abstract class OrderApi {
     @Query('paymentStatus') String paymentStatus,
   );
 
+  /// Khách: thêm lại các món của đơn cũ vào giỏ; [replace] = xoá giỏ đang có hàng cửa hàng khác trước.
+  @POST('/orders/{id}/reorder')
+  Future<ApiResponse> reorder(@Path('id') int id, @Query('replace') bool replace);
+
   @DELETE('/orders/{id}')
   Future<ApiResponse> deleteOrder(@Path('id') int id);
 }

@@ -185,6 +185,9 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   cửa hàng hiện "Cửa hàng đang tạm nghỉ…", nút Thêm vào giỏ / Mua ngay bị khoá; BE cũng từ chối báo giá và đặt đơn.
 - **Mua lại**: đơn đã hoàn thành hoặc đã huỷ có nút mở thẳng màn thanh toán với đúng các món cũ (giá, khuyến mãi, tồn kho
   được báo giá lại; sản phẩm đã ngừng bán thì BE báo lỗi rõ ràng).
+  Nút phụ **Thêm lại vào giỏ** (`addOrderToCart`, `POST /orders/{id}/reorder`) gộp các món vào giỏ để mua cùng món khác:
+  giỏ đang có hàng cửa hàng khác thì hỏi xoá giỏ cũ (`replace=true`), món hết hàng / ngừng bán / thiếu số lượng được liệt kê
+  trước khi mở giỏ hàng.
 - **Trạng thái đơn:** Chờ xác nhận → Đã xác nhận → **Đang giao** (tím) → Hoàn thành, hoặc Đã huỷ. Cửa hàng bấm **Giao cho
   đơn vị vận chuyển** (đơn tại quầy không có bước này), rồi **Đã giao xong**; giao không thành thì huỷ để hàng về kho.
   Khách thấy nút **Đã nhận được hàng** khi đơn đang giao. Danh sách đơn có thêm bộ lọc "Đang giao", tổng quan có dòng

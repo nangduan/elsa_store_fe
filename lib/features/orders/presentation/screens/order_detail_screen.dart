@@ -23,6 +23,7 @@ import '../../domain/usecases/order_usecases.dart';
 import '../widgets/cancel_reason_sheet.dart';
 import '../widgets/order_timeline_view.dart';
 import '../widgets/order_widgets.dart';
+import '../widgets/reorder_to_cart.dart';
 import '../widgets/tracking_sheet.dart';
 import '../../../review/domain/review.dart';
 import '../../../review/presentation/widgets/review_form_sheet.dart';
@@ -195,6 +196,14 @@ class _DetailViewState extends State<_DetailView> {
             icon: Icons.replay_rounded,
             expand: true,
             onPressed: () => context.router.push(CheckoutRoute(lines: reorder)),
+          ),
+        // Thêm lại vào giỏ: gộp với món khác trước khi đặt; BE báo món hết hàng / ngừng bán.
+        if ((order.isCompleted || order.isCancelled) && reorder.isNotEmpty && order.id != null)
+          AppButton.secondary(
+            label: 'Thêm lại vào giỏ',
+            icon: Icons.add_shopping_cart_rounded,
+            expand: true,
+            onPressed: () => addOrderToCart(context, order.id!),
           ),
         if (order.canRequestReturn(DateTime.now()) && order.id != null)
           AppButton.secondary(
