@@ -269,6 +269,8 @@ import 'package:flutter_skeleton/features/orders/presentation/screens/create_ord
     as _i617;
 import 'package:flutter_skeleton/features/orders/presentation/screens/order_detail_screen.dart'
     as _i260;
+import 'package:flutter_skeleton/features/orders/presentation/widgets/internal_note_card.dart'
+    as _i554;
 import 'package:flutter_skeleton/features/orders/presentation/widgets/reorder_to_cart.dart'
     as _i183;
 import 'package:flutter_skeleton/features/product/data/datasources/product_api.dart'
@@ -764,6 +766,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i919.UpdateProductVariantUseCase(
         gh<_i987.ProductVariantRepository>(),
       ),
+    );
+    gh.factory<_i554.UpdateInternalNote>(
+      () => _i554.UpdateInternalNote(gh<_i958.OrderApi>()),
     );
     gh.factory<_i183.ReorderToCart>(
       () => _i183.ReorderToCart(gh<_i958.OrderApi>()),

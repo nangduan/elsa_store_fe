@@ -58,6 +58,11 @@ class OrderResponse {
   final String? shippingCarrier;
   final String? trackingCode;
 
+  /// Ghi chú nội bộ của cửa hàng — BE chỉ trả cho người của cửa hàng / ADMIN.
+  final String? internalNote;
+  final String? internalNoteBy;
+  final DateTime? internalNoteAt;
+
   bool get hasTracking => (shippingCarrier ?? '').isNotEmpty || (trackingCode ?? '').isNotEmpty;
 
   /// Xu đã dùng cho đơn (đã gồm trong [discountAmount]).
@@ -104,6 +109,9 @@ class OrderResponse {
     this.cancelReason,
     this.shippingCarrier,
     this.trackingCode,
+    this.internalNote,
+    this.internalNoteBy,
+    this.internalNoteAt,
     this.coinsUsed,
     this.coinsEarned,
     this.coinsReward,
@@ -176,6 +184,9 @@ class OrderResponse {
       cancelReason: json.strOrNull('cancelReason'),
       shippingCarrier: json.strOrNull('shippingCarrier'),
       trackingCode: json.strOrNull('trackingCode'),
+      internalNote: json.strOrNull('internalNote'),
+      internalNoteBy: json.strOrNull('internalNoteBy'),
+      internalNoteAt: json.dateTime('internalNoteAt'),
       coinsUsed: json.intOrNull('coinsUsed'),
       coinsEarned: json.intOrNull('coinsEarned'),
       coinsReward: json.intOrNull('coinsReward'),

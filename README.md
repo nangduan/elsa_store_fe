@@ -188,6 +188,8 @@ Giá, khuyến mãi, mã giảm giá và tồn kho đều do BE tính; app khôn
   Nút phụ **Thêm lại vào giỏ** (`addOrderToCart`, `POST /orders/{id}/reorder`) gộp các món vào giỏ để mua cùng món khác:
   giỏ đang có hàng cửa hàng khác thì hỏi xoá giỏ cũ (`replace=true`), món hết hàng / ngừng bán / thiếu số lượng được liệt kê
   trước khi mở giỏ hàng.
+- **Ghi chú nội bộ** (`InternalNoteCard`, chi tiết đơn phía cửa hàng; `PUT /orders/{id}/internal-note`): ghi / sửa / xoá ghi
+  chú riêng của cửa hàng (≤ 1000 ký tự), hiện người ghi và lúc ghi; khách không bao giờ thấy, ADMIN chỉ xem khi có.
 - **Trạng thái đơn:** Chờ xác nhận → Đã xác nhận → **Đang giao** (tím) → Hoàn thành, hoặc Đã huỷ. Cửa hàng bấm **Giao cho
   đơn vị vận chuyển** (đơn tại quầy không có bước này), rồi **Đã giao xong**; giao không thành thì huỷ để hàng về kho.
   Khách thấy nút **Đã nhận được hàng** khi đơn đang giao. Danh sách đơn có thêm bộ lọc "Đang giao", tổng quan có dòng

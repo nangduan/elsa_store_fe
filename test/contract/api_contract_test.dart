@@ -48,6 +48,7 @@ import 'package:flutter_skeleton/features/member/domain/repositories/member_repo
 import 'package:flutter_skeleton/features/notification/domain/entities/notification_setting.dart';
 import 'package:flutter_skeleton/features/notification/domain/repositories/notification_repository.dart';
 import 'package:flutter_skeleton/features/notification/services/app_link.dart';
+import 'package:flutter_skeleton/features/orders/presentation/widgets/internal_note_card.dart';
 import 'package:flutter_skeleton/features/orders/data/models/create_order_item_request.dart';
 import 'package:flutter_skeleton/features/orders/domain/repositories/order_repository.dart';
 import 'package:flutter_skeleton/features/product/domain/repositories/product_repository.dart';
@@ -339,6 +340,9 @@ void main() {
     final fixed = await orders.updateTracking(orderId, carrier: 'Giao Hàng Nhanh', trackingCode: 'GHN${suffix}X');
     expect(fixed.shippingCarrier, 'Giao Hàng Nhanh');
     expect(fixed.trackingCode, 'GHN${suffix}X');
+    // Ghi chú nội bộ: nhân viên ghi được, khách không thấy (kiểm ở dưới khi khách nhận hàng).
+    final noted = await getIt<UpdateInternalNote>()(orderId, 'Khách hẹn giao sau 17h');
+    expect(noted.internalNote, 'Khách hẹn giao sau 17h');
 
     final customers = getIt<CustomerRepository>();
     final walkIn = await customers.create(CustomerInput(fullName: 'Khách lẻ $suffix', phone: '0944$suffix'));
@@ -353,6 +357,7 @@ void main() {
     await loginAs('ck$suffix');
     final done = await orders.updateStatus(orderId, 'HOAN_THANH');
     expect(done.isCompleted, isTrue);
+    expect(done.internalNote, isNull, reason: 'khách không thấy ghi chú nội bộ');
     expect(done.returnDeadline, isNotNull);
     // Xu: 1% tiền hàng thực trả (305.000 - 25.000 phí giao).
     expect(done.coinsEarned, 2800);

@@ -60,6 +60,10 @@ abstract class OrderApi {
   @POST('/orders/{id}/reorder')
   Future<ApiResponse> reorder(@Path('id') int id, @Query('replace') bool replace);
 
+  /// Ghi chú nội bộ `{note}` (người của cửa hàng; trống = xoá).
+  @PUT('/orders/{id}/internal-note')
+  Future<ApiResponse> updateInternalNote(@Path('id') int id, @Body() Map<String, dynamic> body);
+
   @DELETE('/orders/{id}')
   Future<ApiResponse> deleteOrder(@Path('id') int id);
 }

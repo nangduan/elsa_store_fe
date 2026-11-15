@@ -22,6 +22,7 @@ import '../../data/models/order_response.dart';
 import '../../domain/usecases/order_usecases.dart';
 import '../widgets/cancel_reason_sheet.dart';
 import '../widgets/order_timeline_view.dart';
+import '../widgets/internal_note_card.dart';
 import '../widgets/order_widgets.dart';
 import '../widgets/reorder_to_cart.dart';
 import '../widgets/tracking_sheet.dart';
@@ -58,6 +59,9 @@ class OrderDetailCubit extends LoadCubit<OrderResponse> {
       _apply(() => _payment(_id!, paymentStatus));
 
   Future<ActionResult<void>> delete() => runAction(() => _delete(_id!));
+
+  /// Chạy một thao tác trả về đơn mới (vd. ghi chú nội bộ) rồi cập nhật màn.
+  Future<ActionResult<OrderResponse>> apply(Future<OrderResponse> Function() task) => _apply(task);
 
   Future<ActionResult<OrderResponse>> _apply(Future<OrderResponse> Function() task) async {
     final result = await runAction(task);
@@ -161,6 +165,15 @@ class _DetailViewState extends State<_DetailView> {
     await _run(
       () => context.read<OrderDetailCubit>().setTracking(carrier: input.carrier, trackingCode: input.code),
       success: 'Đã lưu mã vận đơn',
+    );
+  }
+
+  Future<void> _editNote(OrderResponse order) async {
+    final note = await InternalNoteCard.edit(context, order.internalNote);
+    if (note == null || !mounted) return;
+    await _run(
+      () => context.read<OrderDetailCubit>().apply(() => getIt<UpdateInternalNote>()(order.id!, note.isEmpty ? null : note)),
+      success: note.isEmpty ? 'Đã xoá ghi chú' : 'Đã lưu ghi chú',
     );
   }
 
@@ -356,6 +369,11 @@ class _DetailViewState extends State<_DetailView> {
                           code: order.trackingCode,
                           onEdit: order.isShipping && _role.isStoreRole ? () => _editTracking(order) : null,
                         ),
+                      ],
+                      // Ghi chú nội bộ: chỉ phía cửa hàng (ADMIN chỉ xem nếu có).
+                      if (storeSide && order.id != null && (!_role.isAdmin || order.internalNote != null)) ...[
+                        const Gap(AppSpacing.sm),
+                        InternalNoteCard(order: order, onEdit: _role.isStoreRole ? () => _editNote(order) : null),
                       ],
                       const Gap(AppSpacing.md),
                       AppCard(
