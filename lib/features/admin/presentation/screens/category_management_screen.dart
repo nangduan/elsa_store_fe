@@ -1,547 +1,353 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/color/app_colors.dart';
+import '../../../../core/color/status_colors.dart';
 import '../../../../core/component/component.dart';
 import '../../../../core/di/injector.dart';
+import '../../../../core/style/style.dart';
+import '../../../../core/text/text.dart';
 import '../../data/models/category_request.dart';
 import '../../data/models/category_response.dart';
 import '../cubit/category_cubit.dart';
 
+/// Một danh mục tầng 1 kèm các danh mục con (tầng 2) của nó.
+class CategoryGroup {
+  const CategoryGroup(this.parent, this.children);
+
+  final CategoryResponse parent;
+  final List<CategoryResponse> children;
+
+  /// Gom danh sách phẳng (BE trả cha rồi tới con) thành cây 2 tầng; con mồ côi (cha đã mất) đứng thành nhóm riêng.
+  static List<CategoryGroup> build(List<CategoryResponse> all) {
+    final roots = all.where((c) => c.parentId == null).toList();
+    final rootIds = roots.map((r) => r.id).toSet();
+    return [
+      for (final r in roots) CategoryGroup(r, all.where((c) => c.parentId != null && c.parentId == r.id).toList()),
+      for (final orphan in all.where((c) => c.parentId != null && !rootIds.contains(c.parentId)))
+        CategoryGroup(orphan, const []),
+    ];
+  }
+
+  /// Lọc theo từ khoá (không phân biệt hoa thường): giữ nhóm khi tên cha khớp (giữ mọi con) hoặc có con khớp (chỉ giữ con khớp).
+  static List<CategoryGroup> filter(List<CategoryGroup> groups, String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return groups;
+    bool hit(CategoryResponse c) => (c.name ?? '').toLowerCase().contains(q);
+    return [
+      for (final g in groups)
+        if (hit(g.parent))
+          g
+        else if (g.children.any(hit))
+          CategoryGroup(g.parent, g.children.where(hit).toList()),
+    ];
+  }
+}
+
+/// Quản lý danh mục 2 tầng (ADMIN): danh mục cha (tầng 1, `parent_id` trống) và danh mục con (tầng 2, `parent_id` = id
+/// danh mục cha). Mỗi danh mục cha mở ra thấy các danh mục con, có nút thêm con ngay trong nhóm; sửa đổi được tên và chuyển
+/// danh mục con sang cha khác. BE chặn tầng 3, tên trùng cùng cấp, xoá danh mục còn con / còn sản phẩm.
 @RoutePage()
 class CategoryManagementScreen extends StatelessWidget {
   const CategoryManagementScreen({super.key});
-
-  final Color _primaryBlue = const Color(0xFF1565C0);
-  final Color _primaryOrange = const Color(0xFFE64A19);
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => CategoryCubit(getIt(), getIt(), getIt(), getIt())..load(),
-      child: Scaffold(
-        backgroundColor: Colors.grey.shade50,
-        body: BlocConsumer<CategoryCubit, CategoryState>(
-          listener: (context, state) {},
-          builder: (context, state) {
-            return CustomScrollView(
-              slivers: [
-                _buildAppBar(context, state.categories),
-                _buildSearchBar(),
-                if (state.status.isLoading)
-                  SliverFillRemaining(
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: _primaryBlue,
-                        strokeWidth: 3,
-                      ),
-                    ),
-                  )
-                else if (state.categories.isEmpty && state.loadError != null)
-                  SliverFillRemaining(
-                    child: AppFailureView.fromError(state.loadError!, onRetry: context.read<CategoryCubit>().load),
-                  )
-                else if (state.categories.isEmpty)
-                  SliverFillRemaining(child: _buildEmptyState())
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                            (context, index) => _buildCategoryCard(
-                          context,
-                          state.categories[index],
-                          state.categories,
-                        ),
-                        childCount: state.categories.length,
-                      ),
-                    ),
+      child: const _CategoryView(),
+    );
+  }
+}
+
+class _CategoryView extends StatefulWidget {
+  const _CategoryView();
+
+  @override
+  State<_CategoryView> createState() => _CategoryViewState();
+}
+
+class _CategoryViewState extends State<_CategoryView> {
+  String _query = '';
+
+  Future<void> _edit({CategoryResponse? item, int? parentId}) async {
+    final cubit = context.read<CategoryCubit>();
+    final roots = cubit.state.categories.where((c) => c.parentId == null && c.id != item?.id).toList();
+    final request = await AppDialogs.sheet<CategoryRequest>(
+      context,
+      title: item == null
+          ? (parentId == null ? 'Thêm danh mục cha' : 'Thêm danh mục con')
+          : 'Sửa danh mục',
+      builder: (_) => CategoryForm(item: item, parentId: parentId ?? item?.parentId, roots: roots),
+    );
+    if (request == null || !mounted) return;
+    await AppAction.run(
+      context,
+      () => item?.id == null ? cubit.create(request) : cubit.update(item!.id!, request),
+      successMessage: item == null ? 'Đã thêm danh mục' : 'Đã lưu danh mục',
+    );
+  }
+
+  Future<void> _delete(CategoryResponse item) async {
+    if ((item.childCount ?? 0) > 0) {
+      AppToast.error(context, 'Hãy xoá hoặc chuyển ${item.childCount} danh mục con trước khi xoá "${item.name}".');
+      return;
+    }
+    if ((item.productCount ?? 0) > 0) {
+      AppToast.error(context, '"${item.name}" đang có ${item.productCount} sản phẩm — chuyển sản phẩm sang danh mục khác trước.');
+      return;
+    }
+    final cubit = context.read<CategoryCubit>();
+    final ok = await AppDialogs.confirm(
+      context,
+      title: 'Xoá danh mục?',
+      message: 'Danh mục "${item.name}" sẽ bị xoá.',
+      confirmLabel: AppStrings.delete,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await AppAction.run(context, () => cubit.remove(item.id!), successMessage: 'Đã xoá danh mục');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<CategoryCubit>();
+    return AppPage(
+      title: 'Danh mục sản phẩm',
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _edit(),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Danh mục cha'),
+      ),
+      body: BlocBuilder<CategoryCubit, CategoryState>(
+        builder: (context, state) {
+          final groups = CategoryGroup.filter(CategoryGroup.build(state.categories), _query);
+          final roots = state.categories.where((c) => c.parentId == null).length;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: TextField(
+                  onChanged: (v) => setState(() => _query = v),
+                  decoration: InputDecoration(
+                    hintText: 'Tìm danh mục',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    filled: true,
+                    fillColor: AppColors.surfaceSunk,
+                    border: OutlineInputBorder(borderRadius: AppRadius.smAll, borderSide: BorderSide.none),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
-              ],
-            );
-          },
+                ),
+              ),
+              if (state.categories.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: Text(
+                    '$roots danh mục cha · ${state.categories.length - roots} danh mục con',
+                    style: AppTextStyles.caption,
+                  ),
+                ),
+              Expanded(
+                child: state.status.isLoading && state.categories.isEmpty
+                    ? const AppLoadingView()
+                    : state.categories.isEmpty && state.loadError != null
+                        ? AppFailureView.fromError(state.loadError!, onRetry: cubit.load)
+                        : RefreshIndicator(
+                            onRefresh: cubit.load,
+                            child: groups.isEmpty
+                                ? ListView(
+                                    children: [
+                                      const Gap(AppSpacing.xxl),
+                                      AppEmptyView(
+                                        title: state.categories.isEmpty ? 'Chưa có danh mục nào' : 'Không tìm thấy danh mục',
+                                        message: state.categories.isEmpty
+                                            ? 'Tạo danh mục cha (vd. Áo sơ mi) rồi thêm danh mục con (vd. Sơ mi ngắn tay).'
+                                            : null,
+                                        showButton: false,
+                                      ),
+                                    ],
+                                  )
+                                : ListView.separated(
+                                    padding: const EdgeInsets.fromLTRB(16, 8, 16, AppSpacing.bottomBarClearance),
+                                    itemCount: groups.length,
+                                    separatorBuilder: (_, __) => const Gap(AppSpacing.sm),
+                                    itemBuilder: (context, i) => CategoryGroupCard(
+                                      group: groups[i],
+                                      expanded: _query.trim().isNotEmpty,
+                                      onAddChild: (p) => _edit(parentId: p.id),
+                                      onEdit: (c) => _edit(item: c),
+                                      onDelete: _delete,
+                                    ),
+                                  ),
+                          ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Thẻ một danh mục cha: tên, số danh mục con / sản phẩm, nút sửa / xoá; mở ra thấy danh mục con và nút thêm con.
+class CategoryGroupCard extends StatelessWidget {
+  const CategoryGroupCard({
+    super.key,
+    required this.group,
+    required this.onAddChild,
+    required this.onEdit,
+    required this.onDelete,
+    this.expanded = false,
+  });
+
+  final CategoryGroup group;
+  final bool expanded;
+  final ValueChanged<CategoryResponse> onAddChild;
+  final ValueChanged<CategoryResponse> onEdit;
+  final ValueChanged<CategoryResponse> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final parent = group.parent;
+    final isOrphan = parent.parentId != null;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: PageStorageKey('category-${parent.id}-$expanded'),
+          initiallyExpanded: expanded,
+          tilePadding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
+          leading: const Icon(Icons.layers_rounded, color: AppColors.primary),
+          title: Text(parent.name ?? '—', style: AppTextStyles.bodyStrong),
+          subtitle: Text(
+            isOrphan
+                ? 'Danh mục con mất danh mục cha'
+                : '${group.children.length} danh mục con · ${parent.productCount ?? 0} sản phẩm',
+            style: AppTextStyles.caption,
+          ),
+          trailing: _Actions(item: parent, onEdit: onEdit, onDelete: onDelete),
+          children: [
+            for (final child in group.children)
+              ListTile(
+                dense: true,
+                contentPadding: const EdgeInsets.only(left: 8),
+                leading: const Icon(Icons.subdirectory_arrow_right_rounded, color: AppColors.inkTertiary),
+                title: Text(child.name ?? '—', style: AppTextStyles.bodyMedium),
+                subtitle: Text('${child.productCount ?? 0} sản phẩm', style: AppTextStyles.caption),
+                trailing: _Actions(item: child, onEdit: onEdit, onDelete: onDelete),
+              ),
+            if (!isOrphan)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => onAddChild(parent),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text('Thêm danh mục con vào "${parent.name}"', overflow: TextOverflow.ellipsis),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildAppBar(BuildContext context, List<CategoryResponse> categories) {
-    return SliverAppBar(
-      floating: true,
-      pinned: true,
-      elevation: 0,
-      backgroundColor: Colors.white,
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: Colors.grey.shade700,
-          size: 22,
+class _Actions extends StatelessWidget {
+  const _Actions({required this.item, required this.onEdit, required this.onDelete});
+
+  final CategoryResponse item;
+  final ValueChanged<CategoryResponse> onEdit;
+  final ValueChanged<CategoryResponse> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Sửa ${item.name}',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.edit_outlined, size: 20),
+          onPressed: () => onEdit(item),
         ),
-        onPressed: () => context.router.pop(),
-      ),
-      centerTitle: true,
-      title: Text(
-        'TẤT CẢ DANH MỤC',
-        style: TextStyle(
-          color: _primaryBlue,
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          letterSpacing: 1.0,
-        ),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: IconButton(
-            onPressed:
-                () => _showCategoryDialog(context, categories: categories),
-            icon: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: _primaryOrange,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.add, color: Colors.white, size: 24),
-            ),
-          ),
+        IconButton(
+          tooltip: 'Xoá ${item.name}',
+          visualDensity: VisualDensity.compact,
+          icon: Icon(Icons.delete_outline_rounded, size: 20, color: StatusTone.danger.colors.foreground),
+          onPressed: () => onDelete(item),
         ),
       ],
     );
   }
+}
 
-  Widget _buildSearchBar() {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.08),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'Tìm kiếm danh mục...',
-              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-              prefixIcon: Icon(Icons.search_rounded, color: _primaryBlue),
-              filled: true,
-              fillColor: Colors.transparent,
-              contentPadding: const EdgeInsets.symmetric(vertical: 16),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+/// Form tên + danh mục cha (chỉ chọn trong các danh mục tầng 1; danh mục cha đang có con thì không đổi được tầng).
+class CategoryForm extends StatefulWidget {
+  const CategoryForm({super.key, this.item, this.parentId, required this.roots});
+
+  final CategoryResponse? item;
+  final int? parentId;
+
+  /// Danh mục tầng 1 có thể làm cha (đã bỏ chính danh mục đang sửa).
+  final List<CategoryResponse> roots;
+
+  @override
+  State<CategoryForm> createState() => _CategoryFormState();
+}
+
+class _CategoryFormState extends State<CategoryForm> {
+  late final _name = TextEditingController(text: widget.item?.name ?? '');
+  late int? _parentId = widget.parentId;
+
+  bool get _hasChildren => (widget.item?.childCount ?? 0) > 0;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
   }
 
-  Widget _buildCategoryCard(
-      BuildContext context,
-      CategoryResponse item,
-      List<CategoryResponse> allCategories,
-      ) {
-    final isSubCategory = item.parentId != null;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: _primaryBlue.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color:
-                isSubCategory
-                    ? Colors.grey.shade50
-                    : _primaryBlue.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(
-                isSubCategory
-                    ? Icons.subdirectory_arrow_right_rounded
-                    : Icons.layers_rounded,
-                color: isSubCategory ? Colors.grey.shade600 : _primaryBlue,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name ?? 'Không có tên',
-                    style: TextStyle(
-                      fontWeight:
-                      isSubCategory ? FontWeight.w600 : FontWeight.w800,
-                      fontSize: 16,
-                      color: Colors.grey.shade900,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  if (isSubCategory)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _primaryBlue.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Thuộc: ${item.parentName ?? 'Gốc'}',
-                        style: TextStyle(
-                          color: _primaryBlue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    )
-                  else
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 14,
-                          color: Colors.green.shade400,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Danh mục gốc',
-                          style: TextStyle(
-                            color: Colors.grey.shade500,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-            Row(
-              children: [
-                _buildCircleAction(
-                  Icons.edit_rounded,
-                  Colors.blueGrey,
-                      () => _showCategoryDialog(
-                    context,
-                    categories: allCategories,
-                    item: item,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _buildCircleAction(
-                  Icons.delete_outline_rounded,
-                  Colors.redAccent,
-                      () => _confirmDelete(context, item),
-                ),
-              ],
-            ),
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTextField(label: 'Tên danh mục', controller: _name, maxLength: 100, autofocus: widget.item == null),
+        const Gap(AppSpacing.sm),
+        DropdownButtonFormField<int?>(
+          initialValue: _parentId,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Thuộc danh mục cha'),
+          items: [
+            const DropdownMenuItem<int?>(value: null, child: Text('Không — đây là danh mục cha (tầng 1)')),
+            for (final r in widget.roots) DropdownMenuItem<int?>(value: r.id, child: Text(r.name ?? '—')),
           ],
+          onChanged: _hasChildren ? null : (v) => setState(() => _parentId = v),
         ),
-      ),
-    );
-  }
-
-  Widget _buildCircleAction(IconData icon, Color color, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(50),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, size: 20, color: color),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(30),
-            decoration: BoxDecoration(
-              color: _primaryBlue.withValues(alpha: 0.05),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.category_outlined,
-              size: 60,
-              color: _primaryBlue.withValues(alpha: 0.5),
-            ),
+        if (_hasChildren)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xxs),
+            child: Text('Danh mục này đang có ${widget.item!.childCount} danh mục con nên phải là danh mục cha.',
+                style: AppTextStyles.caption),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Chưa có danh mục nào',
-            style: TextStyle(
-              color: Colors.grey.shade500,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCategoryDialog(
-      BuildContext context, {
-        required List<CategoryResponse> categories,
-        CategoryResponse? item,
-      }) {
-    final categoryCubit = context.read<CategoryCubit>();
-    final nameController = TextEditingController(text: item?.name ?? '');
-    int? parentId = item?.parentId;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder:
-          (dialogContext) => StatefulBuilder(
-        builder:
-            (context, setState) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(30),
-            ),
-          ),
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(dialogContext).viewInsets.bottom + 30,
-            left: 24,
-            right: 24,
-            top: 32,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    item == null ? 'Thêm mới' : 'Chỉnh sửa',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: _primaryBlue,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.close,
-                      color: Colors.grey.shade400,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: nameController,
-                decoration: _inputDecoration(
-                  'Tên danh mục',
-                  Icons.drive_file_rename_outline_rounded,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: DropdownButtonFormField<int?>(
-                  initialValue: parentId,
-                  dropdownColor: Colors.white,
-                  icon: Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: _primaryBlue,
-                  ),
-                  decoration: _inputDecoration(
-                    'Danh mục cha (Tùy chọn)',
-                    Icons.account_tree_rounded,
-                    isDropdown: true,
-                  ),
-                  items: [
-                    const DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text('Danh mục gốc (Không có cha)'),
-                    ),
-                    ...categories
-                        .where(
-                          (c) =>
-                      c.parentId == null && c.id != item?.id,
-                    )
-                        .map(
-                          (c) => DropdownMenuItem<int?>(
-                        value: c.id,
-                        child: Text(c.name ?? '-'),
-                      ),
-                    ),
-                  ],
-                  onChanged: (val) => setState(() => parentId = val),
-                ),
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryBlue,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 5,
-                    shadowColor: _primaryBlue.withValues(alpha: 0.4),
-                  ),
-                  onPressed: () {
-                    final request = CategoryRequest(
-                      name: nameController.text.trim(),
-                      parentId: parentId,
-                    );
-                    if (item?.id != null) {
-                      categoryCubit.update(item!.id!, request);
-                    } else {
-                      categoryCubit.create(request);
-                    }
-                    Navigator.pop(dialogContext);
-                  },
-                  child: const Text(
-                    'LƯU THAY ĐỔI',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        const Gap(AppSpacing.md),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _name,
+          builder: (context, value, _) => AppButton(
+            label: 'Lưu',
+            icon: Icons.check_rounded,
+            expand: true,
+            onPressed: value.text.trim().isEmpty
+                ? null
+                : () => Navigator.of(context).pop(CategoryRequest(name: value.text.trim(), parentId: _parentId)),
           ),
         ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(
-      String label,
-      IconData icon, {
-        bool isDropdown = false,
-      }) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(color: Colors.grey.shade500),
-      prefixIcon: Icon(
-        icon,
-        size: 22,
-        color: _primaryBlue.withValues(alpha: 0.7),
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade50,
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: _primaryBlue, width: 1.5),
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-    );
-  }
-
-  void _confirmDelete(BuildContext context, CategoryResponse item) {
-    showDialog(
-      context: context,
-      builder:
-          (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        title: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: _primaryOrange),
-            const SizedBox(width: 10),
-            const Text('Xác nhận xóa'),
-          ],
-        ),
-        content: Text.rich(
-          TextSpan(
-            text: 'Bạn có chắc chắn muốn xóa danh mục ',
-            style: const TextStyle(color: Colors.black87),
-            children: [
-              TextSpan(
-                text: '"${item.name}"',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const TextSpan(text: ' không?'),
-            ],
-          ),
-        ),
-        actionsPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            style: TextButton.styleFrom(foregroundColor: Colors.grey),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              elevation: 0,
-            ),
-            onPressed: () {
-              context.read<CategoryCubit>().remove(item.id!);
-              Navigator.pop(ctx);
-            },
-            child: const Text('Xóa ngay'),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

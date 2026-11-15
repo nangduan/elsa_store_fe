@@ -9,6 +9,7 @@ class CategoryRequest {
 
   Map<String, dynamic> toJson() => {
         'name': name,
-        if (parentId != null) 'parentId': parentId,
+        // Luôn gửi parentId (kể cả null) để sửa được danh mục con thành danh mục cha.
+        'parentId': parentId,
       };
 }

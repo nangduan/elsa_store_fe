@@ -280,6 +280,12 @@ xoá từng mục hoặc tất cả) và danh mục gợi ý (mọi danh mục, 
 (mới nhất, giá, tên), bộ lọc danh mục / khoảng giá và tự tải trang sau khi cuộn. "Xem tất cả" ở trang chủ mở
 `SearchRoute(showAll: true)`. Tìm "giày" hay "giay" như nhau nhờ collation không phân biệt dấu của MySQL.
 
+**Quản lý danh mục 2 tầng** (`CategoryManagementScreen`, ADMIN → Tổng quan → Danh mục): danh sách dạng cây — mỗi thẻ là
+một danh mục cha (tầng 1) ghi số danh mục con và số sản phẩm, chạm để mở các danh mục con (tầng 2) và nút "Thêm danh mục con
+vào …" (điền sẵn cha). Nút nổi thêm danh mục cha; form sửa chọn "Thuộc danh mục cha" chỉ trong các danh mục tầng 1 (danh
+mục cha đang có con thì khoá ô này). Ô tìm kiếm lọc cả cha lẫn con (mở sẵn nhóm khớp). Xoá danh mục còn con / còn sản phẩm
+bị chặn ngay trên app kèm lời nhắc; lỗi từ BE (tên trùng cùng cấp, tầng 3…) hiện bằng tiếng Việt.
+
 Dải **Danh mục** ở trang chủ có chip "Tất cả" rồi các danh mục gốc (`CategoryTree.roots`); chọn danh mục gốc thì BE trả
 cả sản phẩm của danh mục con. Đổi chip không hiện vòng tải toàn màn nên trang không nhảy về đầu; kết quả của chip bấm
 trước về muộn bị bỏ.

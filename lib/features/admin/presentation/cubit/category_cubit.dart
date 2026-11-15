@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/bloc/load_state.dart';
 import '../../../../core/bloc/safe_emit.dart';
 import '../../../../core/network/app_exception.dart';
 import '../../data/models/category_request.dart';
@@ -38,33 +39,16 @@ class CategoryCubit extends Cubit<CategoryState> with SafeEmit<CategoryState> {
     }
   }
 
-  Future<void> create(CategoryRequest request) async {
-    emit(state.copyWith(status: CategoryStatus.loading));
-    try {
-      await _createCategory(request);
-      await load();
-    } on AppException catch (e) {
-      emit(state.copyWith(status: CategoryStatus.failure, errorMessage: e.message));
-    }
-  }
+  /// Tạo / sửa / xoá trả kết quả để màn báo lỗi rõ (vd. tên trùng, còn danh mục con); thành công thì tải lại danh sách.
+  Future<ActionResult<void>> create(CategoryRequest request) => _mutate(() => _createCategory(request));
 
-  Future<void> update(int id, CategoryRequest request) async {
-    emit(state.copyWith(status: CategoryStatus.loading));
-    try {
-      await _updateCategory(id, request);
-      await load();
-    } on AppException catch (e) {
-      emit(state.copyWith(status: CategoryStatus.failure, errorMessage: e.message));
-    }
-  }
+  Future<ActionResult<void>> update(int id, CategoryRequest request) => _mutate(() => _updateCategory(id, request));
 
-  Future<void> remove(int id) async {
-    emit(state.copyWith(status: CategoryStatus.loading));
-    try {
-      await _deleteCategory(id);
-      await load();
-    } on AppException catch (e) {
-      emit(state.copyWith(status: CategoryStatus.failure, errorMessage: e.message));
-    }
+  Future<ActionResult<void>> remove(int id) => _mutate(() => _deleteCategory(id));
+
+  Future<ActionResult<void>> _mutate(Future<Object?> Function() task) async {
+    final result = await runAction(task);
+    if (result.isSuccess) await load();
+    return result.isSuccess ? const ActionResult<void>.success() : ActionResult<void>.failure(result.error!);
   }
 }
