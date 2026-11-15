@@ -273,6 +273,11 @@ class _ReportsViewState extends State<_ReportsView> {
                     ),
                   ),
                   _Section(
+                    title: 'Khách mới & quay lại',
+                    note: 'Theo đơn hoàn thành trong kỳ: khách mua lần đầu ở cửa hàng và khách đã từng mua trước kỳ.',
+                    child: CustomerMixView(mix: bundle.customerMix),
+                  ),
+                  _Section(
                     title: 'Giờ vàng',
                     note: 'Đơn đặt trong kỳ (trừ đơn huỷ) theo thứ và giờ — chọn giờ chạy khuyến mãi, trực chat.',
                     child: SalesHeatmap(data: bundle.salesByTime),
@@ -645,6 +650,58 @@ class _Section extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Hai thanh khách mới / quay lại: số khách, doanh thu, tỉ lệ.
+class CustomerMixView extends StatelessWidget {
+  const CustomerMixView({super.key, required this.mix});
+
+  final CustomerMix mix;
+
+  @override
+  Widget build(BuildContext context) {
+    if (mix.customers == 0) return Text('Kỳ này chưa có khách nào hoàn thành đơn.', style: AppTextStyles.bodySmall);
+    final total = mix.newRevenue + mix.returningRevenue;
+    Widget bar(String label, int count, double revenue, Color color) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('$label · ${Fmt.number(count)} khách', style: AppTextStyles.bodyMedium)),
+                  Text(Fmt.money(revenue), style: AppTextStyles.bodyStrong),
+                ],
+              ),
+              const Gap(AppSpacing.xxs),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: total <= 0 ? 0 : revenue / total,
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: AppColors.surfaceSunk,
+                ),
+              ),
+            ],
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bar('Khách mới', mix.newCustomers, mix.newRevenue, AppColors.primary),
+        bar('Khách quay lại', mix.returningCustomers, mix.returningRevenue, AppColors.success),
+        Text(
+          [
+            if (mix.newShare != null) '${Fmt.percent(mix.newShare)} doanh thu từ khách mới',
+            if (mix.returningRate != null) '${Fmt.percent(mix.returningRate)} khách là khách quay lại',
+            if (mix.guestOrders > 0) '${mix.guestOrders} đơn tại quầy không gắn khách',
+          ].join(' · '),
+          style: AppTextStyles.caption,
+        ),
+      ],
     );
   }
 }

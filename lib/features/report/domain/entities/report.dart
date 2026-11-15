@@ -447,6 +447,34 @@ class SlowMover {
   String get lastSaleText => daysSinceLastSale == null ? 'Chưa bán lần nào' : 'Bán lần cuối $daysSinceLastSale ngày trước';
 }
 
+/// Khách mới / khách quay lại trong kỳ (BE `CustomerMixResponse`).
+class CustomerMix {
+  const CustomerMix({
+    this.newCustomers = 0,
+    this.returningCustomers = 0,
+    this.newRevenue = 0,
+    this.returningRevenue = 0,
+    this.newShare,
+    this.guestOrders = 0,
+  });
+
+  final int newCustomers;
+  final int returningCustomers;
+  final double newRevenue;
+  final double returningRevenue;
+
+  /// % doanh thu từ khách mới; null khi kỳ không có doanh thu.
+  final double? newShare;
+
+  /// Đơn tại quầy không gắn khách (không tính vào hai nhóm).
+  final int guestOrders;
+
+  int get customers => newCustomers + returningCustomers;
+
+  /// % khách quay lại trên tổng số khách có đơn trong kỳ.
+  double? get returningRate => customers == 0 ? null : returningCustomers / customers * 100;
+}
+
 /// Gợi ý nhập hàng: phân loại sắp hết theo tốc độ bán (BE `RestockSuggestionResponse`).
 class RestockSuggestion {
   const RestockSuggestion({
@@ -559,6 +587,7 @@ class ReportBundle {
     this.slowMovers = const [],
     this.salesByTime = const SalesByTime(),
     this.restock = const [],
+    this.customerMix = const CustomerMix(),
   });
 
   final RevenueSummary summary;
@@ -589,4 +618,7 @@ class ReportBundle {
   final List<RestockSuggestion> restock;
   static const restockDays = 30;
   static const restockCoverDays = 30;
+
+  /// Khách mới / khách quay lại của kỳ.
+  final CustomerMix customerMix;
 }

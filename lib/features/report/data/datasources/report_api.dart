@@ -88,6 +88,10 @@ abstract class ReportApi {
   @GET('/reports/slow-movers')
   Future<ApiResponse> slowMovers(@Query('days') int days, @Query('limit') int limit, @Query('storeId') int? storeId);
 
+  /// Khách mới / khách quay lại trong kỳ.
+  @GET('/reports/customer-mix')
+  Future<ApiResponse> customerMix(@Query('from') String from, @Query('to') String to, @Query('storeId') int? storeId);
+
   /// Gợi ý nhập hàng: phân loại sắp hết theo tốc độ bán, số nên nhập, tiền nhập ước tính.
   @GET('/reports/restock-suggestions')
   Future<ApiResponse> restockSuggestions(

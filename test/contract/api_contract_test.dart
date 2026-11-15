@@ -414,6 +414,8 @@ void main() {
     expect(bundle.salesByTime.byHour.length, 24);
     // Gợi ý nhập hàng: kho thử còn nhiều so với vài đơn nên chưa cần nhập; đọc đúng định dạng là đủ.
     expect(bundle.restock.every((r) => r.suggestedQuantity > 0), isTrue);
+    // Khách mới / quay lại: cửa hàng mới nên mọi khách hôm nay đều là khách mới.
+    expect(bundle.customerMix.returningCustomers, 0);
     // Phân nhóm khách: khách đã có đơn hoàn thành ở cửa hàng này nên có ít nhất một nhóm.
     final segments = (await getIt<CustomerApi>().segments(null)).parse(CustomerSegments.fromJson);
     expect(segments.total, greaterThanOrEqualTo(1));

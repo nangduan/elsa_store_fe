@@ -180,6 +180,15 @@ abstract final class ReportModels {
         hidden: json.flag('hidden'),
       );
 
+  static CustomerMix customerMix(Json json) => CustomerMix(
+        newCustomers: json.integer('newCustomers'),
+        returningCustomers: json.integer('returningCustomers'),
+        newRevenue: json.decimal('newRevenue'),
+        returningRevenue: json.decimal('returningRevenue'),
+        newShare: json.doubleOrNull('newShare'),
+        guestOrders: json.integer('guestOrders'),
+      );
+
   static RestockSuggestion restock(Json json) => RestockSuggestion(
         productId: json.intOrNull('productId'),
         productVariantId: json.integer('productVariantId'),
