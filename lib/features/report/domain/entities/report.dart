@@ -42,6 +42,8 @@ class DashboardStats {
     this.outOfStockVariants,
     this.last7Days = const [],
     this.monthTarget,
+    this.overdueOrders,
+    this.overdueHours,
     this.monthForecast,
     this.daysLeftInMonth,
     this.neededPerDay,
@@ -92,6 +94,10 @@ class DashboardStats {
 
   /// Doanh thu 7 ngày gần nhất, cũ trước.
   final List<RevenuePoint> last7Days;
+
+  /// Đơn chờ xác nhận quá [overdueHours] giờ (null khi BE tắt nhắc).
+  final int? overdueOrders;
+  final int? overdueHours;
 
   /// Mục tiêu doanh thu tháng (null = chưa đặt / đang xem toàn sàn).
   final double? monthTarget;

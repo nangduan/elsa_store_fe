@@ -25,6 +25,8 @@ abstract final class ReportModels {
         outOfStockVariants: json.intOrNull('outOfStockVariants'),
         last7Days: json.listOf('last7Days', point),
         monthTarget: json.doubleOrNull('monthTarget'),
+        overdueOrders: json.intOrNull('overdueOrders'),
+        overdueHours: json.intOrNull('overdueHours'),
         monthForecast: json.doubleOrNull('monthForecast'),
         daysLeftInMonth: json.intOrNull('daysLeftInMonth'),
         neededPerDay: json.doubleOrNull('neededPerDay'),

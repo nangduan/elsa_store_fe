@@ -148,6 +148,9 @@ enum NotificationType {
 
   /// Cho khách: cửa hàng đã mua gửi ưu đãi / mã giảm giá cho nhóm khách.
   storeOffer('STORE_OFFER'),
+
+  /// Cho cửa hàng: có đơn chờ xác nhận quá lâu (gộp theo cửa hàng).
+  orderPendingReminder('ORDER_PENDING_REMINDER'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 

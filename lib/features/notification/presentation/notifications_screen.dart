@@ -200,6 +200,7 @@ class _NotificationTile extends StatelessWidget {
       NotificationType.orderDeliveryCheck => (Icons.inventory_2_outlined, StatusTone.transit),
       NotificationType.referralReward => (Icons.card_giftcard_rounded, StatusTone.success),
       NotificationType.storeOffer => (Icons.local_offer_outlined, StatusTone.brand),
+      NotificationType.orderPendingReminder => (Icons.alarm_rounded, StatusTone.danger),
       NotificationType.paymentSuccess => (Icons.payments_outlined, StatusTone.success),
       NotificationType.paymentFailed => (Icons.error_outline_rounded, StatusTone.danger),
       NotificationType.storeRegistered => (Icons.storefront_outlined, StatusTone.warning),
