@@ -413,6 +413,8 @@ void main() {
     final segments = (await getIt<CustomerApi>().segments(null)).parse(CustomerSegments.fromJson);
     expect(segments.total, greaterThanOrEqualTo(1));
     expect(segments.counts.length, CustomerSegment.values.length);
+    // Lịch sử gửi ưu đãi đọc được (cửa hàng mới nên trống).
+    expect(await getIt<CustomerApi>().offerHistory().then((r) => r.parseList(SegmentOffer.fromJson)), isEmpty);
     // Mục tiêu tháng: có dự báo; đặt thì có số cần bán mỗi ngày, gửi trống thì bỏ.
     expect(dashboard.monthForecast, isNotNull);
     final targeted = await reports.setRevenueTarget(50000000);
@@ -565,7 +567,7 @@ void main() {
     expect((await questions.productQuestions(productId, page: 0, size: 10)).totalElements, 0);
   }, skip: !_enabled);
 
-  test('Tuỳ chọn thông báo: khách có 5 nhóm, nhân viên có nhóm góp ý; tắt / bật lưu ở BE', () async {
+  test('Tuỳ chọn thông báo: khách có 6 nhóm, nhân viên có nhóm góp ý; tắt / bật lưu ở BE', () async {
     final notifications = getIt<NotificationRepository>();
     await loginAs('ck$suffix');
     expect((await notifications.settings()).map((s) => s.group), [
@@ -574,6 +576,7 @@ void main() {
       NotificationGroup.backInStock,
       NotificationGroup.storeReplies,
       NotificationGroup.cartReminder,
+      NotificationGroup.storeOffers,
     ]);
     final muted = await notifications.updateSetting(NotificationGroup.storeReplies, enabled: false);
     expect(muted, contains(const NotificationSetting(NotificationGroup.storeReplies, enabled: false)));

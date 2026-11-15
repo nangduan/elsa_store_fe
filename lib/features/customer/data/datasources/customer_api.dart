@@ -22,6 +22,14 @@ abstract class CustomerApi {
   @GET('/customers/segments')
   Future<ApiResponse> segments(@Query('segment') String? segment);
 
+  /// Gửi ưu đãi `{message, promotionId?}` cho mọi khách có tài khoản trong nhóm (chủ / quản lý).
+  @POST('/customers/segments/{segment}/offers')
+  Future<ApiResponse> sendOffer(@Path('segment') String segment, @Body() Map<String, dynamic> body);
+
+  /// 20 lần gửi ưu đãi gần nhất.
+  @GET('/customers/segments/offers')
+  Future<ApiResponse> offerHistory();
+
   @POST('/customers')
   Future<ApiResponse> create(@Body() Map<String, dynamic> body);
 

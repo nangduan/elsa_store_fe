@@ -235,7 +235,9 @@ giữ nguyên trạng thái khi app không gửi `status`.
 **Phân nhóm khách** (`CustomerSegmentsScreen`, `/customer-segments`, nút 📈 trên thanh tiêu đề màn Khách hàng — chỉ chủ / quản
 lý): chip có số khách mỗi nhóm (VIP, Thân thiết, Mới, Sắp rời bỏ, Lâu không mua — `GET /customers/segments`, tính theo đơn đã
 hoàn thành ở cửa hàng); chọn một nhóm thì hiện điều kiện vào nhóm và gợi ý chăm sóc; thẻ khách có số đơn, tổng chi, lần mua
-cuối.
+cuối. Khi chọn một nhóm có khách: nút **Gửi ưu đãi cho nhóm này** mở form lời nhắn (gợi ý sẵn theo nhóm, ≤ 300 ký tự) và
+chọn kèm một mã giảm giá **đang chạy** (`SegmentOfferForm`) → `POST /customers/segments/{segment}/offers`; nút 🕘 trên thanh
+tiêu đề xem các lần đã gửi. Khách nhận thông báo `STORE_OFFER` (mở trang cửa hàng) và tắt được ở nhóm "Ưu đãi từ cửa hàng".
 
 **Nhập từ Excel** (`ProductImportScreen`, `/products/import`, nút tải lên trên thanh tiêu đề màn Quản lý sản phẩm — chỉ
 chủ / quản lý): (1) **Tải tệp mẫu** (lưu `mau-nhap-san-pham.xlsx` bằng `FileSaver`), (2) **Chọn tệp Excel** (`SpreadsheetPicker`,

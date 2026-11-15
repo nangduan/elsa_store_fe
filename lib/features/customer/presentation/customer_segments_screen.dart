@@ -8,9 +8,12 @@ import '../../../core/color/app_colors.dart';
 import '../../../core/color/status_colors.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
+import '../../../core/network/app_exception.dart';
 import '../../../core/network/json_reader.dart';
 import '../../../core/style/style.dart';
 import '../../../core/utils/formatters.dart';
+import '../../promotion/domain/entities/promotion.dart';
+import '../../promotion/domain/repositories/promotion_repository.dart';
 import '../data/datasources/customer_api.dart';
 
 /// Nhóm khách của cửa hàng (BE `CustomerSegment`), xét theo đơn đã hoàn thành.
@@ -102,6 +105,28 @@ class CustomerSegments {
   int get total => counts.values.fold(0, (a, b) => a + b);
 }
 
+/// Một lần gửi ưu đãi (BE `SegmentCampaignResponse`).
+class SegmentOffer {
+  const SegmentOffer({required this.segment, required this.message, required this.recipients, this.couponCode, this.sentAt});
+
+  factory SegmentOffer.fromJson(Json json) => SegmentOffer(
+        segment: CustomerSegment.parse(json.strOrNull('segment')) ?? CustomerSegment.fresh,
+        message: json.str('message'),
+        couponCode: json.strOrNull('couponCode'),
+        recipients: json.integer('recipients'),
+        sentAt: json.dateTime('sentAt'),
+      );
+
+  final CustomerSegment segment;
+  final String message;
+  final String? couponCode;
+  final int recipients;
+  final DateTime? sentAt;
+}
+
+/// Nội dung ưu đãi người dùng nhập trong form.
+typedef OfferDraft = ({String message, int? promotionId});
+
 @injectable
 class CustomerSegmentsCubit extends LoadCubit<CustomerSegments> {
   CustomerSegmentsCubit(this._api);
@@ -113,6 +138,16 @@ class CustomerSegmentsCubit extends LoadCubit<CustomerSegments> {
 
   @override
   Future<void> load() => guard(() async => (await _api.segments(segment?.code)).parse(CustomerSegments.fromJson));
+
+  /// Gửi ưu đãi cho nhóm đang chọn; trả số khách đã nhận.
+  Future<ActionResult<SegmentOffer>> sendOffer(CustomerSegment segment, OfferDraft draft) => runAction(() async =>
+      (await _api.sendOffer(segment.code, {
+        'message': draft.message,
+        if (draft.promotionId != null) 'promotionId': draft.promotionId,
+      }))
+          .parse(SegmentOffer.fromJson));
+
+  Future<List<SegmentOffer>> history() async => (await _api.offerHistory()).parseList(SegmentOffer.fromJson);
 
   Future<void> select(CustomerSegment? value) {
     if (value == segment) return Future.value();
@@ -135,11 +170,70 @@ class CustomerSegmentsScreen extends StatelessWidget {
 class _SegmentsView extends StatelessWidget {
   const _SegmentsView();
 
+  Future<void> _sendOffer(BuildContext context, CustomerSegment segment, int count) async {
+    final cubit = context.read<CustomerSegmentsCubit>();
+    final draft = await AppDialogs.sheet<OfferDraft>(
+      context,
+      title: 'Gửi ưu đãi cho nhóm ${segment.label}',
+      builder: (_) => SegmentOfferForm(segment: segment, customers: count),
+    );
+    if (draft == null || !context.mounted) return;
+    final result = await AppAction.run(context, () => cubit.sendOffer(segment, draft));
+    if (result.isSuccess && context.mounted) {
+      AppToast.success(context, 'Đã gửi ưu đãi cho ${result.value!.recipients} khách');
+    }
+  }
+
+  Future<void> _history(BuildContext context) async {
+    final cubit = context.read<CustomerSegmentsCubit>();
+    await AppDialogs.sheet<void>(
+      context,
+      title: 'Ưu đãi đã gửi',
+      builder: (_) => FutureBuilder<List<SegmentOffer>>(
+        future: cubit.history(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return AppInlineError(message: AppException.from(snapshot.error!).message);
+          final list = snapshot.data;
+          if (list == null) return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+          if (list.isEmpty) return Text('Chưa gửi ưu đãi nào.', style: AppTextStyles.bodySmall);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final o in list)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${o.segment.label} · ${o.recipients} khách · ${Fmt.dateTime(o.sentAt)}',
+                        style: AppTextStyles.captionStrong,
+                      ),
+                      Text(o.message, style: AppTextStyles.bodySmall),
+                      if (o.couponCode != null) Text('Mã ${o.couponCode}', style: AppTextStyles.caption),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CustomerSegmentsCubit>();
     return AppPage(
       title: 'Phân nhóm khách',
+      actions: [
+        IconButton(
+          tooltip: 'Ưu đãi đã gửi',
+          icon: const Icon(Icons.history_rounded),
+          onPressed: () => _history(context),
+        ),
+      ],
       body: BlocBuilder<CustomerSegmentsCubit, LoadState<CustomerSegments>>(
         builder: (context, state) {
           final data = state.data;
@@ -176,6 +270,16 @@ class _SegmentsView extends StatelessWidget {
                     text: '${selected.rule}. Gợi ý: ${selected.tip}.',
                   ),
                 ),
+              if (selected != null && (data?.counts[selected] ?? 0) > 0)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: AppButton.tonal(
+                    label: 'Gửi ưu đãi cho nhóm này',
+                    icon: Icons.local_offer_outlined,
+                    size: AppButtonSize.medium,
+                    onPressed: () => _sendOffer(context, selected, data!.counts[selected] ?? 0),
+                  ),
+                ),
               Expanded(
                 child: LoadStateView<CustomerSegments>(
                   state: state,
@@ -206,6 +310,107 @@ class _SegmentsView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Form gửi ưu đãi: lời nhắn (≤ 300 ký tự) và một mã giảm giá đang chạy của cửa hàng (tuỳ chọn).
+class SegmentOfferForm extends StatefulWidget {
+  const SegmentOfferForm({super.key, required this.segment, required this.customers, this.loadCoupons});
+
+  final CustomerSegment segment;
+  final int customers;
+
+  /// Thay cách tải mã (test); mặc định lấy khuyến mãi của cửa hàng, giữ mã đang chạy.
+  final Future<List<Promotion>> Function()? loadCoupons;
+
+  @override
+  State<SegmentOfferForm> createState() => _SegmentOfferFormState();
+}
+
+class _SegmentOfferFormState extends State<SegmentOfferForm> {
+  late final _message = TextEditingController(text: _suggestion(widget.segment));
+  late final Future<List<Promotion>> _coupons = _load();
+  int? _promotionId;
+
+  static String _suggestion(CustomerSegment s) => switch (s) {
+        CustomerSegment.vip => 'Cảm ơn bạn luôn đồng hành cùng shop! Shop gửi bạn ưu đãi riêng cho khách VIP.',
+        CustomerSegment.loyal => 'Cảm ơn bạn đã quay lại mua hàng! Shop có ưu đãi nhỏ dành cho bạn.',
+        CustomerSegment.fresh => 'Cảm ơn bạn đã mua hàng lần đầu! Ghé shop xem thêm mẫu mới nhé.',
+        CustomerSegment.atRisk => 'Lâu rồi shop chưa gặp bạn! Shop có ưu đãi chờ bạn quay lại.',
+        CustomerSegment.lost => 'Shop nhớ bạn! Nhiều mẫu mới đã về, kèm ưu đãi dành riêng cho bạn.',
+      };
+
+  Future<List<Promotion>> _load() async {
+    try {
+      final all = await (widget.loadCoupons ?? getIt<PromotionRepository>().promotions)();
+      final now = DateTime.now();
+      return all.where((p) => p.hasCoupon && p.phase(now) == PromotionPhase.running).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  @override
+  void dispose() {
+    _message.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Gửi thông báo trong app (kèm push) tới khách có tài khoản trong nhóm — tối đa ${widget.customers} khách. '
+          'Mỗi nhóm gửi được một lần mỗi 24 giờ.',
+          style: AppTextStyles.bodySmall,
+        ),
+        const Gap(AppSpacing.sm),
+        AppTextField(label: 'Lời nhắn', controller: _message, maxLines: 3, maxLength: 300),
+        FutureBuilder<List<Promotion>>(
+          future: _coupons,
+          builder: (context, snapshot) {
+            final coupons = snapshot.data ?? const <Promotion>[];
+            if (coupons.isEmpty) {
+              return Text(
+                snapshot.connectionState == ConnectionState.done
+                    ? 'Chưa có mã giảm giá nào đang chạy — chỉ gửi lời nhắn.'
+                    : 'Đang tải mã giảm giá…',
+                style: AppTextStyles.caption,
+              );
+            }
+            return DropdownButtonFormField<int?>(
+              initialValue: _promotionId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Kèm mã giảm giá'),
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('Không kèm mã')),
+                for (final c in coupons)
+                  DropdownMenuItem<int?>(
+                    value: c.id,
+                    child: Text('${c.couponCode} · ${c.valueLabel}', overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _promotionId = v),
+            );
+          },
+        ),
+        const Gap(AppSpacing.md),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _message,
+          builder: (context, value, _) => AppButton(
+            label: 'Gửi ưu đãi',
+            icon: Icons.send_rounded,
+            expand: true,
+            onPressed: value.text.trim().isEmpty
+                ? null
+                : () => Navigator.of(context).pop<OfferDraft>((message: value.text.trim(), promotionId: _promotionId)),
+          ),
+        ),
+      ],
     );
   }
 }

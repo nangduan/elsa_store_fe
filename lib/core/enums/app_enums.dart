@@ -145,6 +145,9 @@ enum NotificationType {
 
   /// Cho khách: nhận xu giới thiệu bạn bè (người mời và người được mời).
   referralReward('REFERRAL_REWARD'),
+
+  /// Cho khách: cửa hàng đã mua gửi ưu đãi / mã giảm giá cho nhóm khách.
+  storeOffer('STORE_OFFER'),
   paymentSuccess('PAYMENT_SUCCESS'),
   paymentFailed('PAYMENT_FAILED'),
 
