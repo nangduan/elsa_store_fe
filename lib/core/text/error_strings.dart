@@ -84,6 +84,8 @@ abstract final class ErrorStrings {
     ('Too many items in one order', 'Đơn hàng có quá nhiều sản phẩm.'),
     ('Too many saved addresses', 'Sổ địa chỉ đã đầy (tối đa 20 địa chỉ).'),
     ('Too many products in one promotion', 'Khuyến mãi có quá nhiều sản phẩm.'),
+    ('parentId: must be a category of your store', 'Chỉ chọn được danh mục cha của chính cửa hàng.'),
+    ('categoryId: must be a category of your store', 'Hãy chọn danh mục của cửa hàng mình (Thêm → Danh mục sản phẩm).'),
     ('parentId: must be a top-level category', 'Chỉ chọn được danh mục cha (tầng 1) — danh mục chỉ có 2 tầng.'),
     ('parentId: a category cannot be its own parent', 'Danh mục không thể là cha của chính nó.'),
     ('Category has subcategories so it must stay top-level', 'Danh mục đang có danh mục con nên phải là danh mục cha.'),

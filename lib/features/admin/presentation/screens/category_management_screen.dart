@@ -45,9 +45,10 @@ class CategoryGroup {
   }
 }
 
-/// Quản lý danh mục 2 tầng (ADMIN): danh mục cha (tầng 1, `parent_id` trống) và danh mục con (tầng 2, `parent_id` = id
-/// danh mục cha). Mỗi danh mục cha mở ra thấy các danh mục con, có nút thêm con ngay trong nhóm; sửa đổi được tên và chuyển
-/// danh mục con sang cha khác. BE chặn tầng 3, tên trùng cùng cấp, xoá danh mục còn con / còn sản phẩm.
+/// Danh mục riêng của cửa hàng (chủ / quản lý), 2 tầng: danh mục cha (tầng 1, `parent_id` trống) và danh mục con (tầng 2,
+/// `parent_id` = id danh mục cha). Mỗi danh mục cha mở ra thấy các danh mục con, có nút thêm con ngay trong nhóm; sửa được tên
+/// và chuyển danh mục con sang cha khác. BE chặn tầng 3, tên trùng cùng cấp trong cửa hàng, danh mục của cửa hàng khác, xoá
+/// danh mục còn con / còn sản phẩm. Khách duyệt sản phẩm thì danh mục cùng tên của các cửa hàng được gộp làm một.
 @RoutePage()
 class CategoryManagementScreen extends StatelessWidget {
   const CategoryManagementScreen({super.key});
@@ -114,7 +115,7 @@ class _CategoryViewState extends State<_CategoryView> {
   Widget build(BuildContext context) {
     final cubit = context.read<CategoryCubit>();
     return AppPage(
-      title: 'Danh mục sản phẩm',
+      title: 'Danh mục của cửa hàng',
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(),
         icon: const Icon(Icons.add_rounded),
@@ -163,7 +164,8 @@ class _CategoryViewState extends State<_CategoryView> {
                                       AppEmptyView(
                                         title: state.categories.isEmpty ? 'Chưa có danh mục nào' : 'Không tìm thấy danh mục',
                                         message: state.categories.isEmpty
-                                            ? 'Tạo danh mục cha (vd. Áo sơ mi) rồi thêm danh mục con (vd. Sơ mi ngắn tay).'
+                                            ? 'Tạo danh mục cha (vd. Áo sơ mi) rồi thêm danh mục con (vd. Sơ mi ngắn tay) — '
+                                                'danh mục chỉ dùng cho sản phẩm của cửa hàng mình.'
                                             : null,
                                         showButton: false,
                                       ),

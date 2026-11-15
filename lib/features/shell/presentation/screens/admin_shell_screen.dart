@@ -58,12 +58,6 @@ class AdminShellScreen extends StatelessWidget {
             title: 'Thêm',
             entries: [
               MenuEntry(
-                label: 'Danh mục sản phẩm',
-                subtitle: 'Danh mục dùng chung cho mọi cửa hàng',
-                icon: Icons.category_outlined,
-                onTap: () => router.push(const CategoryManagementRoute()),
-              ),
-              MenuEntry(
                 label: 'Đơn hàng',
                 subtitle: 'Xem đơn hàng toàn hệ thống',
                 icon: Icons.receipt_long_rounded,

@@ -98,15 +98,10 @@ void main() {
     await configureDependencies();
   });
 
-  test('ADMIN: danh mục; mở và duyệt cửa hàng', () async {
+  test('ADMIN: mở và duyệt cửa hàng; ADMIN không còn tạo danh mục chung', () async {
     await loginAs('admin123', 'admin123');
-    final category = await getIt<CategoryRepository>().createCategory(CategoryRequest(name: 'Contract $suffix'));
-    categoryId = category!.id!;
-    final renamed = await getIt<CategoryRepository>().updateCategory(
-      categoryId,
-      CategoryRequest(name: 'Contract2 $suffix'),
-    );
-    expect(renamed?.name, 'Contract2 $suffix');
+    await expectLater(getIt<CategoryRepository>().createCategory(CategoryRequest(name: 'Chung $suffix')),
+        throwsA(isA<Object>()));
 
     final registered = await getIt<StoreRepository>().register(
       username: 'ct$suffix',
@@ -131,6 +126,17 @@ void main() {
       NewMember(username: 'cs$suffix', password: '123456', fullName: 'NV Contract', role: Role.staff),
     );
     expect(staff.role, Role.staff);
+
+    // Danh mục riêng của cửa hàng, 2 tầng: cha rồi con; sản phẩm gắn vào danh mục con.
+    final categories = getIt<CategoryRepository>();
+    final parent = await categories.createCategory(CategoryRequest(name: 'Contract $suffix'));
+    final child = await categories.createCategory(CategoryRequest(name: 'Giày chạy', parentId: parent!.id));
+    categoryId = child!.id!;
+    final renamed = await categories.updateCategory(categoryId, CategoryRequest(name: 'Giày chạy bộ', parentId: parent.id));
+    expect(renamed?.name, 'Giày chạy bộ');
+    final mineCategories = await categories.getCategories();
+    expect(mineCategories.map((c) => c.id), [parent.id, categoryId]);
+    expect(mineCategories.last.parentName, 'Contract $suffix');
 
     final product = await getIt<admin.ProductRepository>().createProduct(
       ProductRequest(name: 'Giày contract $suffix', description: 'Mô tả', basePrice: 300000, categoryId: categoryId),

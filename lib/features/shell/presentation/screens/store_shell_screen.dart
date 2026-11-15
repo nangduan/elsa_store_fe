@@ -58,6 +58,12 @@ class StoreShellScreen extends StatelessWidget {
                 onTap: () => router.push(ReportsRoute()),
               ),
               MenuEntry(
+                label: 'Danh mục sản phẩm',
+                subtitle: 'Danh mục riêng của cửa hàng: danh mục cha và danh mục con',
+                icon: Icons.category_outlined,
+                onTap: () => router.push(const CategoryManagementRoute()),
+              ),
+              MenuEntry(
                 label: 'Kho hàng',
                 subtitle: 'Tồn kho, giá vốn, kiểm kê, thẻ kho',
                 icon: Icons.warehouse_outlined,

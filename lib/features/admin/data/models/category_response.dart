@@ -9,6 +9,10 @@ class CategoryResponse {
   final int? childCount;
   final int? productCount;
 
+  /// Cửa hàng sở hữu (trống ở danh sách gộp cho khách).
+  final int? storeId;
+  final String? storeName;
+
   CategoryResponse({
     this.id,
     this.name,
@@ -17,6 +21,8 @@ class CategoryResponse {
     this.level,
     this.childCount,
     this.productCount,
+    this.storeId,
+    this.storeName,
   });
 
   factory CategoryResponse.fromJson(Map<String, dynamic> json) {
@@ -28,6 +34,8 @@ class CategoryResponse {
       level: (json['level'] as num?)?.toInt(),
       childCount: (json['childCount'] as num?)?.toInt(),
       productCount: (json['productCount'] as num?)?.toInt(),
+      storeId: (json['storeId'] as num?)?.toInt(),
+      storeName: json['storeName'] as String?,
     );
   }
 }

@@ -441,7 +441,7 @@ class _QuickActions extends StatelessWidget {
       if (role.isStoreManager) ('Nhập hàng', Icons.move_to_inbox_outlined, const PurchaseOrdersRoute()),
       if (role.isStoreManager) ('Nhà cung cấp', Icons.local_shipping_outlined, const SupplierManagementRoute()),
       if (role.isStoreManager) ('Khuyến mãi', Icons.local_offer_outlined, const PromotionManagementRoute()),
-      if (role.isAdmin) ('Danh mục', Icons.category_outlined, const CategoryManagementRoute()),
+      if (role.isStoreManager) ('Danh mục', Icons.category_outlined, const CategoryManagementRoute()),
       if (role.isAdmin) ('Đơn hàng', Icons.receipt_long_rounded, OrdersRoute()),
     ];
     return LayoutBuilder(

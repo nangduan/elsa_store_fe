@@ -496,12 +496,8 @@ class ProductManagementScreen extends StatelessWidget {
     final basePriceController = TextEditingController(
       text: item?.basePrice?.toStringAsFixed(0) ?? '',
     );
-    final availableCategories = categories
-        .where((c) => c.parentId != null)
-        .toList();
-    final selectableCategories = availableCategories.isEmpty
-        ? categories
-        : availableCategories;
+    // Danh mục riêng của cửa hàng (BE trả cha rồi tới con): chọn được cả danh mục cha lẫn danh mục con.
+    final selectableCategories = categories;
     int? selectedCategoryId = selectableCategories.any((c) => c.id == item?.categoryId)
         ? item?.categoryId
         : _matchCategoryId(selectableCategories, item?.categoryName);
@@ -565,6 +561,7 @@ class ProductManagementScreen extends StatelessWidget {
               ),
               DropdownButtonFormField<int>(
                 initialValue: selectedCategoryId,
+                isExpanded: true,
                 decoration: _fieldDecoration(
                   'Danh mục',
                   Icons.category_outlined,
@@ -573,7 +570,10 @@ class ProductManagementScreen extends StatelessWidget {
                     .map(
                       (c) => DropdownMenuItem(
                         value: c.id,
-                        child: Text(c.name ?? '-'),
+                        child: Text(
+                          c.parentName == null ? (c.name ?? '-') : '${c.parentName} › ${c.name}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     )
                     .toList(),
