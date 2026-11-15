@@ -186,7 +186,8 @@ class _DetailViewState extends State<_DetailView> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.router.maybePop(_changed);
+        // Navigator.pop đóng thẳng màn; maybePop sẽ hỏi lại PopScope (canPop: false) → gọi lại chính hàm này mãi (treo app).
+        if (!didPop) Navigator.of(context).pop(_changed);
       },
       child: BlocBuilder<StoreApprovalDetailCubit, LoadState<Store>>(
         builder: (context, state) {

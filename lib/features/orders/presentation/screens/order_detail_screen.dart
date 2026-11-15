@@ -135,7 +135,7 @@ class _DetailViewState extends State<_DetailView> {
       () => context.read<OrderDetailCubit>().delete(),
       successMessage: 'Đã xoá đơn hàng',
     );
-    if (result.isSuccess && mounted) await context.router.maybePop(true);
+    if (result.isSuccess && mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _cancel({required bool customer}) async {
@@ -313,7 +313,8 @@ class _DetailViewState extends State<_DetailView> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.router.maybePop(_changed);
+        // Navigator.pop đóng thẳng màn; maybePop sẽ hỏi lại PopScope (canPop: false) → gọi lại chính hàm này mãi (treo app).
+        if (!didPop) Navigator.of(context).pop(_changed);
       },
       child: BlocBuilder<OrderDetailCubit, LoadState<OrderResponse>>(
         builder: (context, state) {

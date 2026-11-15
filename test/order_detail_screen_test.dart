@@ -120,4 +120,35 @@ void main() {
     expect(find.text('Mua lại'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('bấm back (nút hệ thống) đóng màn ngay, trả về "không đổi" — không treo', (tester) async {
+    final repo = _Orders(_order('DANG_GIAO'));
+    getIt.registerFactory<OrderDetailCubit>(() => OrderDetailCubit(
+          GetOrderUseCase(repo),
+          UpdateOrderStatusUseCase(repo),
+          UpdateOrderPaymentUseCase(repo),
+          DeleteOrderUseCase(repo),
+          UpdateOrderTrackingUseCase(repo),
+        ));
+    getIt.registerSingleton<SessionCubit>(_Signed(Role.user));
+    addTearDown(() async => getIt.reset());
+    final results = <Object?>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => results.add(await Navigator.of(context)
+              .push<Object?>(MaterialPageRoute(builder: (_) => const OrderDetailScreen(orderId: 50)))),
+          child: const Text('mở đơn'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('mở đơn'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OrderDetailScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(OrderDetailScreen), findsNothing);
+    expect(results, [false]);
+  });
 }
