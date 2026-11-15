@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:retrofit/retrofit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/network/api_response.dart';
@@ -51,6 +53,14 @@ class _Api implements CustomerApi {
       'recipients': 1,
       'sentAt': '2026-11-15T10:00:00',
     });
+  }
+
+  final exported = <String?>[];
+
+  @override
+  Future<HttpResponse<List<int>>> exportSegments(String? segment) async {
+    exported.add(segment);
+    return HttpResponse(const <int>[], Response(requestOptions: RequestOptions(path: '/customers/segments/export')));
   }
 
   @override
@@ -157,5 +167,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Sắp rời bỏ · 3 khách'), findsOneWidget);
     expect(find.text('Mã QUAYLAI'), findsOneWidget);
+  });
+
+  test('tải Excel: gửi đúng nhóm đang chọn, tệp rỗng thì báo lỗi', () async {
+    final api = _Api();
+    final cubit = CustomerSegmentsCubit(api)..segment = CustomerSegment.atRisk;
+    await expectLater(cubit.exportExcel(), throwsA(isA<Exception>()));
+    expect(api.exported, ['AT_RISK']);
+    await cubit.close();
   });
 }

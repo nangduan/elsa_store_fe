@@ -26,6 +26,11 @@ abstract class CustomerApi {
   @POST('/customers/segments/{segment}/offers')
   Future<ApiResponse> sendOffer(@Path('segment') String segment, @Body() Map<String, dynamic> body);
 
+  /// Tệp Excel danh sách khách theo nhóm ([segment] trống = mọi nhóm).
+  @GET('/customers/segments/export')
+  @DioResponseType(ResponseType.bytes)
+  Future<HttpResponse<List<int>>> exportSegments(@Query('segment') String? segment);
+
   /// 20 lần gửi ưu đãi gần nhất.
   @GET('/customers/segments/offers')
   Future<ApiResponse> offerHistory();

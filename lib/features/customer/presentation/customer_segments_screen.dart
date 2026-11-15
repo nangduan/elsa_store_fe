@@ -11,6 +11,7 @@ import '../../../core/di/injector.dart';
 import '../../../core/network/app_exception.dart';
 import '../../../core/network/json_reader.dart';
 import '../../../core/style/style.dart';
+import '../../../core/utils/file_saver.dart';
 import '../../../core/utils/formatters.dart';
 import '../../promotion/domain/entities/promotion.dart';
 import '../../promotion/domain/repositories/promotion_repository.dart';
@@ -147,6 +148,15 @@ class CustomerSegmentsCubit extends LoadCubit<CustomerSegments> {
       }))
           .parse(SegmentOffer.fromJson));
 
+  /// Tải Excel nhóm đang chọn; trả tên tệp đã lưu, null khi người dùng huỷ.
+  Future<String?> exportExcel() async {
+    final response = await _api.exportSegments(segment?.code);
+    final bytes = response.data;
+    if (bytes.isEmpty) throw const AppException('Không tạo được tệp danh sách khách');
+    final name = 'khach-hang${segment == null ? '' : '-${segment!.code.toLowerCase().replaceAll('_', '-')}'}.xlsx';
+    return await FileSaver.save(bytes: bytes, fileName: name) ? name : null;
+  }
+
   Future<List<SegmentOffer>> history() async => (await _api.offerHistory()).parseList(SegmentOffer.fromJson);
 
   Future<void> select(CustomerSegment? value) {
@@ -228,6 +238,16 @@ class _SegmentsView extends StatelessWidget {
     return AppPage(
       title: 'Phân nhóm khách',
       actions: [
+        IconButton(
+          tooltip: 'Tải Excel',
+          icon: const Icon(Icons.download_rounded),
+          onPressed: () async {
+            final result = await AppAction.run<String?>(context, () => runAction(cubit.exportExcel));
+            if (result.isSuccess && result.value != null && context.mounted) {
+              AppToast.success(context, 'Đã lưu ${result.value}');
+            }
+          },
+        ),
         IconButton(
           tooltip: 'Ưu đãi đã gửi',
           icon: const Icon(Icons.history_rounded),
