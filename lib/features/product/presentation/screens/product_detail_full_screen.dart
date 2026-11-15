@@ -1,3 +1,4 @@
+import '../../../compare/compare.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -230,6 +231,7 @@ class _ProductDetailFullScreenState extends State<ProductDetailFullScreen> {
                         icon: const Icon(Icons.share_outlined),
                         onPressed: () => ShareLinks.copy(context, ShareLinks.product(widget.product.id!), what: 'sản phẩm'),
                       ),
+                    CompareButton(product: widget.product),
                     FavoriteButton(productId: widget.product.id, filled: false),
                     if (widget.product.id != null)
                       ReportProductButton(productId: widget.product.id!, productName: detail?.name ?? widget.product.name),

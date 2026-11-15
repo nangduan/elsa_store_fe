@@ -39,6 +39,7 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/shell/presentation/screens/main_bottom_nav.dart';
 import '../../features/customer/presentation/customer_form_screen.dart';
+import '../../features/compare/compare.dart';
 import '../../features/customer/presentation/customer_segments_screen.dart';
 import '../../features/customer/presentation/customers_screen.dart';
 import '../../features/customer/domain/entities/customer.dart';
@@ -194,6 +195,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: ProductImportRoute.page, path: '/products/import'),
     AutoRoute(page: ReferralRoute.page, path: '/referrals'),
     AutoRoute(page: CustomerSegmentsRoute.page, path: '/customer-segments'),
+    AutoRoute(page: CompareRoute.page, path: '/compare'),
     AutoRoute(page: FollowingStoresRoute.page, path: '/following-stores'),
     // Kho hàng và nhập hàng
     AutoRoute(page: InventoryRoute.page, path: '/inventory'),

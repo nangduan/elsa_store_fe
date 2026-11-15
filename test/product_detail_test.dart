@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_skeleton/features/compare/compare.dart';
 import 'package:flutter_skeleton/core/component/component.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/network/paged.dart';
@@ -116,6 +117,7 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> detail, {ProductRes
   getIt.registerSingleton<SessionCubit>(_Guest());
   getIt.registerSingleton<WishlistCubit>(WishlistCubit.watching(_NoWishlist(), const Stream.empty(), null));
   getIt.registerSingleton<RecentlyViewedCubit>(RecentlyViewedCubit(RecentlyViewedStore(prefs)));
+  getIt.registerSingleton<CompareList>(CompareList());
   addTearDown(() async => getIt.reset());
   await tester.binding.setSurfaceSize(const Size(400, 1800));
   addTearDown(() => tester.binding.setSurfaceSize(null));

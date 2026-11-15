@@ -169,6 +169,7 @@ import 'package:flutter_skeleton/features/checkout/presentation/checkout_cubit.d
 import 'package:flutter_skeleton/features/coins/check_in_card.dart' as _i625;
 import 'package:flutter_skeleton/features/coins/coin_wallet.dart' as _i100;
 import 'package:flutter_skeleton/features/coins/coins_screen.dart' as _i144;
+import 'package:flutter_skeleton/features/compare/compare.dart' as _i479;
 import 'package:flutter_skeleton/features/customer/data/datasources/customer_api.dart'
     as _i177;
 import 'package:flutter_skeleton/features/customer/data/repositories/customer_repository_impl.dart'
@@ -419,6 +420,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i737.ImageFilePicker>(() => _i737.ImageFilePicker());
     gh.lazySingleton<_i458.SpreadsheetPicker>(() => _i458.SpreadsheetPicker());
+    gh.lazySingleton<_i479.CompareList>(() => _i479.CompareList());
     gh.lazySingleton<_i1067.BackgroundDelivery>(
       () => _i1067.BackgroundDelivery(),
     );

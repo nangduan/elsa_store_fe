@@ -293,6 +293,12 @@ nhập số tiền, mặc định số gợi ý). Báo cáo có thẻ "Hoàn ti�
 ★ điểm trung bình (số đánh giá), số sản phẩm, đã bán, chính sách giao hàng, giới thiệu, nút **Nhắn tin với cửa hàng** và
 lưới mọi sản phẩm đang bán (sắp xếp mới nhất / giá / tên, cuộn tải thêm).
 
+**So sánh sản phẩm** (`features/compare`, `CompareScreen` `/compare`): nút ⇄ trên thanh tiêu đề trang sản phẩm thêm / bỏ sản
+phẩm khỏi danh sách so sánh (`CompareList`, tối đa 3, giữ trong phiên chạy app, có số trên biểu tượng); thêm sản phẩm thứ hai
+thì mở màn so sánh. Bảng cuộn ngang (máy hẹp vẫn đọc được): ảnh + tên (chạm mở sản phẩm), giá thấp nhất – cao nhất của
+các phân loại, điểm đánh giá, đã bán, cửa hàng, danh mục, màu, cỡ, tình trạng hàng, phí giao; nút ✕ bỏ từng cột. Không cần
+API mới — dùng chi tiết sản phẩm và tổng quan đánh giá có sẵn.
+
 **Đã xem gần đây** (`features/recent`): mỗi lần mở trang sản phẩm, sản phẩm được ghi vào danh sách trên máy (tối đa 20,
 mới nhất trước, không trùng, không cần đăng nhập); trang chủ hiện dải "Đã xem gần đây" với nút xoá lịch sử. Giá và tồn
 kho mới nhất do trang chi tiết tải lại từ BE.

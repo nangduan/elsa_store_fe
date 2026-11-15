@@ -450,6 +450,22 @@ class CoinsRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [CompareScreen]
+class CompareRoute extends PageRouteInfo<void> {
+  const CompareRoute({List<PageRouteInfo>? children})
+    : super(CompareRoute.name, initialChildren: children);
+
+  static const String name = 'CompareRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CompareScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [CreateOrderScreen]
 class CreateOrderRoute extends PageRouteInfo<void> {
   const CreateOrderRoute({List<PageRouteInfo>? children})
