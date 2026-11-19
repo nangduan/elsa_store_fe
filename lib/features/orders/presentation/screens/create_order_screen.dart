@@ -533,7 +533,7 @@ class _VariantPickerBodyState extends State<_VariantPickerBody> {
                                   if ((v.size ?? '').isNotEmpty) v.size!,
                                 ].join(' · ');
                                 return ListTile(
-                                  title: Text(label.isEmpty ? (v.sku ?? 'Biến thể') : label),
+                                  title: Text(label.isEmpty ? (v.sku ?? 'Biến thể') : label, style: AppTextStyles.body,),
                                   subtitle: Text(v.sku ?? ''),
                                   trailing: Text(Format.formatCurrency(v.price), style: AppTextStyles.bodyStrong),
                                   onTap: () => Navigator.of(context).pop(v),

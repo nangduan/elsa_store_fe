@@ -323,7 +323,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontSize: 10,
+          fontSize: 14,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -334,7 +334,7 @@ class ProductVariantManagementScreen extends StatelessWidget {
     return Center(
       child: Text(
         'Không có biến thể',
-        style: TextStyle(color: Colors.grey.shade400),
+        style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
       ),
     );
   }
