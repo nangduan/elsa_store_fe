@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_skeleton/core/network/paged.dart';
 import 'package:flutter_skeleton/features/home/data/models/category_response.dart';
 import 'package:flutter_skeleton/features/home/data/models/product_response.dart';
 import 'package:flutter_skeleton/features/home/domain/repositories/home_repository.dart';
@@ -29,6 +30,13 @@ class _Repo implements HomeRepository {
   Future<List<ProductResponse>> getProducts({int? categoryId}) async {
     productCalls.add(categoryId);
     return const [];
+  }
+
+  /// Bản phân trang: cả danh sách là một trang (đủ cho test).
+  @override
+  Future<Paged<ProductResponse>> getProductsPage({int? categoryId, required int page, required int size}) async {
+    final items = await getProducts(categoryId: categoryId);
+    return Paged(items: items, page: 0, size: size, totalElements: items.length, totalPages: 1);
   }
 
   @override

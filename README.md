@@ -1,7 +1,7 @@
 # Elsa Store — ứng dụng Flutter
 
 Ứng dụng bán hàng thời trang của đồ án tốt nghiệp, dùng chung BE Spring Boot `elsa_store`
-(`/elsa-store/api`). Một app phục vụ hai vai trò: sau khi đăng nhập, app tự đưa người dùng
+(`/tudo/api`). Một app phục vụ hai vai trò: sau khi đăng nhập, app tự đưa người dùng
 tới khung làm việc của vai trò đó.
 
 | Vai trò | Màn hình chính | Việc chính |
@@ -26,13 +26,13 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-App tự chọn địa chỉ BE (cổng `8080`, đường dẫn `/elsa-store/api`, xem `core/config/app_config.dart`):
+App tự chọn địa chỉ BE (cổng `8080`, đường dẫn `/tudo/api`, xem `core/config/app_config.dart`):
 
 | Chạy trên | Địa chỉ BE |
 |---|---|
-| Điện thoại thật (Android / iOS) | `http://<IPv4 Wi-Fi của laptop>:8080/elsa-store/api` |
-| Android emulator | `http://10.0.2.2:8080/elsa-store/api` |
-| Web, desktop, iOS simulator | `http://localhost:8080/elsa-store/api` |
+| Điện thoại thật (Android / iOS) | `http://<IPv4 Wi-Fi của laptop>:8080/tudo/api` |
+| Android emulator | `http://10.0.2.2:8080/tudo/api` |
+| Web, desktop, iOS simulator | `http://localhost:8080/tudo/api` |
 
 - IPv4 của laptop nằm trong `lib/core/config/dev_host.dart`. Mỗi lần build Android (bấm Run trong IDE hay
   `flutter run`), task Gradle `writeDevHost` (`android/app/build.gradle.kts`) đọc dòng `IPv4 Address` của card
@@ -44,7 +44,7 @@ App tự chọn địa chỉ BE (cổng `8080`, đường dẫn `/elsa-store/api
 - Trỏ tới máy chủ khác thì truyền URL đầy đủ, ghi đè mọi trường hợp trên:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/elsa-store/api
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/tudo/api
 ```
 
 Mỗi khi sửa lớp có `@RoutePage`, `@injectable`, `@RestApi` hoặc `@freezed`, chạy lại
@@ -495,7 +495,7 @@ có bong bóng chữ, danh sách trò chuyện ghi "[Ảnh]".
   dùng bình thường. Khoá
   Gemini cấu hình ở BE (`GEMINI_API_KEY`), app không giữ khoá nào.
 - **Chạy thử trên web** (không cần emulator): `flutter build web`, rồi phục vụ `build/web` cùng origin với BE (hoặc qua một
-  proxy chuyển `/elsa-store/api/*` kể cả nâng cấp WebSocket); chạy thẳng `flutter run -d chrome` cần BE cho phép CORS.
+  proxy chuyển `/tudo/api/*` kể cả nâng cấp WebSocket); chạy thẳng `flutter run -d chrome` cần BE cho phép CORS.
 
 ## Màn lỗi hệ thống, mất mạng, dữ liệu trống
 
@@ -544,7 +544,7 @@ Mặc định bị bỏ qua (CI không cần BE). Chạy với một BE dùng CS
 với CSDL thật vì test tạo dữ liệu mới mỗi lần:
 
 ```bash
-flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/elsa-store/api
+flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/tudo/api
 ```
 
 ## Xem log request

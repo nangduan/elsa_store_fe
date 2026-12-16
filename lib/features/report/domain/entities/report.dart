@@ -249,6 +249,7 @@ class RevenueSlice {
   String get label => switch (key) {
         'COD' => 'Tiền mặt / COD',
         'VNPAY' => 'VNPay',
+        'MOCK' => 'Thẻ giả lập',
         'ONLINE' => 'Khách đặt online',
         'COUNTER' => 'Bán tại quầy',
         _ => 'Khác',

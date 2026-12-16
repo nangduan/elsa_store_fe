@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_skeleton/core/network/paged.dart';
 import 'package:flutter_skeleton/core/component/component.dart';
 import 'package:flutter_skeleton/core/network/app_exception.dart';
 import 'package:flutter_skeleton/core/text/state_strings.dart';
@@ -31,6 +32,13 @@ class _Repo implements HomeRepository {
     productCalls.add(categoryId);
     if (failing.contains(categoryId)) throw _down;
     return categoryId == 7 ? const [] : [ProductResponse(id: 1, name: 'Áo thun')];
+  }
+
+  /// Bản phân trang: cả danh sách là một trang (đủ cho test).
+  @override
+  Future<Paged<ProductResponse>> getProductsPage({int? categoryId, required int page, required int size}) async {
+    final items = await getProducts(categoryId: categoryId);
+    return Paged(items: items, page: 0, size: size, totalElements: items.length, totalPages: 1);
   }
 
   @override

@@ -51,7 +51,13 @@ class ProductManagementScreen extends StatelessWidget {
             }
           },
           builder: (context, state) {
-            return CustomScrollView(
+            // Cuộn còn khoảng nửa màn là tải trang kế tiếp (máy chủ trả từng trang 20 sản phẩm).
+            return NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                if (n.metrics.extentAfter < 400) context.read<ProductCubit>().loadMore();
+                return false;
+              },
+              child: CustomScrollView(
               slivers: [
                 BlocBuilder<CategoryCubit, CategoryState>(
                   builder: (context, state) {
@@ -68,6 +74,10 @@ class ProductManagementScreen extends StatelessWidget {
                 else if (state.products.isEmpty && state.loadError != null)
                   SliverFillRemaining(
                     child: AppFailureView.fromError(state.loadError!, onRetry: context.read<ProductCubit>().load),
+                  )
+                else if (state.products.isEmpty && state.query.trim().isNotEmpty)
+                  SliverFillRemaining(
+                    child: _buildEmptyState(message: 'Không có sản phẩm khớp "${state.query.trim()}"'),
                   )
                 else if (state.products.isEmpty)
                   SliverFillRemaining(
@@ -94,7 +104,15 @@ class ProductManagementScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (state.loadingMore)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(child: CircularProgressIndicator(color: Colors.black)),
+                    ),
+                  ),
               ],
+              ),
             );
           },
         ),

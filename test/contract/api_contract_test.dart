@@ -2,7 +2,7 @@
 // Bắt các lỗi mà test đơn vị không thấy: gửi sai định dạng (JSON / multipart), sai tên trường, đọc sai phản hồi.
 //
 // Mặc định bỏ qua. Chạy với một BE thử (CSDL rỗng, có tài khoản admin123 / admin123):
-//   flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/elsa-store/api
+//   flutter test test/contract --dart-define=ELSA_CONTRACT=true --dart-define=API_BASE_URL=http://localhost:18080/tudo/api
 // Mỗi lần chạy tạo cửa hàng, khách, đơn mới (tên có hậu tố thời gian) nên chạy lại nhiều lần được.
 
 import 'dart:convert';

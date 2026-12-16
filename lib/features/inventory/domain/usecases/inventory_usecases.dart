@@ -59,6 +59,10 @@ class GetPurchaseOrders {
   final InventoryRepository _repository;
 
   Future<List<PurchaseOrder>> call({PurchaseStatus? status}) => _repository.purchaseOrders(status: status);
+
+  /// Một trang phiếu nhập, mới nhất trước.
+  Future<Paged<PurchaseOrder>> page({PurchaseStatus? status, required int page, int size = 20}) =>
+      _repository.purchaseOrdersPage(status: status, page: page, size: size);
 }
 
 @injectable

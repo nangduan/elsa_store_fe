@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../core/bloc/load_state.dart';
+import '../../../core/bloc/paged_cubit.dart';
+import '../../../core/network/paged.dart';
 import '../../../core/color/app_colors.dart';
 import '../../../core/component/component.dart';
 import '../../../core/di/injector.dart';
@@ -14,8 +15,8 @@ import '../domain/entities/inventory.dart';
 import '../domain/usecases/inventory_usecases.dart';
 
 @injectable
-class PurchaseOrdersCubit extends LoadCubit<List<PurchaseOrder>> {
-  PurchaseOrdersCubit(this._orders);
+class PurchaseOrdersCubit extends PagedCubit<PurchaseOrder> {
+  PurchaseOrdersCubit(this._orders) : super(pageSize: 20);
 
   final GetPurchaseOrders _orders;
 
@@ -23,7 +24,8 @@ class PurchaseOrdersCubit extends LoadCubit<List<PurchaseOrder>> {
   PurchaseStatus? status;
 
   @override
-  Future<void> load() => guard(() => _orders(status: status));
+  Future<Paged<PurchaseOrder>> fetch({required int page, required int size}) =>
+      _orders.page(status: status, page: page, size: size);
 
   Future<void> select(PurchaseStatus? value) {
     status = value;
@@ -65,7 +67,7 @@ class _PurchaseOrdersView extends StatelessWidget {
       ),
       body: Column(
         children: [
-          BlocBuilder<PurchaseOrdersCubit, LoadState<List<PurchaseOrder>>>(
+          BlocBuilder<PurchaseOrdersCubit, PagedState<PurchaseOrder>>(
             buildWhen: (a, b) => a.status != b.status,
             builder: (context, _) => SizedBox(
               height: 52,
@@ -87,28 +89,20 @@ class _PurchaseOrdersView extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: BlocBuilder<PurchaseOrdersCubit, LoadState<List<PurchaseOrder>>>(
-              builder: (context, state) => LoadStateView<List<PurchaseOrder>>(
+            child: BlocBuilder<PurchaseOrdersCubit, PagedState<PurchaseOrder>>(
+              builder: (context, state) => PagedListView<PurchaseOrder>(
                 state: state,
-                onRetry: cubit.load,
-                isEmpty: (orders) => orders.isEmpty,
+                onRefresh: cubit.load,
+                onLoadMore: cubit.loadMore,
                 empty: AppEmptyView(
                   title: 'Chưa có phiếu nhập',
                   message: 'Tạo phiếu nhập khi nhận hàng từ nhà cung cấp: kho được cộng và giá vốn tự tính lại.',
                   onAdd: () => _open(context, PurchaseOrderEditorRoute()),
                   addLabel: 'Tạo phiếu nhập',
                 ),
-                builder: (context, orders) => RefreshIndicator(
-                  onRefresh: cubit.load,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, AppSpacing.bottomBarClearance),
-                    itemCount: orders.length,
-                    separatorBuilder: (_, __) => const Gap(AppSpacing.xs),
-                    itemBuilder: (context, index) => PurchaseOrderTile(
-                      order: orders[index],
-                      onTap: () => _open(context, PurchaseOrderDetailRoute(purchaseOrderId: orders[index].id)),
-                    ),
-                  ),
+                itemBuilder: (context, order) => PurchaseOrderTile(
+                  order: order,
+                  onTap: () => _open(context, PurchaseOrderDetailRoute(purchaseOrderId: order.id)),
                 ),
               ),
             ),

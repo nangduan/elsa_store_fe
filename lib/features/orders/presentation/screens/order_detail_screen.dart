@@ -247,7 +247,7 @@ class _DetailViewState extends State<_DetailView> {
               () => cubit.setStatus('HOAN_THANH'),
               success: 'Cảm ơn bạn! Đơn hàng đã hoàn thành',
               confirmTitle: 'Bạn đã nhận được hàng?',
-              confirmMessage: order.isOnlinePayment
+              confirmMessage: order.isPrepaid
                   ? 'Đơn sẽ được hoàn thành. Hãy kiểm tra hàng trước khi xác nhận.'
                   : 'Đơn sẽ được hoàn thành và ghi nhận bạn đã trả tiền cho người giao hàng.',
             ),
@@ -390,7 +390,7 @@ class _DetailViewState extends State<_DetailView> {
                             if (order.paymentMethod != null)
                               InfoRow(
                                 label: CheckoutStrings.paymentMethod,
-                                value: order.isOnlinePayment ? CheckoutStrings.vnpay : CheckoutStrings.cod,
+                                value: CheckoutStrings.methodLabel(order.paymentMethod),
                                 icon: Icons.account_balance_wallet_outlined,
                               ),
                             if (storeSide) ...[

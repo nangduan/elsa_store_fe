@@ -15,6 +15,14 @@ abstract class HomeApi {
 
   @GET('/products')
   Future<ApiResponse> getProducts({@Query('categoryId') int? categoryId});
+
+  /// Bản phân trang của `GET /products` (cuộn tải thêm ở trang chủ).
+  @GET('/products/page')
+  Future<ApiResponse> getProductsPage(
+    @Query('categoryId') int? categoryId,
+    @Query('page') int page,
+    @Query('size') int size,
+  );
 }
 
 @module

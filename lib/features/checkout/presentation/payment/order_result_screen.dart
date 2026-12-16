@@ -31,6 +31,8 @@ class _OrderResultScreenState extends State<OrderResultScreen> {
 
   bool get _online => _order.isOnlinePayment;
 
+  bool get _mock => _order.isMockCard;
+
   bool get _paid => _payment?.paid ?? _order.isPaid;
 
   Future<void> _payAgain() async {
@@ -44,17 +46,32 @@ class _OrderResultScreenState extends State<OrderResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, title, hint) = !_online
+    final (icon, color, title, hint) = _mock
+        ? (_order.isPaid
+              ? (Icons.verified_rounded, AppColors.success, CheckoutStrings.paymentSuccess, CheckoutStrings.paidHint)
+              : _order.isCancelled
+              ? (Icons.cancel_rounded, AppColors.danger, CheckoutStrings.paymentFailed, CheckoutStrings.mockFailedHint)
+              : (
+                  Icons.schedule_rounded,
+                  AppColors.warning,
+                  CheckoutStrings.paymentPending,
+                  CheckoutStrings.mockPendingHint,
+                ))
+        : !_online
         ? (Icons.check_circle_rounded, AppColors.success, CheckoutStrings.orderPlaced, CheckoutStrings.codPlacedHint)
         : _paid
-            ? (Icons.verified_rounded, AppColors.success, CheckoutStrings.paymentSuccess, CheckoutStrings.paidHint)
-            : (
-                Icons.schedule_rounded,
-                AppColors.warning,
-                _payment == null ? CheckoutStrings.paymentPending : CheckoutStrings.paymentFailed,
-                CheckoutStrings.unpaidHint,
-              );
-    final reason = _online && !_paid ? _payment?.message : null;
+        ? (Icons.verified_rounded, AppColors.success, CheckoutStrings.paymentSuccess, CheckoutStrings.paidHint)
+        : (
+            Icons.schedule_rounded,
+            AppColors.warning,
+            _payment == null ? CheckoutStrings.paymentPending : CheckoutStrings.paymentFailed,
+            CheckoutStrings.unpaidHint,
+          );
+    final reason = _mock
+        ? (_order.isCancelled ? _order.cancelReason : null)
+        : _online && !_paid
+        ? _payment?.message
+        : null;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -88,7 +105,7 @@ class _OrderResultScreenState extends State<OrderResultScreen> {
                   ),
                   InfoRow(
                     label: CheckoutStrings.paymentMethod,
-                    value: _online ? CheckoutStrings.vnpay : CheckoutStrings.cod,
+                    value: CheckoutStrings.methodLabel(_order.paymentMethod),
                     icon: Icons.account_balance_wallet_outlined,
                   ),
                   if (_order.receiverName != null)
@@ -116,10 +133,8 @@ class _OrderResultScreenState extends State<OrderResultScreen> {
               expand: true,
               onPressed: _order.id == null
                   ? null
-                  : () => context.router.replaceAll([
-                        const MainBottomNavRoute(),
-                        OrderDetailRoute(orderId: _order.id!),
-                      ]),
+                  : () =>
+                        context.router.replaceAll([const MainBottomNavRoute(), OrderDetailRoute(orderId: _order.id!)]),
             ),
             const Gap(AppSpacing.xs),
             AppButton.text(label: CheckoutStrings.continueShopping, expand: true, onPressed: _home),

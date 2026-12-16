@@ -19,17 +19,22 @@ class HomeCubit extends Cubit<HomeState> with SafeEmit<HomeState> {
 
   HomeCubit(this._getCategories, this._getProducts) : super(HomeState());
 
+  /// Số sản phẩm mỗi trang của khối "Hàng mới".
+  static const pageSize = 20;
+
   Future<void> load({int? categoryId}) async {
     emit(state.copyWith(status: HomeStatus.loading));
     try {
       final categories = await _getCategories();
-      final products = await _getProducts(categoryId: categoryId);
+      final first = await _getProducts.page(categoryId: categoryId, page: 0, size: pageSize);
       // Dải chip chỉ hiện danh mục gốc; chọn danh mục gốc thì BE trả cả sản phẩm của danh mục con.
       emit(
         state.copyWith(
           status: HomeStatus.success,
           categories: categories.roots,
-          products: products,
+          products: first.items,
+          page: first.page,
+          hasMore: first.hasMore,
           loadError: null,
           productsError: null,
         ),
@@ -49,12 +54,18 @@ class HomeCubit extends Cubit<HomeState> with SafeEmit<HomeState> {
     emit(state.copyWith(productsError: null));
     try {
       final categories = await _getCategories();
-      final products = await _getProducts(categoryId: categoryId);
+      final first = await _getProducts.page(categoryId: categoryId, page: 0, size: pageSize);
       if (state.selectedCategoryId != categoryId) return;
-      emit(state.copyWith(status: HomeStatus.success, categories: categories.roots, products: products));
+      emit(state.copyWith(
+        status: HomeStatus.success,
+        categories: categories.roots,
+        products: first.items,
+        page: first.page,
+        hasMore: first.hasMore,
+      ));
     } on AppException catch (e) {
       if (state.selectedCategoryId != categoryId) return;
-      emit(state.copyWith(products: const [], productsError: e));
+      emit(state.copyWith(products: const [], hasMore: false, productsError: e));
     }
   }
 
@@ -62,16 +73,40 @@ class HomeCubit extends Cubit<HomeState> with SafeEmit<HomeState> {
   Future<void> selectedCategory({int? categoryId}) async {
     emit(state.copyWith(selectedCategoryId: categoryId, productsError: null));
     try {
-      final products = await _getProducts(categoryId: categoryId);
+      final first = await _getProducts.page(categoryId: categoryId, page: 0, size: pageSize);
       // Đã bấm chip khác trong lúc chờ: bỏ kết quả cũ.
       if (state.selectedCategoryId != categoryId) return;
-      emit(state.copyWith(status: HomeStatus.success, products: products));
+      emit(state.copyWith(
+        status: HomeStatus.success,
+        products: first.items,
+        page: first.page,
+        hasMore: first.hasMore,
+      ));
     } on AppException catch (e) {
       if (state.selectedCategoryId != categoryId) return;
       // Trang đã hiện được thì chỉ báo lỗi ở khối sản phẩm; chưa hiện được gì (kéo làm mới khi đang lỗi) thì lỗi cả trang.
       emit(state.status == HomeStatus.success
-          ? state.copyWith(products: const [], productsError: e)
+          ? state.copyWith(products: const [], hasMore: false, productsError: e)
           : state.copyWith(status: HomeStatus.failure, loadError: e));
+    }
+  }
+
+  /// Cuộn gần cuối trang chủ: nối trang sản phẩm kế tiếp của chip đang chọn.
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.loadingMore || !state.status.isSuccess) return;
+    final categoryId = state.selectedCategoryId;
+    emit(state.copyWith(loadingMore: true));
+    try {
+      final next = await _getProducts.page(categoryId: categoryId, page: state.page + 1, size: pageSize);
+      if (state.selectedCategoryId != categoryId) return;
+      emit(state.copyWith(
+        products: [...state.products, ...next.items],
+        page: next.page,
+        hasMore: next.hasMore,
+        loadingMore: false,
+      ));
+    } on AppException {
+      emit(state.copyWith(loadingMore: false));
     }
   }
 }

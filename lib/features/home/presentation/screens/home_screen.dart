@@ -75,7 +75,13 @@ class HomeScreen extends StatelessWidget {
                 context.read<HomeHighlightsCubit>().load(),
               ]),
               color: Colors.black,
-              child: ListView(
+              // Cuộn gần cuối: tải thêm trang sản phẩm (máy chủ trả từng trang 20 sản phẩm).
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  if (n.metrics.extentAfter < 600) context.read<HomeCubit>().loadMore();
+                  return false;
+                },
+                child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
                   const SizedBox(height: 10),
@@ -252,8 +258,14 @@ class HomeScreen extends StatelessWidget {
                       );
                     },
                   ),
+                  if (state.loadingMore)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 20),
+                      child: Center(child: CircularProgressIndicator(color: Colors.black)),
+                    ),
                   const SizedBox(height: 30),
                 ],
+              ),
               ),
             );
           },

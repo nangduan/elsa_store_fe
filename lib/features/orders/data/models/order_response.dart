@@ -127,6 +127,12 @@ class OrderResponse {
   bool get isPaid => paymentStatus == 'DA_THANH_TOAN';
   bool get isOnlinePayment => paymentMethod == 'VNPAY';
 
+  /// Thẻ giả lập (demo): trả trước như VNPay nhưng không có trang thanh toán, không trả lại được.
+  bool get isMockCard => paymentMethod == 'MOCK';
+
+  /// Trả tiền trước khi giao (VNPay hoặc thẻ giả lập).
+  bool get isPrepaid => isOnlinePayment || isMockCard;
+
   /// Đơn trả qua VNPay chưa thanh toán xong (chờ hoặc thất bại) — khách trả lại được.
   bool get canPayOnline =>
       isOnlinePayment && !isPaid && !isCancelled && !isCompleted && (finalAmount ?? 0) > 0;

@@ -48,7 +48,7 @@ class ChatSocket {
   @visibleForTesting
   void debugEmit(ChatEvent event) => _events.add(event);
 
-  /// `http://host/elsa-store/api` → `ws://host/elsa-store/api/ws/chat?token=…`
+  /// `http://host/tudo/api` → `ws://host/tudo/api/ws/chat?token=…`
   static Uri endpoint(String baseUrl, String token) {
     final base = Uri.parse(baseUrl);
     return base.replace(

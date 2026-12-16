@@ -14,6 +14,7 @@ abstract interface class InventoryRepository {
   Future<Paged<StockMovement>> movements(int variantId, {required int page, required int size});
 
   Future<List<PurchaseOrder>> purchaseOrders({PurchaseStatus? status});
+  Future<Paged<PurchaseOrder>> purchaseOrdersPage({PurchaseStatus? status, required int page, required int size});
 
   Future<PurchaseOrder> purchaseOrder(int id);
 

@@ -243,12 +243,12 @@ void main() {
 
     test('địa chỉ WebSocket suy ra từ địa chỉ API', () {
       expect(
-        ChatSocket.endpoint('http://192.168.1.16:8080/elsa-store/api', 'tok').toString(),
-        'ws://192.168.1.16:8080/elsa-store/api/ws/chat?token=tok',
+        ChatSocket.endpoint('http://192.168.1.16:8080/tudo/api', 'tok').toString(),
+        'ws://192.168.1.16:8080/tudo/api/ws/chat?token=tok',
       );
       expect(
-        ChatSocket.endpoint('https://shop.example.com/elsa-store/api', 'tok').toString(),
-        'wss://shop.example.com/elsa-store/api/ws/chat?token=tok',
+        ChatSocket.endpoint('https://shop.example.com/tudo/api', 'tok').toString(),
+        'wss://shop.example.com/tudo/api/ws/chat?token=tok',
       );
     });
 

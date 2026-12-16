@@ -17,6 +17,11 @@ abstract class HomeState with _$HomeState {
     @Default([]) List<ProductResponse> products,
     int? selectedCategoryId,
 
+    /// Trang sản phẩm đã tải gần nhất (từ 0), còn trang sau không, đang tải thêm không.
+    @Default(0) int page,
+    @Default(false) bool hasMore,
+    @Default(false) bool loadingMore,
+
     /// Lỗi lúc mở trang (chưa có gì để hiện): cả trang hiện component lỗi theo nhóm lỗi, có nút tải lại.
     AppException? loadError,
 

@@ -15,7 +15,10 @@ class CheckoutLine extends Equatable {
 
 enum PaymentMethod {
   cod(0),
-  vnpay(1);
+  vnpay(1),
+
+  /// Thẻ giả lập (demo): BE trừ tiền qua ngân hàng mô phỏng ngay khi đặt đơn.
+  mockCard(2);
 
   const PaymentMethod(this.code);
 

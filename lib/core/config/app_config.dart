@@ -6,14 +6,14 @@ import 'dev_host.dart';
 /// Cấu hình kết nối BE.
 ///
 /// - `API_BASE_URL` (dart-define): URL đầy đủ, dùng khi trỏ tới máy chủ khác:
-///   `flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/elsa-store/api`
+///   `flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080/tudo/api`
 /// - Điện thoại thật: [devHost] — dòng `IPv4 Address` của card Wi-Fi trong `ipconfig` trên laptop
-///   build app (Gradle tự ghi lúc build) — ghép thành `http://<ipv4>:8080/elsa-store/api`.
+///   build app (Gradle tự ghi lúc build) — ghép thành `http://<ipv4>:8080/tudo/api`.
 /// - Emulator, web, desktop: Android `10.0.2.2`, còn lại `localhost`.
 abstract final class AppConfig {
   static const String _baseUrlFromEnv = String.fromEnvironment('API_BASE_URL');
   static const int _port = 8080;
-  static const String _apiPath = '/elsa-store/api';
+  static const String _apiPath = '/tudo/api';
 
   /// Chạy trên điện thoại thật (không phải emulator), xác định lúc mở app.
   static bool _physicalPhone = false;

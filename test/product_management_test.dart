@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_skeleton/core/utils/text_search.dart';
+import 'package:flutter_skeleton/core/network/paged.dart';
 import 'package:flutter_skeleton/core/di/injector.dart';
 import 'package:flutter_skeleton/core/enums/app_enums.dart';
 import 'package:flutter_skeleton/core/network/app_exception.dart';
@@ -50,6 +52,16 @@ class _Products implements ProductRepository {
       throw const AppException('Máy chủ đang lỗi (500)', kind: AppErrorKind.server);
     }
     return list;
+  }
+
+  /// Như máy chủ: lọc theo từ khoá (tên / danh mục / mô tả, không phân biệt dấu) rồi trả một trang.
+  @override
+  Future<Paged<ProductResponse>> getProductsPage({String? keyword, required int page, required int size}) async {
+    final all = await getProducts();
+    final items = keyword == null || keyword.trim().isEmpty
+        ? all
+        : all.where((p) => TextSearch.matches(keyword, [p.name, p.categoryName, p.description])).toList();
+    return Paged(items: items, page: 0, size: size, totalElements: items.length, totalPages: 1);
   }
 
   @override
@@ -107,15 +119,18 @@ void main() {
     expect(find.byTooltip('Ảnh sản phẩm'), findsNWidgets(3));
 
     await tester.enterText(find.byType(TextField), 'giay');
+    await tester.pump(const Duration(milliseconds: 400)); // tìm trên máy chủ sau 350 ms
     await tester.pumpAndSettle();
     expect(find.text('Giày chạy bộ Nike'), findsOneWidget);
     expect(find.text('Dép lê'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'phu kien');
+    await tester.pump(const Duration(milliseconds: 400)); // tìm trên máy chủ sau 350 ms
     await tester.pumpAndSettle();
     expect(find.text('Tất cổ cao'), findsOneWidget, reason: 'tìm theo danh mục');
 
     await tester.enterText(find.byType(TextField), 'khong co');
+    await tester.pump(const Duration(milliseconds: 400)); // tìm trên máy chủ sau 350 ms
     await tester.pumpAndSettle();
     expect(find.text('Không có sản phẩm khớp "khong co"'), findsOneWidget);
     expect(tester.takeException(), isNull);

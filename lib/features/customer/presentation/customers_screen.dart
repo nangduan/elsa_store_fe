@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/bloc/load_state.dart';
+import '../../../core/bloc/paged_cubit.dart';
+import '../../../core/network/paged.dart';
 import '../../../core/color/app_colors.dart';
 import '../../../core/color/status_colors.dart';
 import '../../../core/component/component.dart';
@@ -18,14 +22,23 @@ import '../domain/entities/customer.dart';
 import '../domain/usecases/customer_usecases.dart';
 
 @injectable
-class CustomersCubit extends LoadCubit<List<Customer>> {
-  CustomersCubit(this._customers, this._delete);
+class CustomersCubit extends PagedCubit<Customer> {
+  CustomersCubit(this._customers, this._delete) : super(pageSize: 20);
 
   final GetCustomers _customers;
   final DeleteCustomer _delete;
 
+  /// Từ khoá đang tìm (máy chủ tìm theo tên, số điện thoại, email).
+  String keyword = '';
+
   @override
-  Future<void> load() => guard(_customers.call);
+  Future<Paged<Customer>> fetch({required int page, required int size}) =>
+      _customers.page(keyword: keyword, page: page, size: size);
+
+  Future<void> search(String value) {
+    keyword = value.trim();
+    return load();
+  }
 
   Future<ActionResult<void>> remove(Customer customer) async {
     final result = await runAction(() => _delete(customer.id));
@@ -63,21 +76,24 @@ class _CustomersView extends StatefulWidget {
 class _CustomersViewState extends State<_CustomersView> {
   final _search = TextEditingController();
   String _query = '';
+  Timer? _debounce;
 
   bool get _canDelete => (getIt<SessionCubit>().session?.role ?? Role.unknown).canDelete;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
   }
 
-  bool _matches(Customer c) {
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return true;
-    return c.fullName.toLowerCase().contains(q) ||
-        (c.phone ?? '').contains(q) ||
-        (c.email ?? '').toLowerCase().contains(q);
+  /// Gõ xong 350 ms mới tìm trên máy chủ.
+  void _onQuery(String value) {
+    setState(() => _query = value);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) context.read<CustomersCubit>().search(value);
+    });
   }
 
   Future<void> _edit([Customer? customer]) async {
@@ -127,7 +143,7 @@ class _CustomersViewState extends State<_CustomersView> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: TextField(
               controller: _search,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: _onQuery,
               decoration: InputDecoration(
                 hintText: 'Tìm theo tên, số điện thoại, email',
                 prefixIcon: const Icon(Icons.search_rounded),
@@ -135,10 +151,10 @@ class _CustomersViewState extends State<_CustomersView> {
                     ? null
                     : IconButton(
                         icon: const Icon(Icons.close_rounded),
-                        onPressed: () => setState(() {
+                        onPressed: () {
                           _search.clear();
-                          _query = '';
-                        }),
+                          _onQuery('');
+                        },
                       ),
                 filled: true,
                 fillColor: AppColors.surfaceSunk,
@@ -148,41 +164,21 @@ class _CustomersViewState extends State<_CustomersView> {
             ),
           ),
           Expanded(
-            child: BlocBuilder<CustomersCubit, LoadState<List<Customer>>>(
-              builder: (context, state) => LoadStateView<List<Customer>>(
+            child: BlocBuilder<CustomersCubit, PagedState<Customer>>(
+              builder: (context, state) => PagedListView<Customer>(
                 state: state,
-                onRetry: cubit.load,
-                builder: (context, customers) {
-                  final visible = customers.where(_matches).toList();
-                  return RefreshIndicator(
-                    onRefresh: cubit.load,
-                    child: visible.isEmpty
-                        ? ListView(
-                            children: [
-                              const Gap(AppSpacing.xxl),
-                              AppEmptyView(
-                                title: customers.isEmpty ? 'Chưa có khách hàng' : 'Không tìm thấy khách hàng',
-                                message: customers.isEmpty
-                                    ? 'Thêm khách vãng lai để lập đơn tại quầy và theo dõi mua hàng.'
-                                    : null,
-                                showButton: false,
-                              ),
-                            ],
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, AppSpacing.bottomBarClearance),
-                            itemCount: visible.length,
-                            separatorBuilder: (_, __) => const Gap(AppSpacing.xs),
-                            itemBuilder: (context, index) => _CustomerTile(
-                              customer: visible[index],
-                              onTap: () => _edit(visible[index]),
-                              onDelete: _canDelete && !visible[index].hasAccount
-                                  ? () => _delete(visible[index])
-                                  : null,
-                            ),
-                          ),
-                  );
-                },
+                onRefresh: cubit.load,
+                onLoadMore: cubit.loadMore,
+                empty: AppEmptyView(
+                  title: _query.trim().isEmpty ? 'Chưa có khách hàng' : 'Không tìm thấy khách hàng',
+                  message: _query.trim().isEmpty ? 'Thêm khách vãng lai để lập đơn tại quầy và theo dõi mua hàng.' : null,
+                  showButton: false,
+                ),
+                itemBuilder: (context, customer) => _CustomerTile(
+                  customer: customer,
+                  onTap: () => _edit(customer),
+                  onDelete: _canDelete && !customer.hasAccount ? () => _delete(customer) : null,
+                ),
               ),
             ),
           ),

@@ -51,6 +51,10 @@ class InventoryRepositoryImpl implements InventoryRepository {
       (await _api.purchaseOrders(status?.value)).parseList(InventoryModels.purchaseOrder);
 
   @override
+  Future<Paged<PurchaseOrder>> purchaseOrdersPage({PurchaseStatus? status, required int page, required int size}) async =>
+      (await _api.purchaseOrdersPage(status?.value, page, size)).parsePage(InventoryModels.purchaseOrder);
+
+  @override
   Future<PurchaseOrder> purchaseOrder(int id) async =>
       (await _api.purchaseOrder(id)).parse(InventoryModels.purchaseOrder);
 

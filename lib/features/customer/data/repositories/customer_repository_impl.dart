@@ -1,3 +1,4 @@
+import '../../../../core/network/paged.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/customer.dart';
@@ -14,6 +15,11 @@ class CustomerRepositoryImpl implements CustomerRepository {
   @override
   Future<List<Customer>> customers() async =>
       (await _api.customers()).parseList(CustomerModel.fromJson);
+
+  @override
+  Future<Paged<Customer>> customersPage({String? keyword, required int page, required int size}) async =>
+      (await _api.page(keyword == null || keyword.trim().isEmpty ? null : keyword.trim(), page, size))
+          .parsePage(CustomerModel.fromJson);
 
   @override
   Future<List<Customer>> search(String phone) async =>

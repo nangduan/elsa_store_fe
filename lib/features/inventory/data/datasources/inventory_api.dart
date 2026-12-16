@@ -34,6 +34,14 @@ abstract class InventoryApi {
   @GET('/purchase-orders')
   Future<ApiResponse> purchaseOrders(@Query('status') int? status);
 
+  /// Bản phân trang của `GET /purchase-orders`.
+  @GET('/purchase-orders/page')
+  Future<ApiResponse> purchaseOrdersPage(
+    @Query('status') int? status,
+    @Query('page') int page,
+    @Query('size') int size,
+  );
+
   @GET('/purchase-orders/{id}')
   Future<ApiResponse> purchaseOrder(@Path('id') int id);
 

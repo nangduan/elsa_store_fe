@@ -1,3 +1,4 @@
+import '../../../../core/network/paged.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
@@ -28,6 +29,17 @@ class HomeRepositoryImpl implements HomeRepository {
       }
 
       return [];
+    } on DioException catch (e) {
+      throw dioClient.handleDioError(e);
+    }
+  }
+
+  @override
+  Future<Paged<ProductResponse>> getProductsPage({int? categoryId, required int page, required int size}) async {
+    try {
+      final apiResp = await apiService.getProductsPage(categoryId, page, size);
+      final data = apiResp.data;
+      return data is Map<String, dynamic> ? Paged.fromJson(data, ProductResponse.fromJson) : const Paged.empty();
     } on DioException catch (e) {
       throw dioClient.handleDioError(e);
     }

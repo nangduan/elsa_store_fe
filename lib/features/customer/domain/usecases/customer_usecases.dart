@@ -1,3 +1,4 @@
+import '../../../../core/network/paged.dart';
 import 'package:injectable/injectable.dart';
 
 import '../entities/customer.dart';
@@ -10,6 +11,10 @@ class GetCustomers {
   final CustomerRepository _repository;
 
   Future<List<Customer>> call() => _repository.customers();
+
+  /// Một trang khách, tìm trên máy chủ.
+  Future<Paged<Customer>> page({String? keyword, required int page, int size = 20}) =>
+      _repository.customersPage(keyword: keyword, page: page, size: size);
 }
 
 @injectable

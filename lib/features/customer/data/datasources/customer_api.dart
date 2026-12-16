@@ -15,6 +15,10 @@ abstract class CustomerApi {
   Future<ApiResponse> customers();
 
   /// Tra cứu khách theo số điện thoại (khi lập đơn tại quầy).
+  /// Bản phân trang của `GET /customers`: tìm theo tên / số điện thoại / email trên máy chủ.
+  @GET('/customers/page')
+  Future<ApiResponse> page(@Query('keyword') String? keyword, @Query('page') int page, @Query('size') int size);
+
   @GET('/customers/search')
   Future<ApiResponse> search(@Query('phone') String phone);
 

@@ -22,6 +22,16 @@ abstract final class CheckoutStrings {
   static const codHint = 'Trả tiền mặt cho người giao hàng';
   static const vnpay = 'Thanh toán qua VNPay';
   static const vnpayHint = 'Thẻ ATM, Internet Banking, ví điện tử';
+  static const mockCard = 'Thẻ giả lập (demo)';
+  static const mockCardHint = 'Ngân hàng mô phỏng, kết quả theo kịch bản đang đặt';
+  static const mockPendingHint =
+      'Ngân hàng chưa trả lời kịp. Đơn và hàng vẫn được giữ, hệ thống sẽ tự cập nhật khi có kết quả.';
+  static const mockFailedHint = 'Đơn đã được huỷ và hàng đã trả lại kho. Bạn có thể đặt lại.';
+  static String methodLabel(String? code) => switch (code) {
+    'VNPAY' => vnpay,
+    'MOCK' => mockCard,
+    _ => cod,
+  };
   static const subtotalOriginal = 'Tổng tiền hàng';
   static const productDiscount = 'Giảm giá sản phẩm';
   static const orderDiscount = 'Giảm giá đơn hàng';
@@ -36,6 +46,7 @@ abstract final class CheckoutStrings {
     final base = 'Phí giao ${Fmt.money(fee)}';
     return freeFrom == null ? base : '$base · miễn phí cho đơn từ ${Fmt.money(freeFrom)}';
   }
+
   static const placeOrder = 'Đặt hàng';
   static const placingOrder = 'Đang đặt hàng…';
   static const stockProblem = 'Có sản phẩm vượt số lượng còn lại. Hãy giảm số lượng trước khi đặt.';
@@ -90,7 +101,8 @@ abstract final class CheckoutStrings {
   static const cartTitle = 'Giỏ hàng';
   static const cartEmpty = 'Giỏ hàng đang trống';
   static const cartEmptyHint = 'Thêm vài món đồ bạn thích rồi quay lại đặt hàng nhé.';
-  static const cartProblems = 'Một số sản phẩm đã hết hàng hoặc ngừng bán. Bỏ chúng khỏi giỏ hoặc giảm số lượng để đặt hàng.';
+  static const cartProblems =
+      'Một số sản phẩm đã hết hàng hoặc ngừng bán. Bỏ chúng khỏi giỏ hoặc giảm số lượng để đặt hàng.';
   static const checkoutAll = 'Đặt hàng';
   static const removeItem = 'Bỏ khỏi giỏ';
   static const clearCart = 'Xoá giỏ hàng';

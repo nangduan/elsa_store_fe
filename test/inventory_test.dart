@@ -69,6 +69,10 @@ class _FakeRepository implements InventoryRepository {
   Future<List<PurchaseOrder>> purchaseOrders({PurchaseStatus? status}) async => const [];
 
   @override
+  Future<Paged<PurchaseOrder>> purchaseOrdersPage({PurchaseStatus? status, required int page, required int size}) async =>
+      const Paged.empty();
+
+  @override
   Future<PurchaseOrder> purchaseOrder(int id) async => PurchaseOrder(
         id: id,
         code: 'PN-261014-ABCD',

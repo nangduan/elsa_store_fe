@@ -202,7 +202,7 @@ void main() {
     });
 
     test('nhận diện địa chỉ kết quả VNPay theo đường dẫn', () {
-      expect(VnPayFlow.isCallback(Uri.parse('http://10.0.2.2:8080/elsa-store/api/payment/vn-pay-callback?vnp_TxnRef=1-2')), isTrue);
+      expect(VnPayFlow.isCallback(Uri.parse('http://10.0.2.2:8080/tudo/api/payment/vn-pay-callback?vnp_TxnRef=1-2')), isTrue);
       expect(VnPayFlow.isCallback(Uri.parse('https://sandbox.vnpayment.vn/paymentv2/vpcpay.html')), isFalse);
     });
   });

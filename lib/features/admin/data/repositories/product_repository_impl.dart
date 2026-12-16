@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/paged.dart';
 import '../datasources/product_api.dart';
 import '../models/product_request.dart';
 import '../models/product_response.dart';
@@ -26,6 +27,17 @@ class ProductRepositoryImpl implements ProductRepository {
             .toList();
       }
       return [];
+    } on DioException catch (e) {
+      throw dioClient.handleDioError(e);
+    }
+  }
+
+  @override
+  Future<Paged<ProductResponse>> getProductsPage({String? keyword, required int page, required int size}) async {
+    try {
+      final apiResp = await apiService.getProductsPage(keyword: keyword, page: page, size: size);
+      final data = apiResp.data;
+      return data is Map<String, dynamic> ? Paged.fromJson(data, ProductResponse.fromJson) : const Paged.empty();
     } on DioException catch (e) {
       throw dioClient.handleDioError(e);
     }
